@@ -1,0 +1,6 @@
+{
+  "name": "Famral Practice",
+  "description": "Practice. Prepare. Perform. Online exam preparation platform for mock tests, exam-wise test series, previous-year question papers (PYQs), topic practice, and performance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

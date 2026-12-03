@@ -1,0 +1,592 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator lookup entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student or admin user account profile with PII restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "suspended"]
+        },
+        "targetExamId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "Competitive exam category with metadata and syllabus subjects.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "shortName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Bounded list of up to 12 exam subjects"
+        },
+        "imageKey": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "aspirantCount": {
+          "type": "number"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "shortName", "category", "description", "subjects", "isPublished", "createdAt", "updatedAt"]
+    },
+    "TestSeries": {
+      "title": "TestSeries",
+      "description": "Free or paid structured test series belonging to an exam.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "price": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8
+        },
+        "isFree": {
+          "type": "boolean"
+        },
+        "totalTests": {
+          "type": "number"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Bounded list of up to 8 key features"
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "title", "description", "price", "currency", "isFree", "totalTests", "highlights", "featured", "isPublished", "createdAt", "updatedAt"]
+    },
+    "ExamTest": {
+      "title": "ExamTest",
+      "description": "Mock test (full-length or subject-wise) or Previous-Year Question (PYQ) paper.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seriesId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "type": {
+          "type": "string",
+          "enum": ["mock_full", "mock_subject", "pyq"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "year": {
+          "type": "number"
+        },
+        "pdfUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "durationMinutes": {
+          "type": "number"
+        },
+        "totalMarks": {
+          "type": "number"
+        },
+        "positiveMarks": {
+          "type": "number"
+        },
+        "negativeMarks": {
+          "type": "number"
+        },
+        "sections": {
+          "type": "array",
+          "description": "Bounded list of up to 10 section names"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Moderate", "Challenging"]
+        },
+        "isFree": {
+          "type": "boolean"
+        },
+        "isPopular": {
+          "type": "boolean"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "type", "title", "durationMinutes", "totalMarks", "positiveMarks", "negativeMarks", "sections", "difficulty", "isFree", "isPopular", "isPublished", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Exam question with options, answer key, solution, and topic classification.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "section": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["mcq", "numerical"]
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2000
+        },
+        "options": {
+          "type": "array",
+          "description": "Exactly 4 answer option strings"
+        },
+        "correctIndex": {
+          "type": "number"
+        },
+        "numericalAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2500
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["Easy", "Moderate", "Challenging"]
+        },
+        "year": {
+          "type": "number"
+        },
+        "isPublished": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "examId", "subject", "chapter", "topic", "section", "prompt", "options", "correctIndex", "explanation", "difficulty", "isPublished", "createdAt", "updatedAt"]
+    },
+    "TestAttempt": {
+      "title": "TestAttempt",
+      "description": "Student attempt record for a mock test or PYQ paper with score and time analysis.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "testType": {
+          "type": "string",
+          "enum": ["mock_full", "mock_subject", "pyq"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "answers": {
+          "type": "object"
+        },
+        "markedIds": {
+          "type": "array"
+        },
+        "questionTimes": {
+          "type": "object"
+        },
+        "elapsedSeconds": {
+          "type": "number"
+        },
+        "score": {
+          "type": "number"
+        },
+        "maxScore": {
+          "type": "number"
+        },
+        "correctCount": {
+          "type": "number"
+        },
+        "incorrectCount": {
+          "type": "number"
+        },
+        "unansweredCount": {
+          "type": "number"
+        },
+        "accuracy": {
+          "type": "number"
+        },
+        "percentile": {
+          "type": "number"
+        },
+        "rank": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "testId", "examId", "testTitle", "testType", "status", "answers", "markedIds", "questionTimes", "elapsedSeconds", "score", "maxScore", "correctCount", "incorrectCount", "unansweredCount", "accuracy", "percentile", "rank", "createdAt", "updatedAt"]
+    },
+    "SavedTest": {
+      "title": "SavedTest",
+      "description": "Bookmarked mock test or PYQ saved to a student's dashboard.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "testTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "testId", "examId", "testTitle", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Test series enrollment and payment ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "seriesId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "seriesTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "amount": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 8
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "refunded"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "userName", "userEmail", "seriesId", "seriesTitle", "examId", "amount", "currency", "status", "paymentMethod", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin UID registry for role-based access control."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles containing PII isolated to owner or admin."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Exam catalog categories published for students and managed by admins."
+    },
+    "/testSeries/{seriesId}": {
+      "schema": { "$ref": "#/entities/TestSeries" },
+      "description": "Exam-wise free and paid test series."
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/ExamTest" },
+      "description": "Mock tests and previous-year question (PYQ) papers."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Question bank items linked to exams, tests, subjects, and chapters."
+    },
+    "/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/TestAttempt" },
+      "description": "Student test attempt history, scores, and question-level analytics."
+    },
+    "/savedTests/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedTest" },
+      "description": "Student bookmarked tests."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Test series enrollment and payment transactions."
+    }
+  }
+}

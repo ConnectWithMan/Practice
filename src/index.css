@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --fluent-canvas: #F5F5F5;
+  --fluent-rail: #F0F0F0;
+  --fluent-surface: #FFFFFF;
+  --fluent-surface-subtle: #FAFAFA;
+  --fluent-surface-hover: #F5F5F5;
+  --fluent-stroke: #E0E0E0;
+  --fluent-stroke-strong: #D1D1D1;
+  --fluent-stroke-input-bottom: #616161;
+  --fluent-fg-1: #242424;
+  --fluent-fg-2: #424242;
+  --fluent-fg-3: #616161;
+  --fluent-brand: #0F6CBD;
+  --fluent-brand-hover: #115EA3;
+  --fluent-brand-pressed: #0F548C;
+  --fluent-brand-tint: #EBF3FC;
+  --fluent-shadow-2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --fluent-shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --fluent-shadow-8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+}
+
+.dark {
+  --fluent-canvas: #141414;
+  --fluent-rail: #1B1B1B;
+  --fluent-surface: #242424;
+  --fluent-surface-subtle: #1F1F1F;
+  --fluent-surface-hover: #2E2E2E;
+  --fluent-stroke: #383838;
+  --fluent-stroke-strong: #474747;
+  --fluent-stroke-input-bottom: #ADADAD;
+  --fluent-fg-1: #FFFFFF;
+  --fluent-fg-2: #D6D6D6;
+  --fluent-fg-3: #ADADAD;
+  --fluent-brand: #479EF5;
+  --fluent-brand-hover: #62ABF5;
+  --fluent-brand-pressed: #2886DE;
+  --fluent-brand-tint: #0E2A47;
+  --fluent-shadow-2: 0 0 2px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.36);
+  --fluent-shadow-4: 0 0 2px rgba(0, 0, 0, 0.32), 0 2px 4px rgba(0, 0, 0, 0.42);
+  --fluent-shadow-8: 0 0 2px rgba(0, 0, 0, 0.36), 0 4px 10px rgba(0, 0, 0, 0.48);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: var(--fluent-canvas);
+    color: var(--fluent-fg-1);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .fluent-card {
+    background-color: var(--fluent-surface);
+    border: 1px solid var(--fluent-stroke);
+    border-radius: 8px;
+    box-shadow: var(--fluent-shadow-2);
+  }
+
+  .fluent-card-interactive {
+    background-color: var(--fluent-surface);
+    border: 1px solid var(--fluent-stroke);
+    border-radius: 8px;
+    box-shadow: var(--fluent-shadow-2);
+    transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .fluent-card-interactive:hover {
+    border-color: var(--fluent-stroke-strong);
+    box-shadow: var(--fluent-shadow-4);
+  }
+
+  .fluent-btn-primary {
+    background-color: #0F6CBD;
+    color: #FFFFFF;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: background-color 120ms ease;
+  }
+
+  .fluent-btn-primary:hover:not(:disabled) {
+    background-color: #115EA3;
+  }
+
+  .fluent-btn-primary:active:not(:disabled) {
+    background-color: #0F548C;
+  }
+
+  .fluent-btn-secondary {
+    background-color: var(--fluent-surface);
+    color: var(--fluent-fg-1);
+    border: 1px solid var(--fluent-stroke-strong);
+    border-radius: 4px;
+    font-weight: 500;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .fluent-btn-secondary:hover:not(:disabled) {
+    background-color: var(--fluent-surface-hover);
+  }
+
+  .fluent-input {
+    background-color: var(--fluent-surface);
+    color: var(--fluent-fg-1);
+    border: 1px solid var(--fluent-stroke-strong);
+    border-bottom: 1.5px solid var(--fluent-stroke-input-bottom);
+    border-radius: 4px;
+    transition: border-color 120ms ease;
+  }
+
+  .fluent-input:focus {
+    outline: none;
+    border-bottom: 2px solid var(--fluent-brand);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
