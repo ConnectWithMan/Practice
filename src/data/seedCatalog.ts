@@ -4,8 +4,141 @@ import {
   JEE_2025_22JAN_S1_TEST,
   JEE_2025_22JAN_S1_TEST_ID,
 } from './jeeMain2025Jan22Shift1';
+import {
+  JEE_2025_22JAN_S2_QUESTIONS,
+  JEE_2025_22JAN_S2_TEST,
+  JEE_2025_22JAN_S2_TEST_ID,
+} from './jeeMain2025Jan22Shift2';
+import {
+  JEE_2025_23JAN_S1_QUESTIONS,
+  JEE_2025_23JAN_S1_TEST,
+  JEE_2025_23JAN_S1_TEST_ID,
+} from './jeeMain2025Jan23Shift1';
+import {
+  JEE_2025_23JAN_S2_QUESTIONS,
+  JEE_2025_23JAN_S2_TEST,
+  JEE_2025_23JAN_S2_TEST_ID,
+} from './jeeMain2025Jan23Shift2';
+import {
+  JEE_2025_24JAN_S1_QUESTIONS,
+  JEE_2025_24JAN_S1_TEST,
+  JEE_2025_24JAN_S1_TEST_ID,
+} from './jeeMain2025Jan24Shift1';
+import {
+  JEE_2025_24JAN_S2_QUESTIONS,
+  JEE_2025_24JAN_S2_TEST,
+  JEE_2025_24JAN_S2_TEST_ID,
+} from './jeeMain2025Jan24Shift2';
+import {
+  JEE_2025_28JAN_S1_QUESTIONS,
+  JEE_2025_28JAN_S1_TEST,
+  JEE_2025_28JAN_S1_TEST_ID,
+} from './jeeMain2025Jan28Shift1';
+import {
+  JEE_2025_28JAN_S2_QUESTIONS,
+  JEE_2025_28JAN_S2_TEST,
+  JEE_2025_28JAN_S2_TEST_ID,
+} from './jeeMain2025Jan28Shift2';
+import {
+  JEE_2025_29JAN_S1_QUESTIONS,
+  JEE_2025_29JAN_S1_TEST,
+  JEE_2025_29JAN_S1_TEST_ID,
+} from './jeeMain2025Jan29Shift1';
+import {
+  JEE_2025_29JAN_S2_QUESTIONS,
+  JEE_2025_29JAN_S2_TEST,
+  JEE_2025_29JAN_S2_TEST_ID,
+} from './jeeMain2025Jan29Shift2';
 
-export { JEE_2025_22JAN_S1_QUESTIONS, JEE_2025_22JAN_S1_TEST, JEE_2025_22JAN_S1_TEST_ID };
+export {
+  JEE_2025_22JAN_S1_QUESTIONS,
+  JEE_2025_22JAN_S1_TEST,
+  JEE_2025_22JAN_S1_TEST_ID,
+  JEE_2025_22JAN_S2_QUESTIONS,
+  JEE_2025_22JAN_S2_TEST,
+  JEE_2025_22JAN_S2_TEST_ID,
+  JEE_2025_23JAN_S1_QUESTIONS,
+  JEE_2025_23JAN_S1_TEST,
+  JEE_2025_23JAN_S1_TEST_ID,
+  JEE_2025_23JAN_S2_QUESTIONS,
+  JEE_2025_23JAN_S2_TEST,
+  JEE_2025_23JAN_S2_TEST_ID,
+  JEE_2025_24JAN_S1_QUESTIONS,
+  JEE_2025_24JAN_S1_TEST,
+  JEE_2025_24JAN_S1_TEST_ID,
+  JEE_2025_24JAN_S2_QUESTIONS,
+  JEE_2025_24JAN_S2_TEST,
+  JEE_2025_24JAN_S2_TEST_ID,
+  JEE_2025_28JAN_S1_QUESTIONS,
+  JEE_2025_28JAN_S1_TEST,
+  JEE_2025_28JAN_S1_TEST_ID,
+  JEE_2025_28JAN_S2_QUESTIONS,
+  JEE_2025_28JAN_S2_TEST,
+  JEE_2025_28JAN_S2_TEST_ID,
+  JEE_2025_29JAN_S1_QUESTIONS,
+  JEE_2025_29JAN_S1_TEST,
+  JEE_2025_29JAN_S1_TEST_ID,
+  JEE_2025_29JAN_S2_QUESTIONS,
+  JEE_2025_29JAN_S2_TEST,
+  JEE_2025_29JAN_S2_TEST_ID,
+};
+
+export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
+  testId: string;
+  test: ExamTest;
+  questions: Question[];
+}> = [
+  {
+    testId: JEE_2025_29JAN_S2_TEST_ID,
+    test: JEE_2025_29JAN_S2_TEST,
+    questions: JEE_2025_29JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_29JAN_S1_TEST_ID,
+    test: JEE_2025_29JAN_S1_TEST,
+    questions: JEE_2025_29JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_28JAN_S2_TEST_ID,
+    test: JEE_2025_28JAN_S2_TEST,
+    questions: JEE_2025_28JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_28JAN_S1_TEST_ID,
+    test: JEE_2025_28JAN_S1_TEST,
+    questions: JEE_2025_28JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_24JAN_S2_TEST_ID,
+    test: JEE_2025_24JAN_S2_TEST,
+    questions: JEE_2025_24JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_24JAN_S1_TEST_ID,
+    test: JEE_2025_24JAN_S1_TEST,
+    questions: JEE_2025_24JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_23JAN_S2_TEST_ID,
+    test: JEE_2025_23JAN_S2_TEST,
+    questions: JEE_2025_23JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_23JAN_S1_TEST_ID,
+    test: JEE_2025_23JAN_S1_TEST,
+    questions: JEE_2025_23JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_22JAN_S2_TEST_ID,
+    test: JEE_2025_22JAN_S2_TEST,
+    questions: JEE_2025_22JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_22JAN_S1_TEST_ID,
+    test: JEE_2025_22JAN_S1_TEST,
+    questions: JEE_2025_22JAN_S1_QUESTIONS,
+  },
+];
 
 export const ASSET_IMAGES = {
   hero: '/src/assets/images/hero_exam_study_1796233245870.jpg',
@@ -20,6 +153,11 @@ export const LEGACY_STARTER_EXAM_IDS = new Set([
   'cat-mba',
   'gate-cs',
   'ssc-cgl',
+]);
+
+export const LEGACY_DUMMY_PYQ_TEST_IDS = new Set([
+  'jee-pyq-2025-s1',
+  'jee-pyq-2024-s2',
 ]);
 
 export const SEED_EXAMS: Exam[] = [
@@ -81,7 +219,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     highlights: [
       '2 Full-Length Baseline Mock Tests',
       '3 Subject Drills (Physics, Chemistry, Math)',
-      '2025 & 2024 Official Shift Papers with Solutions',
+      '2025 Official Shift Papers with Answer Keys',
     ],
     featured: true,
     isPublished: true,
@@ -160,38 +298,15 @@ export const SEED_TESTS: ExamTest[] = [
     isPublished: true,
   },
   JEE_2025_22JAN_S1_TEST,
-  {
-    id: 'jee-pyq-2025-s1',
-    examId: 'jee-main',
-    type: 'pyq',
-    title: 'JEE Main 2025 January Shift 1 Official Paper',
-    year: 2025,
-    durationMinutes: 30,
-    totalMarks: 24,
-    positiveMarks: 4,
-    negativeMarks: 1,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Moderate',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
-  {
-    id: 'jee-pyq-2024-s2',
-    examId: 'jee-main',
-    type: 'pyq',
-    title: 'JEE Main 2024 April Shift 2 Official Paper',
-    year: 2024,
-    durationMinutes: 30,
-    totalMarks: 24,
-    positiveMarks: 4,
-    negativeMarks: 1,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Moderate',
-    isFree: true,
-    isPopular: false,
-    isPublished: true,
-  },
+  JEE_2025_22JAN_S2_TEST,
+  JEE_2025_23JAN_S1_TEST,
+  JEE_2025_23JAN_S2_TEST,
+  JEE_2025_24JAN_S1_TEST,
+  JEE_2025_24JAN_S2_TEST,
+  JEE_2025_28JAN_S1_TEST,
+  JEE_2025_28JAN_S2_TEST,
+  JEE_2025_29JAN_S1_TEST,
+  JEE_2025_29JAN_S2_TEST,
 
   // ================= JEE ADVANCED TESTS =================
   {
@@ -502,226 +617,6 @@ export const SEED_QUESTIONS: Question[] = [
       'Between A and B, one 12 Ω resistor is in parallel with the series combination of the other two (12 + 12 = 24 Ω). R_eq = (12 × 24) / (12 + 24) = 288 / 36 = 8 Ω.',
     difficulty: 'Moderate',
     year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE MAIN: PYQ 2025 SHIFT 1 =================
-  {
-    id: 'q-jee-pyq-1',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Physics',
-    chapter: 'Gravitation',
-    topic: 'Escape Velocity',
-    section: 'Physics',
-    prompt:
-      'A planet has twice the mass of Earth and twice the radius of Earth. If Earth’s escape velocity is 11.2 km/s, what is the escape velocity on that planet?',
-    options: ['5.6 km/s', '11.2 km/s', '15.8 km/s', '22.4 km/s'],
-    correctIndex: 1,
-    explanation:
-      'Escape velocity v_e = √(2GM/R). Scaling both M and R by a factor of 2 keeps the ratio M/R unchanged, so v_e remains 11.2 km/s.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq-2',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Chemistry',
-    chapter: 'Organic Chemistry',
-    topic: 'Carbocation Stability',
-    section: 'Chemistry',
-    prompt:
-      'Which of the following alkyl carbocations exhibits the highest stability due to hyperconjugation and inductive donation?',
-    options: ['CH₃⁺', 'CH₃CH₂⁺', '(CH₃)₂CH⁺', '(CH₃)₃C⁺'],
-    correctIndex: 3,
-    explanation:
-      'The tert-butyl carbocation (CH₃)₃C⁺ is stabilized by 9 α-hydrogens (hyperconjugation) plus strong +I inductive donation from three methyl groups, making it the most stable among the four.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq-3',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Mathematics',
-    chapter: 'Sequences & Series',
-    topic: 'Infinite Geometric Series',
-    section: 'Mathematics',
-    prompt:
-      'The sum of an infinite geometric progression is 12, and the sum of the squares of its terms is 48. What is the first term a?',
-    options: ['4', '6', '8', '9'],
-    correctIndex: 1,
-    explanation:
-      'S = a/(1−r) = 12 and S₂ = a²/(1−r²) = 48. Dividing S₂ by S gives a/(1+r) = 4. From a = 12(1−r) and a = 4(1+r), we get 12−12r = 4+4r → 16r = 8 → r = 1/2, hence a = 6.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq-4',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Physics',
-    chapter: 'Optics',
-    topic: 'Young’s Double Slit',
-    section: 'Physics',
-    prompt:
-      'In Young’s double-slit experiment performed in air, the fringe width is 0.60 mm. If the entire apparatus is immersed in a liquid of refractive index 1.5, what is the new fringe width?',
-    options: ['0.30 mm', '0.40 mm', '0.60 mm', '0.90 mm'],
-    correctIndex: 1,
-    explanation:
-      'In a medium of refractive index µ, wavelength becomes λ/µ, so fringe width β′ = β/µ = 0.60 / 1.5 = 0.40 mm.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq-5',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Chemistry',
-    chapter: 'Coordination Compounds',
-    topic: 'Crystal Field Theory',
-    section: 'Chemistry',
-    prompt:
-      'How many unpaired electrons are present in the low-spin octahedral complex [Fe(CN)₆]⁴⁻?',
-    options: ['0', '2', '4', '5'],
-    correctIndex: 0,
-    explanation:
-      'Iron is in the +2 oxidation state (3d⁶). Because CN⁻ is a strong-field ligand, all six electrons pair up in the lower-energy t₂g orbitals (t₂g⁶ e_g⁰), leaving 0 unpaired electrons.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq-6',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2025-s1',
-    subject: 'Mathematics',
-    chapter: 'Coordinate Geometry',
-    topic: 'Circles & Tangents',
-    section: 'Mathematics',
-    prompt:
-      'What is the length of the tangent drawn from the point (5, 1) to the circle x² + y² + 6x − 4y − 3 = 0?',
-    options: ['5', '6', '7', '8'],
-    correctIndex: 2,
-    explanation:
-      'Length of tangent L = √(S₁) = √(5² + 1² + 6(5) − 4(1) − 3) = √(25 + 1 + 30 − 4 − 3) = √49 = 7.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE MAIN: PYQ 2024 SHIFT 2 =================
-  {
-    id: 'q-jee-pyq24-1',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Physics',
-    chapter: 'Thermodynamics',
-    topic: 'Carnot Efficiency',
-    section: 'Physics',
-    prompt:
-      'A Carnot engine operates between a source at 600 K and a sink at 300 K. If it absorbs 800 J of heat per cycle from the source, how much mechanical work does it deliver per cycle?',
-    options: ['200 J', '300 J', '400 J', '600 J'],
-    correctIndex: 2,
-    explanation:
-      'Efficiency η = 1 − T₂/T₁ = 1 − 300/600 = 0.5. Work done W = η × Q₁ = 0.5 × 800 J = 400 J.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq24-2',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Physics',
-    chapter: 'Alternating Current',
-    topic: 'Series LCR Resonance',
-    section: 'Physics',
-    prompt:
-      'In a series LCR circuit with L = 40 mH and C = 10 µF, what is the angular resonant frequency ω₀?',
-    options: ['500 rad/s', '1000 rad/s', '1581 rad/s', '2500 rad/s'],
-    correctIndex: 2,
-    explanation:
-      'ω₀ = 1/√(LC) = 1/√(40×10⁻³ × 10×10⁻⁶) = 1/√(4×10⁻⁷) = 10⁴ / √40 ≈ 1581.1 rad/s.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq24-3',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Chemistry',
-    chapter: 'Electrochemistry',
-    topic: 'Nernst Equation',
-    section: 'Chemistry',
-    prompt:
-      'For the half-cell Zn²⁺(aq) + 2e⁻ → Zn(s) at 298 K, if [Zn²⁺] is diluted by a factor of 100, how does the electrode potential E change? (Take 2.303RT/F = 0.059 V)',
-    options: ['Increases by 0.059 V', 'Decreases by 0.059 V', 'Decreases by 0.118 V', 'Increases by 0.118 V'],
-    correctIndex: 1,
-    explanation:
-      'By Nernst equation, E = E° − (0.059/2) log(1/[Zn²⁺]). Diluting [Zn²⁺] by 10² increases log(1/[Zn²⁺]) by 2, so E decreases by (0.059/2) × 2 = 0.059 V.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq24-4',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Chemistry',
-    chapter: 'Solutions',
-    topic: 'Colligative Properties',
-    section: 'Chemistry',
-    prompt:
-      'Assuming complete dissociation in dilute aqueous solution, which 0.1 M solution exhibits the highest osmotic pressure at 300 K?',
-    options: ['Urea', 'NaCl', 'CaCl₂', 'Al₂(SO₄)₃'],
-    correctIndex: 3,
-    explanation:
-      'Osmotic pressure π = iCRT. Van’t Hoff factor i = 1 (Urea), 2 (NaCl), 3 (CaCl₂), and 5 (Al₂(SO₄)₃ → 2Al³⁺ + 3SO₄²⁻). Hence Al₂(SO₄)₃ has the highest osmotic pressure.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq24-5',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Mathematics',
-    chapter: 'Vectors & 3D Geometry',
-    topic: 'Vector Projection',
-    section: 'Mathematics',
-    prompt:
-      'What is the scalar projection of vector a = 2i + 3j + 6k onto vector b = i + 2j + 2k?',
-    options: ['16/3', '20/3', '7', '22/3'],
-    correctIndex: 1,
-    explanation:
-      'Scalar projection = (a · b) / |b| = (2×1 + 3×2 + 6×2) / √(1² + 2² + 2²) = (2 + 6 + 12) / 3 = 20/3.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-pyq24-6',
-    examId: 'jee-main',
-    testId: 'jee-pyq-2024-s2',
-    subject: 'Mathematics',
-    chapter: 'Differential Equations',
-    topic: 'Integrating Factor',
-    section: 'Mathematics',
-    prompt:
-      'What is the integrating factor of the first-order linear differential equation x(dy/dx) + 2y = x² (for x > 0)?',
-    options: ['x', 'x²', '2x', 'e^(2x)'],
-    correctIndex: 1,
-    explanation:
-      'Rewriting in standard form: dy/dx + (2/x)y = x. Integrating factor IF = e^(∫(2/x)dx) = e^(2 ln x) = x².',
-    difficulty: 'Easy',
-    year: 2024,
     isPublished: true,
   },
 
@@ -1193,6 +1088,15 @@ export const SEED_QUESTIONS: Question[] = [
     isPublished: true,
   },
   ...JEE_2025_22JAN_S1_QUESTIONS,
+  ...JEE_2025_22JAN_S2_QUESTIONS,
+  ...JEE_2025_23JAN_S1_QUESTIONS,
+  ...JEE_2025_23JAN_S2_QUESTIONS,
+  ...JEE_2025_24JAN_S1_QUESTIONS,
+  ...JEE_2025_24JAN_S2_QUESTIONS,
+  ...JEE_2025_28JAN_S1_QUESTIONS,
+  ...JEE_2025_28JAN_S2_QUESTIONS,
+  ...JEE_2025_29JAN_S1_QUESTIONS,
+  ...JEE_2025_29JAN_S2_QUESTIONS,
 ];
 
 export function isQuestionAnswered(answer: number | string | undefined): boolean {

@@ -1,6 +1,6 @@
 {
   "name": "Famral Practice",
-  "description": "Practice. Prepare. Perform. Online exam preparation platform for mock tests, exam-wise test series, previous-year question papers (PYQs), topic practice, and performance analytics.",
+  "description": "Attempt timed JEE Main & Advanced mock tests, 2025 previous-year papers with official answer keys, topic practice, and score analytics on Famral Practice.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

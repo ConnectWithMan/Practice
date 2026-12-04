@@ -1,0 +1,18 @@
+{
+  "name": "Famral Practice",
+  "short_name": "Famral Practice",
+  "description": "Attempt timed JEE Main & Advanced mock tests, 2025 previous-year papers with official answer keys, topic practice, and score analytics on Famral Practice.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F5F5",
+  "theme_color": "#0052B4",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/assets/aistudio/famral_b297effa.webp",
+      "sizes": "256x256",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ]
+}

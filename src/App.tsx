@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { AppShellLayout } from './components/AppShellLayout';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppProvider, useApp } from './context/AppContext';
+import { useDocumentSeo } from './hooks/useDocumentSeo';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { ExamDetailPage } from './pages/ExamDetailPage';
 import { ExamsPage } from './pages/ExamsPage';
@@ -15,6 +16,7 @@ import { TestRunnerPage } from './pages/TestRunnerPage';
 import { TestSeriesPage } from './pages/TestSeriesPage';
 
 function AppShell() {
+  useDocumentSeo();
   const { route, toast } = useApp();
   const isDistractionFree = route.view === 'test-runner';
 

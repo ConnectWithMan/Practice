@@ -207,12 +207,13 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
             title={collapsed ? 'Famral Practice' : undefined}
             className="flex items-center gap-2.5 min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F6CBD] rounded"
           >
-            <span
-              aria-hidden="true"
-              className="w-7 h-7 rounded bg-[#0F6CBD] text-white font-display font-bold text-xs flex items-center justify-center shrink-0"
-            >
-              FP
-            </span>
+            <img
+              src="/assets/aistudio/famral_b297effa.webp"
+              alt="Famral Practice logo"
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-md object-cover shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+            />
             {!collapsed && (
               <span className="font-display text-sm font-bold tracking-tight text-[#242424] dark:text-white whitespace-nowrap truncate">
                 Famral Practice
@@ -333,12 +334,13 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           <aside className="relative w-72 max-w-[85vw] h-full bg-[#F0F0F0] dark:bg-[#1B1B1B] border-r border-[#E0E0E0] dark:border-[#333333] flex flex-col z-10">
             <div className="h-14 px-4 flex items-center justify-between border-b border-[#E0E0E0] dark:border-[#333333]">
               <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="w-7 h-7 rounded bg-[#0F6CBD] text-white font-display font-bold text-xs flex items-center justify-center shrink-0"
-                >
-                  FP
-                </span>
+                <img
+                  src="/assets/aistudio/famral_b297effa.webp"
+                  alt="Famral Practice logo"
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 rounded-md object-cover shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
+                />
                 <span className="font-display text-sm font-bold text-[#242424] dark:text-white">
                   Famral Practice
                 </span>

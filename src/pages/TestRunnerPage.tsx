@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   Bookmark,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -20,6 +21,78 @@ import {
 import type { TestAttempt } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
+
+type NtaQuestionStatus =
+  | 'notVisited'
+  | 'notAnswered'
+  | 'answered'
+  | 'marked'
+  | 'answeredMarked';
+
+function NtaStatusGlyph({
+  status,
+  label,
+  size = 'md',
+}: {
+  status: NtaQuestionStatus;
+  label: number | string;
+  size?: 'sm' | 'md';
+}) {
+  const dims = size === 'sm' ? 'w-7 h-7 text-[11px]' : 'w-10 h-9 text-xs';
+  const badgeDims = size === 'sm' ? 'w-3 h-3 -bottom-0.5 -right-0.5' : 'w-3.5 h-3.5 -bottom-0.5 -right-0.5';
+
+  if (status === 'answered') {
+    return (
+      <span
+        className={`${dims} inline-flex items-center justify-center font-mono tabular-nums font-bold text-white bg-[#3A9D23] [clip-path:polygon(22%_0,78%_0,100%_28%,100%_100%,0_100%,0_28%)] shadow-2xs shrink-0`}
+      >
+        {label}
+      </span>
+    );
+  }
+  if (status === 'notAnswered') {
+    return (
+      <span
+        className={`${dims} inline-flex items-center justify-center font-mono tabular-nums font-bold text-white bg-[#E04E2A] [clip-path:polygon(0_0,100%_0,100%_72%,78%_100%,22%_100%,0_72%)] shadow-2xs shrink-0`}
+      >
+        {label}
+      </span>
+    );
+  }
+  if (status === 'marked') {
+    return (
+      <span
+        className={`${dims} inline-flex items-center justify-center font-mono tabular-nums font-bold text-white bg-[#68459B] rounded-full shadow-2xs shrink-0`}
+      >
+        {label}
+      </span>
+    );
+  }
+  if (status === 'answeredMarked') {
+    return (
+      <span className="relative inline-flex items-center justify-center shrink-0">
+        <span
+          className={`${dims} inline-flex items-center justify-center font-mono tabular-nums font-bold text-white bg-[#68459B] rounded-full shadow-2xs`}
+        >
+          {label}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`absolute ${badgeDims} rounded-full bg-[#3A9D23] border border-white dark:border-[#1E1E1E] flex items-center justify-center text-white`}
+        >
+          <Check className="w-2 h-2 stroke-[3.5]" />
+        </span>
+      </span>
+    );
+  }
+  return (
+    <span
+      className={`${dims} inline-flex items-center justify-center font-mono tabular-nums font-semibold text-[#242424] dark:text-[#E5E5E5] bg-[#EAECEF] dark:bg-[#333333] border border-[#B8C0C8] dark:border-[#525252] rounded-[4px] shrink-0`}
+    >
+      {label}
+    </span>
+  );
+}
 
 interface TestRunnerPageProps {
   testId: string;
@@ -91,6 +164,10 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
   );
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [paletteScope, setPaletteScope] = useState<'section' | 'all'>('section');
+  const [paletteFilter, setPaletteFilter] = useState<
+    'all' | 'answered' | 'notAnswered' | 'marked' | 'answeredMarked' | 'notVisited'
+  >('all');
 
   const attemptIdRef = useRef<string>(resumedAttempt?.id || '');
   const isNewAttemptRef = useRef<boolean>(!resumedAttempt);
@@ -331,18 +408,16 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       {/* Fluent 2 Distraction-Free Exam Command Bar */}
       <header className="sticky top-0 z-30 h-14 bg-white dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#333333] px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="min-w-0 flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="w-6 h-6 rounded bg-[#0F6CBD] text-white font-display font-bold text-[10px] flex items-center justify-center shrink-0"
-          >
-            FP
-          </span>
+          <img
+            src="/assets/aistudio/famral_b297effa.webp"
+            alt="Famral Practice logo"
+            width={26}
+            height={26}
+            className="w-6.5 h-6.5 rounded object-cover shrink-0"
+          />
           <div className="min-w-0">
             <p className="font-display text-sm font-semibold text-[#242424] dark:text-white truncate">
               {test.title}
-            </p>
-            <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums hidden sm:block">
-              {testQuestions.length} Questions · +{test.positiveMarks} / -{test.negativeMarks}
             </p>
           </div>
         </div>
@@ -589,92 +664,196 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
           </div>
         </section>
 
-        {/* Question Palette Sidebar (Right 4 cols) */}
-        <aside className="lg:col-span-4 fluent-card p-5 flex flex-col justify-between h-fit lg:sticky lg:top-20">
-          <div>
-            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Question Palette
-            </h2>
+        {/* JEE Main NTA CBT Question Palette Sidebar (Right 4 cols) */}
+        <aside className="lg:col-span-4 fluent-card overflow-hidden flex flex-col justify-between h-fit lg:sticky lg:top-20 border-[#C8D6E5] dark:border-[#383838]">
+          {(() => {
+            const showScopeToggle = sections.length > 1;
+            const effectiveScope = showScopeToggle ? paletteScope : 'all';
 
-            <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-[#616161] dark:text-[#ADADAD]">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-[#107C10] text-white font-mono tabular-nums flex items-center justify-center font-semibold">
-                  {paletteCounts.answered}
-                </span>
-                <span>Answered</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-[#C50F1F] text-white font-mono tabular-nums flex items-center justify-center font-semibold">
-                  {paletteCounts.notAnswered}
-                </span>
-                <span>Not Answered</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-[#D83B01] text-white font-mono tabular-nums flex items-center justify-center font-semibold">
-                  {paletteCounts.marked}
-                </span>
-                <span>Marked Review</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-[#0F6CBD] text-white font-mono tabular-nums flex items-center justify-center font-semibold">
-                  {paletteCounts.answeredMarked}
-                </span>
-                <span>Ans & Marked</span>
-              </div>
-              <div className="flex items-center gap-2 col-span-2">
-                <span className="w-6 h-6 rounded bg-[#F0F0F0] dark:bg-[#2E2E2E] border border-[#D1D1D1] dark:border-[#474747] text-[#424242] dark:text-[#D6D6D6] font-mono tabular-nums flex items-center justify-center font-semibold">
-                  {paletteCounts.notVisited}
-                </span>
-                <span>Not Visited</span>
-              </div>
-            </div>
+            const getQuestionStatus = (qId: string): NtaQuestionStatus => {
+              const hasAns = isQuestionAnswered(answers[qId]);
+              const isMark = markedIds.includes(qId);
+              const isVis = Boolean(visitedIds[qId]);
+              if (hasAns && isMark) return 'answeredMarked';
+              if (isMark) return 'marked';
+              if (hasAns) return 'answered';
+              if (isVis) return 'notAnswered';
+              return 'notVisited';
+            };
 
-            <div className="mt-5 pt-4 border-t border-[#E0E0E0] dark:border-[#383838] max-h-[380px] overflow-y-auto pr-1 grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2">
-              {testQuestions.map((q, idx) => {
-                const hasAns = isQuestionAnswered(answers[q.id]);
-                const isMark = markedIds.includes(q.id);
-                const isVis = Boolean(visitedIds[q.id]);
-                const isCurrent = idx === currentIndex;
+            const legendItems: Array<{
+              key: NtaQuestionStatus;
+              label: string;
+              count: number;
+              fullWidth?: boolean;
+            }> = [
+              { key: 'notVisited', label: 'Not Visited', count: paletteCounts.notVisited },
+              { key: 'notAnswered', label: 'Not Answered', count: paletteCounts.notAnswered },
+              { key: 'answered', label: 'Answered', count: paletteCounts.answered },
+              { key: 'marked', label: 'Marked for Review', count: paletteCounts.marked },
+              {
+                key: 'answeredMarked',
+                label: 'Answered & Marked for Review (will be considered for evaluation)',
+                count: paletteCounts.answeredMarked,
+                fullWidth: true,
+              },
+            ];
 
-                let cellClass =
-                  'bg-[#F5F5F5] dark:bg-[#2E2E2E] text-[#242424] dark:text-[#D6D6D6] border-[#D1D1D1] dark:border-[#474747]';
-                if (hasAns && isMark) cellClass = 'bg-[#0F6CBD] text-white border-[#0F6CBD]';
-                else if (isMark) cellClass = 'bg-[#D83B01] text-white border-[#D83B01]';
-                else if (hasAns) cellClass = 'bg-[#107C10] text-white border-[#107C10]';
-                else if (isVis) cellClass = 'bg-[#C50F1F] text-white border-[#C50F1F]';
+            const visibleQuestions = testQuestions
+              .map((q, idx) => ({ q, idx, status: getQuestionStatus(q.id) }))
+              .filter(({ q, status }) => {
+                if (effectiveScope === 'section' && q.section !== currentQuestion.section) {
+                  return false;
+                }
+                if (paletteFilter === 'all') return true;
+                return status === paletteFilter;
+              });
 
-                return (
+            return (
+              <>
+                {/* Classic NTA 5-State Legend Grid */}
+                <div className="p-3.5 bg-white dark:bg-[#1F1F1F] border-b border-[#D8E2EC] dark:border-[#383838]">
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-2.5">
+                    {legendItems.map((item) => {
+                      const isActive = paletteFilter === item.key;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          onClick={() =>
+                            setPaletteFilter((prev) => (prev === item.key ? 'all' : item.key))
+                          }
+                          aria-pressed={isActive}
+                          className={`flex items-center gap-2.5 p-1.5 rounded text-left transition-colors cursor-pointer ${
+                            item.fullWidth ? 'col-span-2' : ''
+                          } ${
+                            isActive
+                              ? 'bg-[#EBF3FC] dark:bg-[#0E2A47] ring-1 ring-[#0F6CBD] dark:ring-[#479EF5]'
+                              : 'hover:bg-[#F5F7FA] dark:hover:bg-[#2A2A2A]'
+                          }`}
+                        >
+                          <NtaStatusGlyph status={item.key} label={item.count} size="sm" />
+                          <span className="text-[11px] leading-snug font-medium text-[#242424] dark:text-[#D6D6D6]">
+                            {item.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Classic NTA Blue Subject Header Strip */}
+                <div className="px-4 py-2.5 bg-[#2B6CB0] dark:bg-[#0F548C] text-white flex items-center justify-between gap-2">
+                  <h2 className="font-display text-xs sm:text-sm font-bold tracking-wide truncate">
+                    {effectiveScope === 'section' ? currentQuestion.section : 'All Sections'}
+                  </h2>
+
+                  {showScopeToggle && (
+                    <div className="inline-flex rounded bg-black/20 p-0.5 text-[11px] shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setPaletteScope('section')}
+                        className={`px-2 py-0.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                          effectiveScope === 'section'
+                            ? 'bg-white text-[#0F548C] font-semibold'
+                            : 'text-white/85 hover:text-white'
+                        }`}
+                      >
+                        Section
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPaletteScope('all')}
+                        className={`px-2 py-0.5 rounded-sm font-medium transition-colors cursor-pointer ${
+                          effectiveScope === 'all'
+                            ? 'bg-white text-[#0F548C] font-semibold'
+                            : 'text-white/85 hover:text-white'
+                        }`}
+                      >
+                        All ({testQuestions.length})
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Classic NTA Light-Blue Palette Grid Canvas */}
+                <div className="px-4 pt-3 pb-4 bg-[#EBF4FA]/75 dark:bg-[#19232D]">
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#1F2937] dark:text-[#E5E7EB]">
+                      Choose a Question
+                    </p>
+                    {paletteFilter !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => setPaletteFilter('all')}
+                        className="text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                      >
+                        Show All
+                      </button>
+                    )}
+                  </div>
+
+                  {visibleQuestions.length === 0 ? (
+                    <div className="py-8 text-center rounded border border-dashed border-[#B8CBE0] dark:border-[#3A4A5A] bg-white/70 dark:bg-[#1F1F1F]/70">
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        No questions in this status.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPaletteFilter('all')}
+                        className="mt-2 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                      >
+                        Clear filter
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="max-h-[340px] overflow-y-auto p-1.5 -m-1.5 grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2">
+                      {visibleQuestions.map(({ q, idx, status }) => {
+                        const isCurrent = idx === currentIndex;
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() => setCurrentIndex(idx)}
+                            aria-label={`Jump to question ${idx + 1}`}
+                            aria-current={isCurrent ? 'step' : undefined}
+                            className="flex items-center justify-center p-1 rounded-md transition-transform hover:scale-105 cursor-pointer focus-visible:outline-none"
+                          >
+                            <NtaStatusGlyph status={status} label={idx + 1} size="md" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Compact Footer */}
+                <div className="px-4 py-2.5 bg-[#FAFAFA] dark:bg-[#1F1F1F] border-t border-[#D8E2EC] dark:border-[#383838] space-y-2">
                   <button
-                    key={q.id}
                     type="button"
-                    onClick={() => setCurrentIndex(idx)}
-                    aria-label={`Jump to question ${idx + 1}`}
-                    className={`h-9 rounded border font-mono tabular-nums text-xs font-semibold cursor-pointer ${cellClass} ${
-                      isCurrent
-                        ? 'ring-2 ring-offset-2 ring-[#0F6CBD] dark:ring-[#479EF5] dark:ring-offset-[#242424]'
-                        : ''
-                    }`}
+                    disabled={isSaving}
+                    onClick={() => void handlePauseAndSave()}
+                    className="sm:hidden fluent-btn-secondary w-full py-2 text-xs cursor-pointer"
                   >
-                    {idx + 1}
+                    Pause & Save Progress
                   </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mt-5 pt-4 border-t border-[#E0E0E0] dark:border-[#383838] space-y-2.5">
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={() => void handlePauseAndSave()}
-              className="sm:hidden fluent-btn-secondary w-full py-2 text-xs cursor-pointer"
-            >
-              Pause & Save Progress
-            </button>
-            <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
-              Shortcuts: keys <span className="font-mono">1–4</span> select options, arrow keys navigate.
-            </p>
-          </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                    <span>Shortcuts</span>
+                    <div className="flex items-center gap-1.5">
+                      <kbd className="px-1.5 py-0.5 rounded border border-[#D1D1D1] dark:border-[#474747] bg-white dark:bg-[#292929] font-mono text-[10px] text-[#242424] dark:text-[#D6D6D6]">
+                        1–4
+                      </kbd>
+                      <span>select</span>
+                      <kbd className="px-1.5 py-0.5 rounded border border-[#D1D1D1] dark:border-[#474747] bg-white dark:bg-[#292929] font-mono text-[10px] text-[#242424] dark:text-[#D6D6D6]">
+                        ← →
+                      </kbd>
+                      <span>move</span>
+                    </div>
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </aside>
       </main>
 

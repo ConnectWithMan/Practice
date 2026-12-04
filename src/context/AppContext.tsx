@@ -37,9 +37,8 @@ import {
   sanitizeId,
 } from '../firebase';
 import {
-  JEE_2025_22JAN_S1_QUESTIONS,
-  JEE_2025_22JAN_S1_TEST,
-  JEE_2025_22JAN_S1_TEST_ID,
+  BUNDLED_2025_PYQ_PAPERS,
+  LEGACY_DUMMY_PYQ_TEST_IDS,
   LEGACY_STARTER_EXAM_IDS,
   SEED_EXAMS,
   SEED_QUESTIONS,
@@ -498,15 +497,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const existingTestIds = new Set(dbTests.map((t) => t.id));
       const existingQuestionIds = new Set(dbQuestions.map((q) => q.id));
 
-      // Step 0: Remove legacy non-JEE starter documents if present
+      // Step 0: Remove legacy non-JEE starter documents and dummy JEE Main PYQ papers if present
       const legacyDeletes: ReturnType<typeof doc>[] = [];
       for (const q of dbQuestions) {
-        if (LEGACY_STARTER_EXAM_IDS.has(q.examId)) {
+        if (
+          LEGACY_STARTER_EXAM_IDS.has(q.examId) ||
+          (q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId))
+        ) {
           legacyDeletes.push(doc(db, 'questions', q.id));
         }
       }
       for (const t of dbTests) {
-        if (LEGACY_STARTER_EXAM_IDS.has(t.examId)) {
+        if (LEGACY_STARTER_EXAM_IDS.has(t.examId) || LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)) {
           legacyDeletes.push(doc(db, 'tests', t.id));
         }
       }
@@ -520,9 +522,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           legacyDeletes.push(doc(db, 'exams', ex.id));
         }
       }
-      if (legacyDeletes.length > 0) {
+      for (let i = 0; i < legacyDeletes.length; i += 350) {
         const delBatch = writeBatch(db);
-        for (const ref of legacyDeletes) {
+        for (const ref of legacyDeletes.slice(i, i + 350)) {
           delBatch.delete(ref);
         }
         await delBatch.commit();
@@ -660,19 +662,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, isAdmin, dbExams, dbSeries, dbTests, dbQuestions, showToast]);
 
-  // Auto-seed or upgrade once when admin signs in and Firestore is missing the new paper or still holds legacy exams
+  // Auto-seed or upgrade once when admin signs in and Firestore is missing new papers or still holds legacy exams
   useEffect(() => {
-    const hasShift1Paper = dbTests.some((t) => t.id === JEE_2025_22JAN_S1_TEST_ID);
-    const shift1QuestionCount = dbQuestions.filter(
-      (q) => q.testId === JEE_2025_22JAN_S1_TEST_ID
-    ).length;
+    const missingBundledPaper = BUNDLED_2025_PYQ_PAPERS.some((paper) => {
+      if (sessionDeletedTestIdsRef.current.has(paper.testId)) return false;
+      const hasPaper = dbTests.some((t) => t.id === paper.testId);
+      const qCount = dbQuestions.filter((q) => q.testId === paper.testId).length;
+      return !hasPaper || qCount < paper.questions.length;
+    });
+
+    const hasLegacyDummyPyqs =
+      dbTests.some((t) => LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)) ||
+      dbQuestions.some((q) => Boolean(q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId)));
 
     const needsSync =
       dbExams.length === 0 ||
       !dbExams.some((e) => e.id === 'jee-advanced') ||
       dbExams.some((e) => LEGACY_STARTER_EXAM_IDS.has(e.id)) ||
-      (!sessionDeletedTestIdsRef.current.has(JEE_2025_22JAN_S1_TEST_ID) &&
-        (!hasShift1Paper || shift1QuestionCount < JEE_2025_22JAN_S1_QUESTIONS.length));
+      hasLegacyDummyPyqs ||
+      missingBundledPaper;
 
     if (!catalogLoading && isAdmin && needsSync && !autoSeededRef.current) {
       autoSeededRef.current = true;
@@ -697,26 +705,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   const tests = useMemo(() => {
     if (dbTests.length === 0) return SEED_TESTS;
-    const base = dbTests.filter((t) => !LEGACY_STARTER_EXAM_IDS.has(t.examId));
-    if (
-      !sessionDeletedTestIdsRef.current.has(JEE_2025_22JAN_S1_TEST_ID) &&
-      !base.some((t) => t.id === JEE_2025_22JAN_S1_TEST_ID)
-    ) {
-      return [JEE_2025_22JAN_S1_TEST, ...base];
+    const base = dbTests.filter(
+      (t) => !LEGACY_STARTER_EXAM_IDS.has(t.examId) && !LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)
+    );
+    const additions: ExamTest[] = [];
+    for (const paper of BUNDLED_2025_PYQ_PAPERS) {
+      if (
+        !sessionDeletedTestIdsRef.current.has(paper.testId) &&
+        !base.some((t) => t.id === paper.testId)
+      ) {
+        additions.push(paper.test);
+      }
     }
-    return base;
+    return additions.length > 0 ? [...additions, ...base] : base;
   }, [dbTests]);
   const questions = useMemo(() => {
     if (dbQuestions.length === 0) return SEED_QUESTIONS;
-    const base = dbQuestions.filter((q) => !LEGACY_STARTER_EXAM_IDS.has(q.examId));
-    if (!sessionDeletedTestIdsRef.current.has(JEE_2025_22JAN_S1_TEST_ID)) {
-      const existingIds = new Set(base.map((q) => q.id));
-      const missingShift1 = JEE_2025_22JAN_S1_QUESTIONS.filter((q) => !existingIds.has(q.id));
-      if (missingShift1.length > 0) {
-        return [...base, ...missingShift1];
+    const base = dbQuestions.filter(
+      (q) =>
+        !LEGACY_STARTER_EXAM_IDS.has(q.examId) &&
+        !(q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId))
+    );
+    const existingIds = new Set(base.map((q) => q.id));
+    const additions: Question[] = [];
+    for (const paper of BUNDLED_2025_PYQ_PAPERS) {
+      if (!sessionDeletedTestIdsRef.current.has(paper.testId)) {
+        for (const q of paper.questions) {
+          if (!existingIds.has(q.id)) additions.push(q);
+        }
       }
     }
-    return base;
+    return additions.length > 0 ? [...base, ...additions] : base;
   }, [dbQuestions]);
 
   const attempts = useMemo(() => {
