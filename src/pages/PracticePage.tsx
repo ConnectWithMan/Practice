@@ -1,7 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { isAnswerCorrect, isQuestionAnswered } from '../data/seedCatalog';
+import {
+  formatOfficialAnswerKey,
+  isAnswerCorrect,
+  isOptionCorrectKey,
+  isOptionUserSelected,
+  isQuestionAnswered,
+  parseMultiSelection,
+  serializeMultiSelection,
+} from '../data/seedCatalog';
+import { MathText } from '../components/MathText';
+import { QuestionMedia } from '../components/QuestionMedia';
 import type { DifficultyLevel } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
@@ -239,6 +249,7 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
             const isChecked = Boolean(checkedIds[q.id]);
             const isCorrect = isAnswerCorrect(q, chosen);
             const isNumerical = q.questionType === 'numerical';
+            const isMulti = q.questionType === 'multi_mcq';
 
             return (
               <article key={q.id} className="fluent-card p-5">
@@ -248,17 +259,22 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                       #{idx + 1}
                     </span>{' '}
                     · {exam?.shortName || q.examId} · {q.subject} · {q.chapter} · {q.topic}
-                    {isNumerical ? ' · Numerical' : ''}
+                    {isNumerical ? ' · Numerical' : isMulti ? ' · One or More Correct' : ''}
                   </span>
                   <span>
                     {q.difficulty}
                     {q.year ? ` · ${q.year}` : ''}
+                    {typeof q.positiveMarks === 'number'
+                      ? ` · +${q.positiveMarks}/${q.negativeMarks === 0 ? '0' : `-${q.negativeMarks ?? 1}`}`
+                      : ''}
                   </span>
                 </div>
 
-                <h2 className="mt-2.5 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
-                  {q.prompt}
-                </h2>
+                <div className="mt-2.5 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
+                  <MathText text={q.prompt} />
+                </div>
+
+                <QuestionMedia question={q} compact />
 
                 {isNumerical ? (
                   <div className="mt-4 max-w-xs">
@@ -280,15 +296,17 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                 ) : (
                   <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {q.options.map((opt, oIdx) => {
-                      const isSelected = chosen === oIdx;
+                      const isSelected = isOptionUserSelected(q, chosen, oIdx);
+                      const isKey = isOptionCorrectKey(q, oIdx);
+                      const optImg = q.optionImages?.[oIdx];
                       let optionStyle =
                         'border-[#D1D1D1] dark:border-[#424242] bg-white dark:bg-[#1F1F1F] text-[#242424] dark:text-[#D6D6D6] hover:border-[#0F6CBD] dark:hover:border-[#479EF5]';
 
                       if (isChecked) {
-                        if (oIdx === q.correctIndex) {
+                        if (isKey) {
                           optionStyle =
                             'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-medium';
-                        } else if (isSelected && oIdx !== q.correctIndex) {
+                        } else if (isSelected && !isKey) {
                           optionStyle =
                             'border-[#C50F1F] dark:border-[#F1707B] bg-[#FDF3F4] dark:bg-[#3D1B1F] text-[#A40B1A] dark:text-[#F6A5AC]';
                         }
@@ -302,9 +320,25 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                           key={oIdx}
                           type="button"
                           disabled={isChecked}
-                          onClick={() =>
-                            setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
-                          }
+                          onClick={() => {
+                            if (isMulti) {
+                              setSelectedAnswers((prev) => {
+                                const cur = parseMultiSelection(prev[q.id]);
+                                const nextList = cur.includes(oIdx)
+                                  ? cur.filter((v) => v !== oIdx)
+                                  : [...cur, oIdx];
+                                const serialized = serializeMultiSelection(nextList);
+                                if (!serialized) {
+                                  const next = { ...prev };
+                                  delete next[q.id];
+                                  return next;
+                                }
+                                return { ...prev, [q.id]: serialized };
+                              });
+                            } else {
+                              setSelectedAnswers((prev) => ({ ...prev, [q.id]: oIdx }));
+                            }
+                          }}
                           className={`text-left px-3.5 py-2.5 rounded border text-xs sm:text-sm flex items-start gap-2.5 transition-colors ${
                             isChecked ? 'cursor-default' : 'cursor-pointer'
                           } ${optionStyle}`}
@@ -312,11 +346,23 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                           <span className="font-mono text-xs font-semibold shrink-0 mt-0.5">
                             {OPTION_LABELS[oIdx]}.
                           </span>
-                          <span className="flex-1">{opt}</span>
-                          {isChecked && oIdx === q.correctIndex && (
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            {opt && <MathText text={opt} />}
+                            {optImg && (
+                              <div className="rounded border border-[#E0E0E0] bg-white p-1.5 flex justify-center">
+                                <img
+                                  src={optImg}
+                                  alt={`Option ${OPTION_LABELS[oIdx]} graph`}
+                                  loading="lazy"
+                                  className="max-h-[150px] w-auto max-w-full object-contain"
+                                />
+                              </div>
+                            )}
+                          </div>
+                          {isChecked && isKey && (
                             <CheckCircle2 className="w-4 h-4 text-[#107C10] dark:text-[#54B054] shrink-0 mt-0.5" />
                           )}
-                          {isChecked && isSelected && oIdx !== q.correctIndex && (
+                          {isChecked && isSelected && !isKey && (
                             <XCircle className="w-4 h-4 text-[#C50F1F] dark:text-[#F1707B] shrink-0 mt-0.5" />
                           )}
                         </button>
@@ -346,9 +392,7 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                         <span className="inline-flex items-center gap-1.5 text-[#C50F1F] dark:text-[#F1707B]">
                           <XCircle className="w-4 h-4" />
                           <span>
-                            {isNumerical
-                              ? `Incorrect · Correct answer is ${q.numericalAnswer}`
-                              : `Incorrect · Correct answer is Option ${OPTION_LABELS[q.correctIndex]}`}
+                            Incorrect · Correct answer is {formatOfficialAnswerKey(q)}
                           </span>
                         </span>
                       )}
@@ -382,9 +426,9 @@ export function PracticePage({ initialExamId }: PracticePageProps) {
                     <p className="text-xs font-semibold text-[#242424] dark:text-white">
                       Explanation
                     </p>
-                    <p className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
-                      {q.explanation}
-                    </p>
+                    <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
+                      <MathText text={q.explanation} />
+                    </div>
                   </div>
                 )}
               </article>

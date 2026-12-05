@@ -35,7 +35,26 @@ export interface TestSeries {
   updatedAt?: unknown;
 }
 
-export type QuestionType = 'mcq' | 'numerical';
+export type QuestionType = 'mcq' | 'multi_mcq' | 'numerical';
+
+export interface MatchListItem {
+  label: string;
+  text?: string;
+  imageUrl?: string;
+}
+
+export interface MatchTableData {
+  leftTitle?: string;
+  rightTitle?: string;
+  leftItems: MatchListItem[];
+  rightItems: MatchListItem[];
+}
+
+export interface DataTableData {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
 
 export interface ExamTest {
   id: string;
@@ -50,6 +69,7 @@ export interface ExamTest {
   totalMarks: number;
   positiveMarks: number;
   negativeMarks: number;
+  markingSummary?: string;
   sections: string[];
   difficulty: DifficultyLevel;
   isFree: boolean;
@@ -68,10 +88,21 @@ export interface Question {
   topic: string;
   section: string;
   questionType?: QuestionType;
+  questionFormatLabel?: string;
+  positiveMarks?: number;
+  negativeMarks?: number;
   prompt: string;
+  imageUrl?: string;
+  matchTable?: MatchTableData;
+  dataTable?: DataTableData;
   options: [string, string, string, string];
+  optionImages?: [string | undefined, string | undefined, string | undefined, string | undefined];
   correctIndex: number;
+  correctIndices?: number[];
+  acceptedIndices?: number[];
+  acceptedMultiIndices?: number[][];
   numericalAnswer?: string;
+  numericalRange?: [number, number];
   explanation: string;
   difficulty: DifficultyLevel;
   year?: number;

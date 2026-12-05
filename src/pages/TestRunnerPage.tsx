@@ -14,10 +14,17 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
+  computeTestMaxScore,
+  getQuestionNegativeMarks,
+  getQuestionPositiveMarks,
   getQuestionsForTest,
   isAnswerCorrect,
   isQuestionAnswered,
+  parseMultiSelection,
+  serializeMultiSelection,
 } from '../data/seedCatalog';
+import { MathText } from '../components/MathText';
+import { QuestionMedia } from '../components/QuestionMedia';
 import type { TestAttempt } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
@@ -187,21 +194,28 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
 
   const computeAttemptPayload = useCallback(
     (status: 'in_progress' | 'completed'): TestAttempt => {
-      const pos = test?.positiveMarks ?? 4;
-      const neg = test?.negativeMarks ?? 1;
       let correctCount = 0;
       let incorrectCount = 0;
       let unansweredCount = 0;
+      let totalScore = 0;
 
       for (const q of testQuestions) {
         const chosen = answers[q.id];
-        if (!isQuestionAnswered(chosen)) unansweredCount += 1;
-        else if (isAnswerCorrect(q, chosen)) correctCount += 1;
-        else incorrectCount += 1;
+        const qPos = getQuestionPositiveMarks(q, test);
+        const qNeg = getQuestionNegativeMarks(q, test);
+        if (!isQuestionAnswered(chosen)) {
+          unansweredCount += 1;
+        } else if (isAnswerCorrect(q, chosen)) {
+          correctCount += 1;
+          totalScore += qPos;
+        } else {
+          incorrectCount += 1;
+          totalScore -= qNeg;
+        }
       }
 
-      const rawScore = Number((correctCount * pos - incorrectCount * neg).toFixed(2));
-      const maxScore = Math.max(1, testQuestions.length * pos);
+      const rawScore = Number(totalScore.toFixed(2));
+      const maxScore = computeTestMaxScore(testQuestions, test);
       const attempted = correctCount + incorrectCount;
       const accuracy = attempted > 0 ? Number(((correctCount / attempted) * 100).toFixed(1)) : 0;
 
@@ -299,7 +313,23 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (currentQuestion.questionType !== 'numerical' && ['1', '2', '3', '4'].includes(e.key)) {
         const idx = Number(e.key) - 1;
-        setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }));
+        if (currentQuestion.questionType === 'multi_mcq') {
+          setAnswers((prev) => {
+            const currentList = parseMultiSelection(prev[currentQuestion.id]);
+            const nextList = currentList.includes(idx)
+              ? currentList.filter((v) => v !== idx)
+              : [...currentList, idx];
+            const serialized = serializeMultiSelection(nextList);
+            if (!serialized) {
+              const next = { ...prev };
+              delete next[currentQuestion.id];
+              return next;
+            }
+            return { ...prev, [currentQuestion.id]: serialized };
+          });
+        } else {
+          setAnswers((prev) => ({ ...prev, [currentQuestion.id]: idx }));
+        }
       } else if (e.key === 'ArrowRight' && currentIndex < testQuestions.length - 1) {
         setCurrentIndex((prev) => prev + 1);
       } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
@@ -522,8 +552,24 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
             </div>
 
             <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
-              <span className="text-[#107C10] dark:text-[#54B054]">+{test.positiveMarks}</span>
-              <span className="text-[#C50F1F] dark:text-[#F1707B]">-{test.negativeMarks}</span>
+              {(() => {
+                const qPos = getQuestionPositiveMarks(currentQuestion, test);
+                const qNeg = getQuestionNegativeMarks(currentQuestion, test);
+                return (
+                  <>
+                    <span className="text-[#107C10] dark:text-[#54B054]">+{qPos}</span>
+                    <span
+                      className={
+                        qNeg === 0
+                          ? 'text-[#616161] dark:text-[#ADADAD]'
+                          : 'text-[#C50F1F] dark:text-[#F1707B]'
+                      }
+                    >
+                      {qNeg === 0 ? '0' : `-${qNeg}`}
+                    </span>
+                  </>
+                );
+              })()}
               <button
                 type="button"
                 onClick={toggleMarkForReview}
@@ -540,16 +586,31 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
           </div>
 
           <div className="flex-1 p-6">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0F6CBD] dark:text-[#479EF5]">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0F6CBD] dark:text-[#479EF5]">
               <span>
-                {currentQuestion.questionType === 'numerical'
-                  ? 'Section B · Numerical Value'
-                  : 'Section A · Single Choice MCQ'}
+                {currentQuestion.questionFormatLabel
+                  ? currentQuestion.questionFormatLabel
+                  : currentQuestion.questionType === 'numerical'
+                    ? 'Section B · Numerical Value'
+                    : currentQuestion.questionType === 'multi_mcq'
+                      ? 'One or More than One Correct'
+                      : 'Section A · Single Choice MCQ'}
               </span>
+              {(() => {
+                const qPos = getQuestionPositiveMarks(currentQuestion, test);
+                const qNeg = getQuestionNegativeMarks(currentQuestion, test);
+                return (
+                  <span className="normal-case font-mono text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                    [{qPos} marks, {qNeg === 0 ? 'no negative marking' : `-${qNeg} for a wrong answer`}]
+                  </span>
+                );
+              })()}
             </div>
-            <p className="text-base font-medium text-[#242424] dark:text-white leading-relaxed">
-              {currentQuestion.prompt}
-            </p>
+            <div className="text-base font-medium text-[#242424] dark:text-white leading-relaxed">
+              <MathText text={currentQuestion.prompt} />
+            </div>
+
+            <QuestionMedia question={currentQuestion} />
 
             {currentQuestion.questionType === 'numerical' ? (
               <div className="mt-6 max-w-md space-y-3">
@@ -581,13 +642,100 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
                   className="fluent-input w-full h-11 px-3.5 font-mono text-base font-semibold"
                 />
                 <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                  Enter only the numeric value without units (e.g., 34 or 2035).
+                  Enter only the numeric value without units (e.g., 1.73 or 2520).
                 </p>
               </div>
+            ) : currentQuestion.questionType === 'multi_mcq' ? (
+              <div className="mt-6 space-y-2.5" role="group" aria-label="Multiple correct answer options">
+                <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                  Select one or more correct options.
+                </p>
+                <div
+                  className={
+                    currentQuestion.optionImages &&
+                    currentQuestion.optionImages.filter(Boolean).length >= 2
+                      ? 'grid grid-cols-1 sm:grid-cols-2 gap-3'
+                      : 'space-y-2.5'
+                  }
+                >
+                  {currentQuestion.options.map((opt, oIdx) => {
+                    const selectedIndices = parseMultiSelection(currentSelected);
+                    const selected = selectedIndices.includes(oIdx);
+                    const optImg = currentQuestion.optionImages?.[oIdx];
+                    return (
+                      <button
+                        key={oIdx}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={selected}
+                        onClick={() =>
+                          setAnswers((prev) => {
+                            const cur = parseMultiSelection(prev[currentQuestion.id]);
+                            const nextList = cur.includes(oIdx)
+                              ? cur.filter((v) => v !== oIdx)
+                              : [...cur, oIdx];
+                            const serialized = serializeMultiSelection(nextList);
+                            if (!serialized) {
+                              const next = { ...prev };
+                              delete next[currentQuestion.id];
+                              return next;
+                            }
+                            return { ...prev, [currentQuestion.id]: serialized };
+                          })
+                        }
+                        className={`w-full text-left px-4 py-3 rounded border text-sm flex items-start gap-3 transition-colors cursor-pointer ${
+                          selected
+                            ? 'border-[#0F6CBD] dark:border-[#479EF5] bg-[#EBF3FC] dark:bg-[#0E2A47] text-[#0F548C] dark:text-[#CFE4FA] font-medium'
+                            : 'border-[#D1D1D1] dark:border-[#424242] bg-white dark:bg-[#1F1F1F] text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E]'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex items-center justify-center w-6 h-6 rounded font-mono text-xs font-semibold shrink-0 mt-0.5 border ${
+                            selected
+                              ? 'bg-[#0F6CBD] text-white border-[#0F6CBD]'
+                              : 'bg-[#F5F5F5] dark:bg-[#292929] text-[#424242] dark:text-[#D6D6D6] border-[#D1D1D1] dark:border-[#474747]'
+                          }`}
+                        >
+                          {selected ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : OPTION_LABELS[oIdx]}
+                        </span>
+                        <div className="flex-1 min-w-0 leading-relaxed space-y-2">
+                          {opt ? (
+                            <div>
+                              <span className="font-mono text-xs font-semibold mr-1.5 opacity-75">
+                                ({OPTION_LABELS[oIdx]})
+                              </span>
+                              <MathText text={opt} />
+                            </div>
+                          ) : null}
+                          {optImg && (
+                            <div className="mt-1 rounded border border-[#E0E0E0] bg-white p-2 flex justify-center">
+                              <img
+                                src={optImg}
+                                alt={`Option ${OPTION_LABELS[oIdx]} diagram`}
+                                loading="lazy"
+                                className="max-h-[190px] w-auto max-w-full object-contain"
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             ) : (
-              <div className="mt-6 space-y-2.5" role="radiogroup" aria-label="Answer options">
+              <div
+                className={
+                  currentQuestion.optionImages?.some(Boolean)
+                    ? 'mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3'
+                    : 'mt-6 space-y-2.5'
+                }
+                role="radiogroup"
+                aria-label="Answer options"
+              >
                 {currentQuestion.options.map((opt, oIdx) => {
                   const selected = currentSelected === oIdx;
+                  const optImg = currentQuestion.optionImages?.[oIdx];
                   return (
                     <button
                       key={oIdx}
@@ -612,7 +760,19 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
                       >
                         {OPTION_LABELS[oIdx]}
                       </span>
-                      <span className="leading-relaxed">{opt}</span>
+                      <div className="flex-1 min-w-0 leading-relaxed space-y-2">
+                        {opt && <MathText text={opt} />}
+                        {optImg && (
+                          <div className="rounded border border-[#E0E0E0] bg-white p-2 flex justify-center">
+                            <img
+                              src={optImg}
+                              alt={`Option ${OPTION_LABELS[oIdx]} graph`}
+                              loading="lazy"
+                              className="max-h-[190px] w-auto max-w-full object-contain"
+                            />
+                          </div>
+                        )}
+                      </div>
                     </button>
                   );
                 })}

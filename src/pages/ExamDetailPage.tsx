@@ -197,7 +197,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                         </span>
                         <span>{test.totalMarks} marks</span>
                         <span>
-                          +{test.positiveMarks} / -{test.negativeMarks}
+                          {test.markingSummary || `+${test.positiveMarks} / -${test.negativeMarks}`}
                         </span>
                         <span className="font-sans">{test.sections.join(', ')}</span>
                       </div>

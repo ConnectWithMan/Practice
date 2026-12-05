@@ -9,7 +9,15 @@ import {
   Play,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getQuestionsForTest } from '../data/seedCatalog';
+import {
+  formatOfficialAnswerKey,
+  getQuestionNegativeMarks,
+  getQuestionPositiveMarks,
+  getQuestionsForTest,
+  isOptionCorrectKey,
+} from '../data/seedCatalog';
+import { MathText } from '../components/MathText';
+import { QuestionMedia } from '../components/QuestionMedia';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -133,7 +141,7 @@ export function PyqPapersPage() {
                       </span>
                       <span>{paper.totalMarks} marks</span>
                       <span>
-                        +{paper.positiveMarks} / -{paper.negativeMarks}
+                        {paper.markingSummary || `+${paper.positiveMarks} / -${paper.negativeMarks}`}
                       </span>
                       <span className="font-sans">{paper.sections.join(', ')}</span>
                     </div>
@@ -240,6 +248,9 @@ export function PyqPapersPage() {
                             const origNum =
                               paperQuestions.findIndex((item) => item.id === q.id) + 1;
                             const isNumerical = q.questionType === 'numerical';
+                            const isMulti = q.questionType === 'multi_mcq';
+                            const qPos = getQuestionPositiveMarks(q, paper);
+                            const qNeg = getQuestionNegativeMarks(q, paper);
 
                             return (
                               <div key={q.id} className={idx > 0 ? 'pt-5' : ''}>
@@ -248,23 +259,33 @@ export function PyqPapersPage() {
                                     Q{origNum}
                                   </span>{' '}
                                   · {q.subject} · {q.chapter} · {q.difficulty}
-                                  {isNumerical ? ' · Numerical Value' : ''}
+                                  {isNumerical
+                                    ? ' · Numerical Value'
+                                    : isMulti
+                                      ? ' · One or More Correct'
+                                      : ''}
+                                  {' · '}
+                                  <span className="font-mono">
+                                    +{qPos} / {qNeg === 0 ? '0' : `-${qNeg}`}
+                                  </span>
                                 </p>
-                                <p className="mt-1.5 text-sm font-medium text-[#242424] dark:text-white leading-relaxed">
-                                  {q.prompt}
-                                </p>
+                                <div className="mt-1.5 text-sm font-medium text-[#242424] dark:text-white leading-relaxed">
+                                  <MathText text={q.prompt} />
+                                </div>
+                                <QuestionMedia question={q} compact />
                                 {isNumerical ? (
                                   <div className="mt-3 inline-flex items-center gap-2 px-3 py-2 rounded border border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] text-xs sm:text-sm font-medium">
                                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                                     <span>Official Numerical Key:</span>
                                     <span className="font-mono font-bold">
-                                      {q.numericalAnswer}
+                                      {formatOfficialAnswerKey(q)}
                                     </span>
                                   </div>
                                 ) : (
                                   <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     {q.options.map((opt, oIdx) => {
-                                      const isAnswer = oIdx === q.correctIndex;
+                                      const isAnswer = isOptionCorrectKey(q, oIdx);
+                                      const optImg = q.optionImages?.[oIdx];
                                       return (
                                         <div
                                           key={oIdx}
@@ -277,7 +298,19 @@ export function PyqPapersPage() {
                                           <span className="font-mono text-xs font-semibold shrink-0 mt-0.5">
                                             {OPTION_LABELS[oIdx]}.
                                           </span>
-                                          <span className="flex-1">{opt}</span>
+                                          <div className="flex-1 min-w-0 space-y-1.5">
+                                            {opt && <MathText text={opt} />}
+                                            {optImg && (
+                                              <div className="rounded border border-[#E0E0E0] bg-white p-1.5 flex justify-center">
+                                                <img
+                                                  src={optImg}
+                                                  alt={`Option ${OPTION_LABELS[oIdx]} graph`}
+                                                  loading="lazy"
+                                                  className="max-h-[150px] w-auto max-w-full object-contain"
+                                                />
+                                              </div>
+                                            )}
+                                          </div>
                                           {isAnswer && (
                                             <CheckCircle2 className="w-4 h-4 text-[#107C10] dark:text-[#54B054] shrink-0 mt-0.5" />
                                           )}
@@ -288,13 +321,11 @@ export function PyqPapersPage() {
                                 )}
                                 <div className="mt-3 p-3.5 rounded bg-white dark:bg-[#242424] border border-[#E0E0E0] dark:border-[#383838]">
                                   <p className="text-xs font-semibold text-[#242424] dark:text-white">
-                                    {isNumerical
-                                      ? `Solution · Correct Answer: ${q.numericalAnswer}`
-                                      : `Solution · Correct Answer: Option ${OPTION_LABELS[q.correctIndex]} (${q.correctIndex + 1})`}
+                                    Solution · Correct Answer: {formatOfficialAnswerKey(q)}
                                   </p>
-                                  <p className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
-                                    {q.explanation}
-                                  </p>
+                                  <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
+                                    <MathText text={q.explanation} />
+                                  </div>
                                 </div>
                               </div>
                             );

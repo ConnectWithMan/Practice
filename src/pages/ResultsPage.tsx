@@ -18,10 +18,17 @@ import {
 } from 'recharts';
 import { useApp } from '../context/AppContext';
 import {
+  formatOfficialAnswerKey,
+  getQuestionNegativeMarks,
+  getQuestionPositiveMarks,
   getQuestionsForTest,
   isAnswerCorrect,
+  isOptionCorrectKey,
+  isOptionUserSelected,
   isQuestionAnswered,
 } from '../data/seedCatalog';
+import { MathText } from '../components/MathText';
+import { QuestionMedia } from '../components/QuestionMedia';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -361,7 +368,10 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
               const isCorrect = isAnswerCorrect(q, chosen);
               const isUnanswered = !isQuestionAnswered(chosen);
               const isNumerical = q.questionType === 'numerical';
+              const isMulti = q.questionType === 'multi_mcq';
               const spentSec = attempt.questionTimes[q.id] || 0;
+              const qPos = getQuestionPositiveMarks(q, test);
+              const qNeg = getQuestionNegativeMarks(q, test);
 
               return (
                 <article key={q.id} className="fluent-card p-5">
@@ -371,7 +381,11 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                         Q{originalIndex + 1}
                       </span>{' '}
                       · {q.section} · {q.chapter} · {q.difficulty}
-                      {isNumerical ? ' · Numerical' : ''}
+                      {isNumerical ? ' · Numerical' : isMulti ? ' · One or More Correct' : ''}
+                      {' · '}
+                      <span className="font-mono">
+                        +{qPos}/{qNeg === 0 ? '0' : `-${qNeg}`}
+                      </span>
                     </span>
                     <div className="flex items-center gap-3">
                       <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
@@ -381,31 +395,33 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                       {isUnanswered ? (
                         <span className="inline-flex items-center gap-1 font-medium text-[#616161] dark:text-[#ADADAD]">
                           <MinusCircle className="w-3.5 h-3.5" />
-                          <span>Skipped</span>
+                          <span>Skipped (0)</span>
                         </span>
                       ) : isCorrect ? (
                         <span className="inline-flex items-center gap-1 font-medium text-[#107C10] dark:text-[#54B054]">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Correct</span>
+                          <span>Correct (+{qPos})</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 font-medium text-[#C50F1F] dark:text-[#F1707B]">
                           <XCircle className="w-3.5 h-3.5" />
-                          <span>Incorrect</span>
+                          <span>Incorrect ({qNeg === 0 ? '0' : `-${qNeg}`})</span>
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <p className="mt-2.5 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
-                    {q.prompt}
-                  </p>
+                  <div className="mt-2.5 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
+                    <MathText text={q.prompt} />
+                  </div>
+
+                  <QuestionMedia question={q} compact />
 
                   {isNumerical ? (
                     <div className="mt-3.5 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
                       <div className="px-3 py-2 rounded border border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-medium">
                         Official Key:{' '}
-                        <span className="font-mono font-bold">{q.numericalAnswer}</span>
+                        <span className="font-mono font-bold">{formatOfficialAnswerKey(q)}</span>
                       </div>
                       <div
                         className={`px-3 py-2 rounded border font-medium ${
@@ -425,8 +441,9 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                   ) : (
                     <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options.map((opt, oIdx) => {
-                        const isAnswer = oIdx === q.correctIndex;
-                        const isUserPick = chosen === oIdx;
+                        const isAnswer = isOptionCorrectKey(q, oIdx);
+                        const isUserPick = isOptionUserSelected(q, chosen, oIdx);
+                        const optImg = q.optionImages?.[oIdx];
                         let cls =
                           'border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#424242] dark:text-[#D6D6D6]';
                         if (isAnswer) {
@@ -445,10 +462,22 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                             <span className="font-mono text-xs font-semibold shrink-0 mt-0.5">
                               {OPTION_LABELS[oIdx]}.
                             </span>
-                            <span className="flex-1">{opt}</span>
+                            <div className="flex-1 min-w-0 space-y-1.5">
+                              {opt && <MathText text={opt} />}
+                              {optImg && (
+                                <div className="rounded border border-[#E0E0E0] bg-white p-1.5 flex justify-center">
+                                  <img
+                                    src={optImg}
+                                    alt={`Option ${OPTION_LABELS[oIdx]} graph`}
+                                    loading="lazy"
+                                    className="max-h-[150px] w-auto max-w-full object-contain"
+                                  />
+                                </div>
+                              )}
+                            </div>
                             {isAnswer && (
                               <span className="text-[11px] font-semibold text-[#107C10] dark:text-[#54B054] shrink-0">
-                                Key
+                                {isUserPick ? 'Key ✓' : 'Key'}
                               </span>
                             )}
                             {isUserPick && !isAnswer && (
@@ -464,11 +493,11 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
 
                   <div className="mt-3.5 p-3.5 rounded bg-[#FAFAFA] dark:bg-[#1B1B1B] border border-[#E0E0E0] dark:border-[#383838]">
                     <p className="text-xs font-semibold text-[#242424] dark:text-white">
-                      Explanation
+                      Explanation · Official Key: {formatOfficialAnswerKey(q)}
                     </p>
-                    <p className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
-                      {q.explanation}
-                    </p>
+                    <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
+                      <MathText text={q.explanation} />
+                    </div>
                   </div>
                 </article>
               );

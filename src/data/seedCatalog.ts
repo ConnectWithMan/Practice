@@ -99,6 +99,66 @@ import {
   JEE_2024_01FEB_S2_TEST,
   JEE_2024_01FEB_S2_TEST_ID,
 } from './jeeMain2024Feb01Shift2';
+import {
+  JEE_2024_04APR_S1_QUESTIONS,
+  JEE_2024_04APR_S1_TEST,
+  JEE_2024_04APR_S1_TEST_ID,
+} from './jeeMain2024Apr04Shift1';
+import {
+  JEE_2024_04APR_S2_QUESTIONS,
+  JEE_2024_04APR_S2_TEST,
+  JEE_2024_04APR_S2_TEST_ID,
+} from './jeeMain2024Apr04Shift2';
+import {
+  JEE_2024_05APR_S1_QUESTIONS,
+  JEE_2024_05APR_S1_TEST,
+  JEE_2024_05APR_S1_TEST_ID,
+} from './jeeMain2024Apr05Shift1';
+import {
+  JEE_2024_05APR_S2_QUESTIONS,
+  JEE_2024_05APR_S2_TEST,
+  JEE_2024_05APR_S2_TEST_ID,
+} from './jeeMain2024Apr05Shift2';
+import {
+  JEE_2024_06APR_S1_QUESTIONS,
+  JEE_2024_06APR_S1_TEST,
+  JEE_2024_06APR_S1_TEST_ID,
+} from './jeeMain2024Apr06Shift1';
+import {
+  JEE_2024_06APR_S2_QUESTIONS,
+  JEE_2024_06APR_S2_TEST,
+  JEE_2024_06APR_S2_TEST_ID,
+} from './jeeMain2024Apr06Shift2';
+import {
+  JEE_2024_08APR_S1_QUESTIONS,
+  JEE_2024_08APR_S1_TEST,
+  JEE_2024_08APR_S1_TEST_ID,
+} from './jeeMain2024Apr08Shift1';
+import {
+  JEE_2024_08APR_S2_QUESTIONS,
+  JEE_2024_08APR_S2_TEST,
+  JEE_2024_08APR_S2_TEST_ID,
+} from './jeeMain2024Apr08Shift2';
+import {
+  JEE_2024_09APR_S1_QUESTIONS,
+  JEE_2024_09APR_S1_TEST,
+  JEE_2024_09APR_S1_TEST_ID,
+} from './jeeMain2024Apr09Shift1';
+import {
+  JEE_2024_09APR_S2_QUESTIONS,
+  JEE_2024_09APR_S2_TEST,
+  JEE_2024_09APR_S2_TEST_ID,
+} from './jeeMain2024Apr09Shift2';
+import {
+  JEE_ADV_2026_P1_QUESTIONS,
+  JEE_ADV_2026_P1_TEST,
+  JEE_ADV_2026_P1_TEST_ID,
+} from './jeeAdv2026Paper1';
+import {
+  JEE_ADV_2026_P2_QUESTIONS,
+  JEE_ADV_2026_P2_TEST,
+  JEE_ADV_2026_P2_TEST_ID,
+} from './jeeAdv2026Paper2';
 
 export {
   JEE_2025_22JAN_S1_QUESTIONS,
@@ -161,6 +221,42 @@ export {
   JEE_2024_01FEB_S2_QUESTIONS,
   JEE_2024_01FEB_S2_TEST,
   JEE_2024_01FEB_S2_TEST_ID,
+  JEE_2024_04APR_S1_QUESTIONS,
+  JEE_2024_04APR_S1_TEST,
+  JEE_2024_04APR_S1_TEST_ID,
+  JEE_2024_04APR_S2_QUESTIONS,
+  JEE_2024_04APR_S2_TEST,
+  JEE_2024_04APR_S2_TEST_ID,
+  JEE_2024_05APR_S1_QUESTIONS,
+  JEE_2024_05APR_S1_TEST,
+  JEE_2024_05APR_S1_TEST_ID,
+  JEE_2024_05APR_S2_QUESTIONS,
+  JEE_2024_05APR_S2_TEST,
+  JEE_2024_05APR_S2_TEST_ID,
+  JEE_2024_06APR_S1_QUESTIONS,
+  JEE_2024_06APR_S1_TEST,
+  JEE_2024_06APR_S1_TEST_ID,
+  JEE_2024_06APR_S2_QUESTIONS,
+  JEE_2024_06APR_S2_TEST,
+  JEE_2024_06APR_S2_TEST_ID,
+  JEE_2024_08APR_S1_QUESTIONS,
+  JEE_2024_08APR_S1_TEST,
+  JEE_2024_08APR_S1_TEST_ID,
+  JEE_2024_08APR_S2_QUESTIONS,
+  JEE_2024_08APR_S2_TEST,
+  JEE_2024_08APR_S2_TEST_ID,
+  JEE_2024_09APR_S1_QUESTIONS,
+  JEE_2024_09APR_S1_TEST,
+  JEE_2024_09APR_S1_TEST_ID,
+  JEE_2024_09APR_S2_QUESTIONS,
+  JEE_2024_09APR_S2_TEST,
+  JEE_2024_09APR_S2_TEST_ID,
+  JEE_ADV_2026_P1_QUESTIONS,
+  JEE_ADV_2026_P1_TEST,
+  JEE_ADV_2026_P1_TEST_ID,
+  JEE_ADV_2026_P2_QUESTIONS,
+  JEE_ADV_2026_P2_TEST,
+  JEE_ADV_2026_P2_TEST_ID,
 };
 
 export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
@@ -168,6 +264,16 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
   test: ExamTest;
   questions: Question[];
 }> = [
+  {
+    testId: JEE_ADV_2026_P2_TEST_ID,
+    test: JEE_ADV_2026_P2_TEST,
+    questions: JEE_ADV_2026_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2026_P1_TEST_ID,
+    test: JEE_ADV_2026_P1_TEST,
+    questions: JEE_ADV_2026_P1_QUESTIONS,
+  },
   {
     testId: JEE_2025_29JAN_S2_TEST_ID,
     test: JEE_2025_29JAN_S2_TEST,
@@ -217,6 +323,56 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
     testId: JEE_2025_22JAN_S1_TEST_ID,
     test: JEE_2025_22JAN_S1_TEST,
     questions: JEE_2025_22JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_09APR_S2_TEST_ID,
+    test: JEE_2024_09APR_S2_TEST,
+    questions: JEE_2024_09APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_09APR_S1_TEST_ID,
+    test: JEE_2024_09APR_S1_TEST,
+    questions: JEE_2024_09APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_08APR_S2_TEST_ID,
+    test: JEE_2024_08APR_S2_TEST,
+    questions: JEE_2024_08APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_08APR_S1_TEST_ID,
+    test: JEE_2024_08APR_S1_TEST,
+    questions: JEE_2024_08APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_06APR_S2_TEST_ID,
+    test: JEE_2024_06APR_S2_TEST,
+    questions: JEE_2024_06APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_06APR_S1_TEST_ID,
+    test: JEE_2024_06APR_S1_TEST,
+    questions: JEE_2024_06APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_05APR_S2_TEST_ID,
+    test: JEE_2024_05APR_S2_TEST,
+    questions: JEE_2024_05APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_05APR_S1_TEST_ID,
+    test: JEE_2024_05APR_S1_TEST,
+    questions: JEE_2024_05APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_04APR_S2_TEST_ID,
+    test: JEE_2024_04APR_S2_TEST,
+    questions: JEE_2024_04APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2024_04APR_S1_TEST_ID,
+    test: JEE_2024_04APR_S1_TEST,
+    questions: JEE_2024_04APR_S1_QUESTIONS,
   },
   {
     testId: JEE_2024_01FEB_S2_TEST_ID,
@@ -288,6 +444,8 @@ export const LEGACY_STARTER_EXAM_IDS = new Set([
 export const LEGACY_DUMMY_PYQ_TEST_IDS = new Set([
   'jee-pyq-2025-s1',
   'jee-pyq-2024-s2',
+  'jee-adv-pyq-2025-p1',
+  'jee-adv-pyq-2024-p2',
 ]);
 
 export const SEED_EXAMS: Exam[] = [
@@ -385,7 +543,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     highlights: [
       '1 Full-Length Paper 1 Diagnostic Simulation',
       '1 Advanced Calculus & Algebra Subject Drill',
-      '2025 & 2024 Official Solved Papers',
+      '2026 Paper 1 & Paper 2 Official PYQs',
     ],
     featured: false,
     isPublished: true,
@@ -447,6 +605,16 @@ export const SEED_TESTS: ExamTest[] = [
   JEE_2024_31JAN_S2_TEST,
   JEE_2024_01FEB_S1_TEST,
   JEE_2024_01FEB_S2_TEST,
+  JEE_2024_04APR_S1_TEST,
+  JEE_2024_04APR_S2_TEST,
+  JEE_2024_05APR_S1_TEST,
+  JEE_2024_05APR_S2_TEST,
+  JEE_2024_06APR_S1_TEST,
+  JEE_2024_06APR_S2_TEST,
+  JEE_2024_08APR_S1_TEST,
+  JEE_2024_08APR_S2_TEST,
+  JEE_2024_09APR_S1_TEST,
+  JEE_2024_09APR_S2_TEST,
 
   // ================= JEE ADVANCED TESTS =================
   {
@@ -482,38 +650,8 @@ export const SEED_TESTS: ExamTest[] = [
     isPopular: true,
     isPublished: true,
   },
-  {
-    id: 'jee-adv-pyq-2025-p1',
-    examId: 'jee-advanced',
-    type: 'pyq',
-    title: 'JEE Advanced 2025 Paper 1 Official Solved Paper',
-    year: 2025,
-    durationMinutes: 45,
-    totalMarks: 24,
-    positiveMarks: 4,
-    negativeMarks: 2,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Challenging',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
-  {
-    id: 'jee-adv-pyq-2024-p2',
-    examId: 'jee-advanced',
-    type: 'pyq',
-    title: 'JEE Advanced 2024 Paper 2 Official Solved Paper',
-    year: 2024,
-    durationMinutes: 45,
-    totalMarks: 24,
-    positiveMarks: 4,
-    negativeMarks: 2,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Challenging',
-    isFree: true,
-    isPopular: false,
-    isPublished: true,
-  },
+  JEE_ADV_2026_P1_TEST,
+  JEE_ADV_2026_P2_TEST,
 ];
 
 export const SEED_QUESTIONS: Question[] = [
@@ -1002,231 +1140,6 @@ export const SEED_QUESTIONS: Question[] = [
     year: 2025,
     isPublished: true,
   },
-
-  // ================= JEE ADVANCED: PYQ 2025 PAPER 1 =================
-  {
-    id: 'q-adv-pyq25-1',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Physics',
-    chapter: 'Electrostatics',
-    topic: 'Gauss’s Law & Cavity Fields',
-    section: 'Physics',
-    prompt:
-      'A uniformly charged solid non-conducting sphere of radius R and volume charge density ρ has a spherical cavity carved inside it whose center is displaced by vector d from the sphere’s center. What is the electric field E inside the cavity?',
-    options: [
-      'Uniform field E = ρd / (3ε₀)',
-      'Zero everywhere inside the cavity',
-      'Radial field increasing linearly from the cavity center',
-      'Uniform field E = ρd / ε₀',
-    ],
-    correctIndex: 0,
-    explanation:
-      'By superposition of a complete sphere (+ρ) and a smaller sphere (−ρ) occupying the cavity, E = (ρ/3ε₀)r − (ρ/3ε₀)(r − d) = ρd / (3ε₀), which is completely uniform inside the cavity.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq25-2',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Physics',
-    chapter: 'Optics',
-    topic: 'Prism Minimum Deviation',
-    section: 'Physics',
-    prompt:
-      'An equilateral glass prism (A = 60°) produces a minimum deviation of 30° for a monochromatic ray of light. What is the refractive index of the prism glass?',
-    options: ['1.25', '√2', '√3', '1.5'],
-    correctIndex: 1,
-    explanation:
-      'Using µ = sin((A + δ_m)/2) / sin(A/2) = sin(45°) / sin(30°) = (1/√2) / (1/2) = √2 ≈ 1.414.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq25-3',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Chemistry',
-    chapter: 'Chemical Bonding',
-    topic: 'Molecular Orbital Theory',
-    section: 'Chemistry',
-    prompt:
-      'According to Molecular Orbital Theory, which of the following diatomic species is paramagnetic and has a bond order of 2.5?',
-    options: ['O₂⁺', 'O₂⁻', 'N₂', 'C₂'],
-    correctIndex: 0,
-    explanation:
-      'O₂⁺ has 15 electrons: removing one electron from the antibonding π*2p orbital of O₂ raises bond order from 2.0 to 2.5 while leaving 1 unpaired π* electron, making it paramagnetic.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq25-4',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Chemistry',
-    chapter: 'Aldehydes & Ketones',
-    topic: 'Cannizzaro Reaction',
-    section: 'Chemistry',
-    prompt:
-      'Which of the following aldehydes lacks an α-hydrogen atom and therefore undergoes Cannizzaro disproportionation with concentrated NaOH?',
-    options: ['Ethanal', 'Propanal', '2,2-Dimethylpropanal', '2-Methylpropanal'],
-    correctIndex: 2,
-    explanation:
-      '2,2-Dimethylpropanal ((CH₃)₃C–CHO, pivaldehyde) has a quaternary α-carbon with zero α-hydrogens, so it cannot form an enolate and undergoes Cannizzaro reaction instead of aldol condensation.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq25-5',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Mathematics',
-    chapter: 'Definite Integrals',
-    topic: 'Even-Odd & Periodic Properties',
-    section: 'Mathematics',
-    prompt:
-      'What is the value of the definite integral I = ∫_(−1)^(1) [x³ cos x / (1 + x²)] dx?',
-    options: ['0', '1', '2 ln 2', 'π/4'],
-    correctIndex: 0,
-    explanation:
-      'Let f(x) = x³ cos x / (1 + x²). Since f(−x) = (−x)³ cos(−x) / (1 + (−x)²) = −f(x), the integrand is an odd continuous function over the symmetric interval [−1, 1], so the integral equals 0.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq25-6',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2025-p1',
-    subject: 'Mathematics',
-    chapter: 'Probability',
-    topic: 'Bayes’ Theorem',
-    section: 'Mathematics',
-    prompt:
-      'Bag A contains 3 red and 2 black balls; Bag B contains 2 red and 3 black balls. A bag is chosen at random and a ball drawn from it is red. What is the probability it came from Bag A?',
-    options: ['2/5', '1/2', '3/5', '3/4'],
-    correctIndex: 2,
-    explanation:
-      'P(Red | A) = 3/5 and P(Red | B) = 2/5 with equal priors P(A) = P(B) = 1/2. By Bayes’ theorem, P(A | Red) = (3/5) / (3/5 + 2/5) = 3/5.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE ADVANCED: PYQ 2024 PAPER 2 =================
-  {
-    id: 'q-adv-pyq24-1',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Physics',
-    chapter: 'Nuclear Physics',
-    topic: 'Radioactive Decay Kinetics',
-    section: 'Physics',
-    prompt:
-      'A radioactive sample has decay constant λ = 0.01 s⁻¹. What is its mean lifetime τ?',
-    options: ['50 s', '69.3 s', '100 s', '144 s'],
-    correctIndex: 2,
-    explanation:
-      'Mean lifetime τ = 1 / λ = 1 / 0.01 s⁻¹ = 100 s. (By contrast, half-life t₁/₂ = ln 2 / λ ≈ 69.3 s.)',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq24-2',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Physics',
-    chapter: 'Simple Harmonic Motion',
-    topic: 'Oscillation Energy Partition',
-    section: 'Physics',
-    prompt:
-      'A particle executes SHM with amplitude A. At what displacement x from the mean position is its kinetic energy equal to three times its potential energy?',
-    options: ['A / 4', 'A / 2', 'A / √2', '√3 A / 2'],
-    correctIndex: 1,
-    explanation:
-      'Total energy E = ½kA² and U = ½kx². Given K = 3U → E = K + U = 4U → ½kA² = 4(½kx²) → x² = A²/4 → |x| = A/2.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq24-3',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Chemistry',
-    chapter: 'Coordination Chemistry',
-    topic: 'Geometrical Isomerism',
-    section: 'Chemistry',
-    prompt:
-      'How many geometrical isomers are possible for the octahedral complex [Ma₃b₃]?',
-    options: ['2 (fac and mer)', '3', '4', 'None'],
-    correctIndex: 0,
-    explanation:
-      'An octahedral [Ma₃b₃] complex forms exactly 2 geometrical isomers: facial (fac), where three identical ligands occupy one triangular face, and meridional (mer), where they lie along a meridian plane.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq24-4',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Chemistry',
-    chapter: 'Thermodynamics',
-    topic: 'Isothermal Reversible Expansion',
-    section: 'Chemistry',
-    prompt:
-      'Two moles of an ideal gas expand isothermally and reversibly from 10 L to 20 L at 300 K. What is the change in internal energy ΔU of the gas?',
-    options: ['0 J', '−3458 J', '+3458 J', '+4988 J'],
-    correctIndex: 0,
-    explanation:
-      'For an ideal gas, internal energy U depends solely on temperature T. Because the expansion is isothermal (ΔT = 0), ΔU = 0 J identically.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq24-5',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Mathematics',
-    chapter: '3D Geometry',
-    topic: 'Distance Between Parallel Planes',
-    section: 'Mathematics',
-    prompt:
-      'What is the perpendicular distance between the parallel planes 2x − 2y + z + 3 = 0 and 4x − 4y + 2z + 18 = 0?',
-    options: ['1', '2', '3', '5'],
-    correctIndex: 1,
-    explanation:
-      'Dividing the second plane by 2 yields 2x − 2y + z + 9 = 0. Distance d = |9 − 3| / √(2² + (−2)² + 1²) = 6 / 3 = 2.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-pyq24-6',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-pyq-2024-p2',
-    subject: 'Mathematics',
-    chapter: 'Sequences & Series',
-    topic: 'Telescoping Sums',
-    section: 'Mathematics',
-    prompt:
-      'Evaluate the finite sum S = ∑(k = 1 to 99) 1 / [k(k + 1)].',
-    options: ['98/99', '99/100', '100/101', '1'],
-    correctIndex: 1,
-    explanation:
-      'Using partial fractions, 1/[k(k+1)] = 1/k − 1/(k+1). The series telescopes to 1 − 1/100 = 99/100.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
   ...JEE_2025_22JAN_S1_QUESTIONS,
   ...JEE_2025_22JAN_S2_QUESTIONS,
   ...JEE_2025_23JAN_S1_QUESTIONS,
@@ -1247,7 +1160,42 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_2024_31JAN_S2_QUESTIONS,
   ...JEE_2024_01FEB_S1_QUESTIONS,
   ...JEE_2024_01FEB_S2_QUESTIONS,
+  ...JEE_2024_04APR_S1_QUESTIONS,
+  ...JEE_2024_04APR_S2_QUESTIONS,
+  ...JEE_2024_05APR_S1_QUESTIONS,
+  ...JEE_2024_05APR_S2_QUESTIONS,
+  ...JEE_2024_06APR_S1_QUESTIONS,
+  ...JEE_2024_06APR_S2_QUESTIONS,
+  ...JEE_2024_08APR_S1_QUESTIONS,
+  ...JEE_2024_08APR_S2_QUESTIONS,
+  ...JEE_2024_09APR_S1_QUESTIONS,
+  ...JEE_2024_09APR_S2_QUESTIONS,
+  ...JEE_ADV_2026_P1_QUESTIONS,
+  ...JEE_ADV_2026_P2_QUESTIONS,
 ];
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
+
+export function parseMultiSelection(answer: number | string | undefined): number[] {
+  if (typeof answer === 'number') {
+    return Number.isInteger(answer) && answer >= 0 && answer <= 3 ? [answer] : [];
+  }
+  if (typeof answer !== 'string') return [];
+  const trimmed = answer.trim();
+  if (!trimmed) return [];
+  const nums = trimmed
+    .split(',')
+    .map((part) => Number(part.trim()))
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 3);
+  return Array.from(new Set(nums)).sort((a, b) => a - b);
+}
+
+export function serializeMultiSelection(indices: number[]): string | undefined {
+  const clean = Array.from(
+    new Set(indices.filter((n) => Number.isInteger(n) && n >= 0 && n <= 3))
+  ).sort((a, b) => a - b);
+  return clean.length > 0 ? clean.join(',') : undefined;
+}
 
 export function isQuestionAnswered(answer: number | string | undefined): boolean {
   if (typeof answer === 'number') return Number.isFinite(answer);
@@ -1255,20 +1203,108 @@ export function isQuestionAnswered(answer: number | string | undefined): boolean
   return false;
 }
 
+export function getQuestionPositiveMarks(q: Question, test?: ExamTest): number {
+  return typeof q.positiveMarks === 'number' ? q.positiveMarks : (test?.positiveMarks ?? 4);
+}
+
+export function getQuestionNegativeMarks(q: Question, test?: ExamTest): number {
+  return typeof q.negativeMarks === 'number' ? q.negativeMarks : (test?.negativeMarks ?? 1);
+}
+
+export function computeTestMaxScore(testQuestions: Question[], test?: ExamTest): number {
+  if (testQuestions.length === 0) return Math.max(1, test?.totalMarks ?? 1);
+  const sum = testQuestions.reduce((acc, q) => acc + getQuestionPositiveMarks(q, test), 0);
+  return Math.max(1, sum);
+}
+
+export function isOptionCorrectKey(q: Question, optionIndex: number): boolean {
+  if (q.questionType === 'multi_mcq') {
+    const expected = q.correctIndices && q.correctIndices.length > 0 ? q.correctIndices : [q.correctIndex];
+    return expected.includes(optionIndex);
+  }
+  if (q.acceptedIndices && q.acceptedIndices.length > 0) {
+    return q.acceptedIndices.includes(optionIndex);
+  }
+  return optionIndex === q.correctIndex;
+}
+
+export function isOptionUserSelected(
+  q: Question,
+  answer: number | string | undefined,
+  optionIndex: number
+): boolean {
+  if (q.questionType === 'multi_mcq') {
+    return parseMultiSelection(answer).includes(optionIndex);
+  }
+  return typeof answer === 'number' && answer === optionIndex;
+}
+
+export function formatOfficialAnswerKey(q: Question): string {
+  if (q.questionType === 'numerical') {
+    if (q.numericalRange) {
+      return `${q.numericalAnswer ?? q.numericalRange[0]} (${q.numericalRange[0]} to ${q.numericalRange[1]})`;
+    }
+    return q.numericalAnswer ?? '';
+  }
+  if (q.questionType === 'multi_mcq') {
+    if (q.acceptedMultiIndices && q.acceptedMultiIndices.length > 1) {
+      const formattedSets = q.acceptedMultiIndices.map((set) =>
+        [...set]
+          .sort((a, b) => a - b)
+          .map((i) => OPTION_LETTERS[i])
+          .join(', ')
+      );
+      return `Options ${formattedSets[0]} (or ${formattedSets.slice(1).join(' or ')})`;
+    }
+    const keys = [...(q.correctIndices && q.correctIndices.length > 0 ? q.correctIndices : [q.correctIndex])].sort(
+      (a, b) => a - b
+    );
+    return `Option${keys.length > 1 ? 's' : ''} ${keys.map((i) => OPTION_LETTERS[i]).join(', ')}`;
+  }
+  if (q.acceptedIndices && q.acceptedIndices.length > 1) {
+    return `Option ${q.acceptedIndices.map((i) => OPTION_LETTERS[i]).join(' (or ')}${')'.repeat(
+      q.acceptedIndices.length - 1
+    )}`;
+  }
+  return `Option ${OPTION_LETTERS[q.correctIndex]}`;
+}
+
 export function isAnswerCorrect(q: Question, answer: number | string | undefined): boolean {
   if (!isQuestionAnswered(answer)) return false;
   if (q.questionType === 'numerical') {
     const expectedRaw = (q.numericalAnswer ?? '').trim();
     const givenRaw = String(answer).trim();
-    if (!expectedRaw || !givenRaw) return false;
-    const expectedNum = Number(expectedRaw);
+    if (!givenRaw) return false;
     const givenNum = Number(givenRaw);
+    if (q.numericalRange && Number.isFinite(givenNum)) {
+      const [minVal, maxVal] = q.numericalRange;
+      if (givenNum >= minVal - 1e-6 && givenNum <= maxVal + 1e-6) return true;
+    }
+    if (!expectedRaw) return false;
+    const expectedNum = Number(expectedRaw);
     if (Number.isFinite(expectedNum) && Number.isFinite(givenNum)) {
       return Math.abs(expectedNum - givenNum) < 1e-6;
     }
     return givenRaw.toLowerCase() === expectedRaw.toLowerCase();
   }
-  return typeof answer === 'number' && answer === q.correctIndex;
+  if (q.questionType === 'multi_mcq') {
+    const given = parseMultiSelection(answer);
+    if (q.acceptedMultiIndices && q.acceptedMultiIndices.length > 0) {
+      return q.acceptedMultiIndices.some((set) => {
+        const expected = [...set].sort((a, b) => a - b);
+        return given.length === expected.length && given.every((val, idx) => val === expected[idx]);
+      });
+    }
+    const expected = [...(q.correctIndices && q.correctIndices.length > 0 ? q.correctIndices : [q.correctIndex])].sort(
+      (a, b) => a - b
+    );
+    return given.length === expected.length && given.every((val, idx) => val === expected[idx]);
+  }
+  if (typeof answer !== 'number') return false;
+  if (q.acceptedIndices && q.acceptedIndices.length > 0) {
+    return q.acceptedIndices.includes(answer);
+  }
+  return answer === q.correctIndex;
 }
 
 export function getQuestionsForTest(test: ExamTest, allQuestions: Question[]): Question[] {
@@ -1283,4 +1319,5 @@ export function getQuestionsForTest(test: ExamTest, allQuestions: Question[]): Q
   }
   return byExam.slice(0, 10);
 }
+
 

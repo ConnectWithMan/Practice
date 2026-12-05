@@ -640,7 +640,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           };
           if (q.testId) commonFields.testId = q.testId;
           if (typeof q.year === 'number') commonFields.year = q.year;
-          if (q.questionType) commonFields.questionType = q.questionType;
+          if (q.questionType) {
+            commonFields.questionType = q.questionType === 'multi_mcq' ? 'mcq' : q.questionType;
+          }
           if (q.numericalAnswer) commonFields.numericalAnswer = clampString(q.numericalAnswer, 40);
           if (existingQuestionIds.has(q.id)) {
             qBatch.update(qRef, commonFields);
@@ -705,9 +707,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
   const tests = useMemo(() => {
     if (dbTests.length === 0) return SEED_TESTS;
-    const base = dbTests.filter(
-      (t) => !LEGACY_STARTER_EXAM_IDS.has(t.examId) && !LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)
-    );
+    const seedTestMap = new Map(SEED_TESTS.map((t) => [t.id, t]));
+    const base = dbTests
+      .filter(
+        (t) => !LEGACY_STARTER_EXAM_IDS.has(t.examId) && !LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)
+      )
+      .map((t) => {
+        const seed = seedTestMap.get(t.id);
+        return seed?.markingSummary ? { ...t, markingSummary: seed.markingSummary } : t;
+      });
     const additions: ExamTest[] = [];
     for (const paper of BUNDLED_2025_PYQ_PAPERS) {
       if (
@@ -721,11 +729,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [dbTests]);
   const questions = useMemo(() => {
     if (dbQuestions.length === 0) return SEED_QUESTIONS;
-    const base = dbQuestions.filter(
-      (q) =>
-        !LEGACY_STARTER_EXAM_IDS.has(q.examId) &&
-        !(q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId))
-    );
+    const seedQMap = new Map(SEED_QUESTIONS.map((q) => [q.id, q]));
+    const base = dbQuestions
+      .filter(
+        (q) =>
+          !LEGACY_STARTER_EXAM_IDS.has(q.examId) &&
+          !(q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId))
+      )
+      .map((q) => {
+        const seed = seedQMap.get(q.id);
+        if (!seed) return q;
+        return {
+          ...q,
+          questionType: seed.questionType ?? q.questionType,
+          questionFormatLabel: seed.questionFormatLabel,
+          positiveMarks: seed.positiveMarks,
+          negativeMarks: seed.negativeMarks,
+          imageUrl: seed.imageUrl,
+          matchTable: seed.matchTable,
+          dataTable: seed.dataTable,
+          optionImages: seed.optionImages,
+          correctIndices: seed.correctIndices,
+          acceptedIndices: seed.acceptedIndices,
+          acceptedMultiIndices: seed.acceptedMultiIndices,
+          numericalRange: seed.numericalRange,
+        };
+      });
     const existingIds = new Set(base.map((q) => q.id));
     const additions: Question[] = [];
     for (const paper of BUNDLED_2025_PYQ_PAPERS) {
@@ -1195,7 +1224,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
         if (question.testId) payload.testId = clampString(question.testId, 128);
         if (typeof question.year === 'number' && question.year >= 1990) payload.year = question.year;
-        if (question.questionType) payload.questionType = question.questionType;
+        if (question.questionType) {
+          payload.questionType =
+            question.questionType === 'multi_mcq' ? 'mcq' : question.questionType;
+        }
         if (question.numericalAnswer) {
           payload.numericalAnswer = clampString(question.numericalAnswer, 40);
         }
