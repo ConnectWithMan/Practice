@@ -103,6 +103,8 @@ export interface Question {
   acceptedMultiIndices?: number[][];
   numericalAnswer?: string;
   numericalRange?: [number, number];
+  numericalRanges?: [number, number][];
+  isDropped?: boolean;
   explanation: string;
   difficulty: DifficultyLevel;
   year?: number;

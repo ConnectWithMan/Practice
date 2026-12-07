@@ -753,6 +753,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           acceptedIndices: seed.acceptedIndices,
           acceptedMultiIndices: seed.acceptedMultiIndices,
           numericalRange: seed.numericalRange,
+          numericalRanges: seed.numericalRanges,
+          isDropped: seed.isDropped,
         };
       });
     const existingIds = new Set(base.map((q) => q.id));

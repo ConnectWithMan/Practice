@@ -203,7 +203,10 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
         const chosen = answers[q.id];
         const qPos = getQuestionPositiveMarks(q, test);
         const qNeg = getQuestionNegativeMarks(q, test);
-        if (!isQuestionAnswered(chosen)) {
+        if (q.isDropped) {
+          correctCount += 1;
+          totalScore += qPos;
+        } else if (!isQuestionAnswered(chosen)) {
           unansweredCount += 1;
         } else if (isAnswerCorrect(q, chosen)) {
           correctCount += 1;

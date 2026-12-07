@@ -159,6 +159,46 @@ import {
   JEE_ADV_2026_P2_TEST,
   JEE_ADV_2026_P2_TEST_ID,
 } from './jeeAdv2026Paper2';
+import {
+  JEE_ADV_2025_P1_QUESTIONS,
+  JEE_ADV_2025_P1_TEST,
+  JEE_ADV_2025_P1_TEST_ID,
+} from './jeeAdv2025Paper1';
+import {
+  JEE_ADV_2025_P2_QUESTIONS,
+  JEE_ADV_2025_P2_TEST,
+  JEE_ADV_2025_P2_TEST_ID,
+} from './jeeAdv2025Paper2';
+import {
+  JEE_ADV_2024_P1_QUESTIONS,
+  JEE_ADV_2024_P1_TEST,
+  JEE_ADV_2024_P1_TEST_ID,
+} from './jeeAdv2024Paper1';
+import {
+  JEE_ADV_2024_P2_QUESTIONS,
+  JEE_ADV_2024_P2_TEST,
+  JEE_ADV_2024_P2_TEST_ID,
+} from './jeeAdv2024Paper2';
+import {
+  JEE_ADV_2023_P1_QUESTIONS,
+  JEE_ADV_2023_P1_TEST,
+  JEE_ADV_2023_P1_TEST_ID,
+} from './jeeAdv2023Paper1';
+import {
+  JEE_ADV_2023_P2_QUESTIONS,
+  JEE_ADV_2023_P2_TEST,
+  JEE_ADV_2023_P2_TEST_ID,
+} from './jeeAdv2023Paper2';
+import {
+  JEE_ADV_2022_P1_QUESTIONS,
+  JEE_ADV_2022_P1_TEST,
+  JEE_ADV_2022_P1_TEST_ID,
+} from './jeeAdv2022Paper1';
+import {
+  JEE_ADV_2022_P2_QUESTIONS,
+  JEE_ADV_2022_P2_TEST,
+  JEE_ADV_2022_P2_TEST_ID,
+} from './jeeAdv2022Paper2';
 
 export {
   JEE_2025_22JAN_S1_QUESTIONS,
@@ -257,6 +297,30 @@ export {
   JEE_ADV_2026_P2_QUESTIONS,
   JEE_ADV_2026_P2_TEST,
   JEE_ADV_2026_P2_TEST_ID,
+  JEE_ADV_2025_P1_QUESTIONS,
+  JEE_ADV_2025_P1_TEST,
+  JEE_ADV_2025_P1_TEST_ID,
+  JEE_ADV_2025_P2_QUESTIONS,
+  JEE_ADV_2025_P2_TEST,
+  JEE_ADV_2025_P2_TEST_ID,
+  JEE_ADV_2024_P1_QUESTIONS,
+  JEE_ADV_2024_P1_TEST,
+  JEE_ADV_2024_P1_TEST_ID,
+  JEE_ADV_2024_P2_QUESTIONS,
+  JEE_ADV_2024_P2_TEST,
+  JEE_ADV_2024_P2_TEST_ID,
+  JEE_ADV_2023_P1_QUESTIONS,
+  JEE_ADV_2023_P1_TEST,
+  JEE_ADV_2023_P1_TEST_ID,
+  JEE_ADV_2023_P2_QUESTIONS,
+  JEE_ADV_2023_P2_TEST,
+  JEE_ADV_2023_P2_TEST_ID,
+  JEE_ADV_2022_P1_QUESTIONS,
+  JEE_ADV_2022_P1_TEST,
+  JEE_ADV_2022_P1_TEST_ID,
+  JEE_ADV_2022_P2_QUESTIONS,
+  JEE_ADV_2022_P2_TEST,
+  JEE_ADV_2022_P2_TEST_ID,
 };
 
 export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
@@ -273,6 +337,46 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
     testId: JEE_ADV_2026_P1_TEST_ID,
     test: JEE_ADV_2026_P1_TEST,
     questions: JEE_ADV_2026_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2025_P2_TEST_ID,
+    test: JEE_ADV_2025_P2_TEST,
+    questions: JEE_ADV_2025_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2025_P1_TEST_ID,
+    test: JEE_ADV_2025_P1_TEST,
+    questions: JEE_ADV_2025_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2024_P2_TEST_ID,
+    test: JEE_ADV_2024_P2_TEST,
+    questions: JEE_ADV_2024_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2024_P1_TEST_ID,
+    test: JEE_ADV_2024_P1_TEST,
+    questions: JEE_ADV_2024_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2023_P2_TEST_ID,
+    test: JEE_ADV_2023_P2_TEST,
+    questions: JEE_ADV_2023_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2023_P1_TEST_ID,
+    test: JEE_ADV_2023_P1_TEST,
+    questions: JEE_ADV_2023_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2022_P2_TEST_ID,
+    test: JEE_ADV_2022_P2_TEST,
+    questions: JEE_ADV_2022_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2022_P1_TEST_ID,
+    test: JEE_ADV_2022_P1_TEST,
+    questions: JEE_ADV_2022_P1_QUESTIONS,
   },
   {
     testId: JEE_2025_29JAN_S2_TEST_ID,
@@ -543,7 +647,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     highlights: [
       '1 Full-Length Paper 1 Diagnostic Simulation',
       '1 Advanced Calculus & Algebra Subject Drill',
-      '2026 Paper 1 & Paper 2 Official PYQs',
+      '2022–2026 Official Paper 1 & Paper 2 PYQs',
     ],
     featured: false,
     isPublished: true,
@@ -652,6 +756,14 @@ export const SEED_TESTS: ExamTest[] = [
   },
   JEE_ADV_2026_P1_TEST,
   JEE_ADV_2026_P2_TEST,
+  JEE_ADV_2025_P1_TEST,
+  JEE_ADV_2025_P2_TEST,
+  JEE_ADV_2024_P1_TEST,
+  JEE_ADV_2024_P2_TEST,
+  JEE_ADV_2023_P1_TEST,
+  JEE_ADV_2023_P2_TEST,
+  JEE_ADV_2022_P1_TEST,
+  JEE_ADV_2022_P2_TEST,
 ];
 
 export const SEED_QUESTIONS: Question[] = [
@@ -1172,6 +1284,14 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_2024_09APR_S2_QUESTIONS,
   ...JEE_ADV_2026_P1_QUESTIONS,
   ...JEE_ADV_2026_P2_QUESTIONS,
+  ...JEE_ADV_2025_P1_QUESTIONS,
+  ...JEE_ADV_2025_P2_QUESTIONS,
+  ...JEE_ADV_2024_P1_QUESTIONS,
+  ...JEE_ADV_2024_P2_QUESTIONS,
+  ...JEE_ADV_2023_P1_QUESTIONS,
+  ...JEE_ADV_2023_P2_QUESTIONS,
+  ...JEE_ADV_2022_P1_QUESTIONS,
+  ...JEE_ADV_2022_P2_QUESTIONS,
 ];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -1218,6 +1338,7 @@ export function computeTestMaxScore(testQuestions: Question[], test?: ExamTest):
 }
 
 export function isOptionCorrectKey(q: Question, optionIndex: number): boolean {
+  if (q.isDropped) return true;
   if (q.questionType === 'multi_mcq') {
     const expected = q.correctIndices && q.correctIndices.length > 0 ? q.correctIndices : [q.correctIndex];
     return expected.includes(optionIndex);
@@ -1240,7 +1361,18 @@ export function isOptionUserSelected(
 }
 
 export function formatOfficialAnswerKey(q: Question): string {
+  if (q.isDropped) {
+    return 'Dropped (Full Marks to All)';
+  }
   if (q.questionType === 'numerical') {
+    if (q.numericalRanges && q.numericalRanges.length > 0) {
+      const rangeText = q.numericalRanges
+        .map(([a, b]) => (a === b ? String(a) : `${a} to ${b}`))
+        .join(' or ');
+      const allSingletons = q.numericalRanges.every(([a, b]) => a === b);
+      if (allSingletons) return rangeText;
+      return q.numericalAnswer ? `${q.numericalAnswer} (${rangeText})` : rangeText;
+    }
     if (q.numericalRange) {
       return `${q.numericalAnswer ?? q.numericalRange[0]} (${q.numericalRange[0]} to ${q.numericalRange[1]})`;
     }
@@ -1270,12 +1402,22 @@ export function formatOfficialAnswerKey(q: Question): string {
 }
 
 export function isAnswerCorrect(q: Question, answer: number | string | undefined): boolean {
+  if (q.isDropped) return true;
   if (!isQuestionAnswered(answer)) return false;
   if (q.questionType === 'numerical') {
     const expectedRaw = (q.numericalAnswer ?? '').trim();
     const givenRaw = String(answer).trim();
     if (!givenRaw) return false;
     const givenNum = Number(givenRaw);
+    if (q.numericalRanges && q.numericalRanges.length > 0 && Number.isFinite(givenNum)) {
+      if (
+        q.numericalRanges.some(
+          ([minVal, maxVal]) => givenNum >= minVal - 1e-6 && givenNum <= maxVal + 1e-6
+        )
+      ) {
+        return true;
+      }
+    }
     if (q.numericalRange && Number.isFinite(givenNum)) {
       const [minVal, maxVal] = q.numericalRange;
       if (givenNum >= minVal - 1e-6 && givenNum <= maxVal + 1e-6) return true;
