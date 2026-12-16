@@ -42,9 +42,7 @@ import {
   getSeriesExamBadgeLabel,
 } from '../data/seedCatalog';
 import { TestMetadataStrip } from '../components/MetadataBar';
-import { EnrollModal } from '../components/EnrollModal';
 import { resolveTestMetadata } from '../utils/examMetadata';
-import type { TestSeries } from '../types/exam';
 import {
   analyzeOverallPerformance,
   ChapterMasteryStatus,
@@ -130,7 +128,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     toggleSaveTest,
     updateTargetExam,
     hasTestAccess,
-    getSeriesForTest,
+    openPackageModal,
     navigate,
   } = useApp();
 
@@ -140,7 +138,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
   const [historyExam, setHistoryExam] = useState<string>('all');
   const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
   const [chapterStatusFilter, setChapterStatusFilter] = useState<'All' | ChapterMasteryStatus>('All');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   useEffect(() => {
     if (initialTab) setTab(initialTab);
@@ -279,7 +276,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
           {ongoingAttempts[0] ? (() => {
             const ongoingObj = tests.find((t) => t.id === ongoingAttempts[0].testId);
             const canResume = !ongoingObj || hasTestAccess(ongoingObj);
-            const reqSeries = ongoingObj ? getSeriesForTest(ongoingObj) : undefined;
             return canResume ? (
               <button
                 type="button"
@@ -298,13 +294,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  reqSeries ? setEnrollingSeries(reqSeries) : navigate({ view: 'test-series' })
-                }
+                onClick={() => openPackageModal({ test: ongoingObj })}
                 className="fluent-btn-primary inline-flex items-center gap-1.5 h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Unlock · ₹{(reqSeries?.price ?? 299).toLocaleString()}</span>
+                <span>Unlock</span>
               </button>
             );
           })() : nextActionTest ? (
@@ -320,18 +314,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  const req = getSeriesForTest(nextActionTest);
-                  if (req) setEnrollingSeries(req);
-                  else navigate({ view: 'test-series' });
-                }}
+                onClick={() => openPackageModal({ test: nextActionTest })}
                 className="fluent-btn-primary inline-flex items-center gap-1.5 h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>
-                  Unlock Series · ₹
-                  {(getSeriesForTest(nextActionTest)?.price ?? 299).toLocaleString()}
-                </span>
+                <span>Unlock Series</span>
               </button>
             )
           ) : null}
@@ -538,7 +525,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   const pct = Math.min(100, Math.round((answeredCount / totalQ) * 100));
                   const attTestObj = tests.find((t) => t.id === att.testId);
                   const canResume = !attTestObj || hasTestAccess(attTestObj);
-                  const reqSeries = attTestObj ? getSeriesForTest(attTestObj) : undefined;
                   return (
                     <div
                       key={att.id}
@@ -570,13 +556,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            reqSeries ? setEnrollingSeries(reqSeries) : navigate({ view: 'test-series' })
-                          }
+                          onClick={() => openPackageModal({ test: attTestObj })}
                           className="fluent-btn-primary inline-flex items-center gap-1.5 h-8 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Lock className="w-3 h-3" />
-                          <span>Unlock · ₹{(reqSeries?.price ?? 299).toLocaleString()}</span>
+                          <span>Unlock</span>
                         </button>
                       )}
                     </div>
@@ -912,15 +896,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                         ) : (
                           <button
                             type="button"
-                            onClick={() => {
-                              const req = getSeriesForTest(t);
-                              if (req) setEnrollingSeries(req);
-                              else navigate({ view: 'test-series' });
-                            }}
+                            onClick={() => openPackageModal({ test: t })}
                             className="fluent-btn-primary inline-flex items-center gap-1 px-2.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
                           >
                             <Lock className="w-3 h-3" />
-                            <span>₹{(getSeriesForTest(t)?.price ?? 299).toLocaleString()}</span>
+                            <span>Unlock</span>
                           </button>
                         )}
                       </div>
@@ -1596,11 +1576,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                                 ) : (
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      const req = getSeriesForTest(testObj);
-                                      if (req) setEnrollingSeries(req);
-                                      else navigate({ view: 'test-series' });
-                                    }}
+                                    onClick={() => openPackageModal({ test: testObj })}
                                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
                                   >
                                     <Lock className="w-3 h-3" />
@@ -1625,11 +1601,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                             ) : (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const req = getSeriesForTest(testObj);
-                                  if (req) setEnrollingSeries(req);
-                                  else navigate({ view: 'test-series' });
-                                }}
+                                onClick={() => openPackageModal({ test: testObj })}
                                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
                               >
                                 <Lock className="w-3 h-3" />
@@ -1732,17 +1704,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                       ) : (
                         <button
                           type="button"
-                          onClick={() => {
-                            const req = getSeriesForTest(testObj);
-                            if (req) setEnrollingSeries(req);
-                            else navigate({ view: 'test-series' });
-                          }}
+                          onClick={() => openPackageModal({ test: testObj })}
                           className="fluent-btn-primary inline-flex items-center gap-1.5 h-8 px-3.5 text-xs whitespace-nowrap cursor-pointer"
                         >
                           <Lock className="w-3 h-3" />
-                          <span>
-                            Unlock · ₹{(getSeriesForTest(testObj)?.price ?? 299).toLocaleString()}
-                          </span>
+                          <span>Unlock</span>
                         </button>
                       )}
                     </div>
@@ -1832,8 +1798,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
           )}
         </section>
       )}
-
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

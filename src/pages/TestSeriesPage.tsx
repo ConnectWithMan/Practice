@@ -2,13 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getSeriesCoveredExamIds, getSeriesExamBadgeLabel } from '../data/seedCatalog';
-import { EnrollModal } from '../components/EnrollModal';
-import type { TestSeries } from '../types/exam';
 
 export function TestSeriesPage() {
-  const { exams, testSeries, navigate, isSeriesEnrolled } = useApp();
+  const { exams, testSeries, navigate, isSeriesEnrolled, openPackageModal } = useApp();
   const [examFilter, setExamFilter] = useState<string>('all');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const filtered = useMemo(() => {
     return testSeries.filter((s) => {
@@ -127,10 +124,10 @@ export function TestSeriesPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setEnrollingSeries(series)}
+                      onClick={() => openPackageModal({ series })}
                       className="fluent-btn-primary px-4 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      {series.isFree ? 'Enroll Free' : 'Enroll Now'}
+                      {series.isFree ? 'Enroll Free' : 'Buy Package'}
                     </button>
                   )}
                 </div>
@@ -139,8 +136,6 @@ export function TestSeriesPage() {
           })}
         </div>
       )}
-
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

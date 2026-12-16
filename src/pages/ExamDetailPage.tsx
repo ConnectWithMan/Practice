@@ -9,11 +9,10 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { TestMetadataStrip } from '../components/MetadataBar';
-import { EnrollModal } from '../components/EnrollModal';
 import { getQuestionsForTest } from '../data/seedCatalog';
 import { resolveSyllabusMapping } from '../data/jeeSyllabus';
 import { resolveTestMetadata } from '../utils/examMetadata';
-import type { ExamTest, TestSeries } from '../types/exam';
+import type { ExamTest } from '../types/exam';
 
 interface ExamDetailPageProps {
   examId: string;
@@ -35,7 +34,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
     isTestSaved,
     toggleSaveTest,
     hasTestAccess,
-    getSeriesForTest,
+    openPackageModal,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<'mocks' | 'series' | 'pyqs' | 'practice'>(
@@ -43,7 +42,6 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
   );
   const [selectedSubject, setSelectedSubject] = useState<string>('All');
   const [subjectMockFilter, setSubjectMockFilter] = useState<string>('All');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const exam = exams.find((e) => e.id === examId) || exams[0];
 
@@ -148,7 +146,6 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
   const renderMockRow = (test: ExamTest) => {
     const saved = isTestSaved(test.id);
     const canAttempt = hasTestAccess(test);
-    const requiredSeries = getSeriesForTest(test);
     const tQs = getQuestionsForTest(test, questions);
     const meta = resolveTestMetadata(test, exams, tQs);
     return (
@@ -160,11 +157,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#616161] dark:text-[#ADADAD]">
             <span>{meta.testTypeLabel}</span>
             <span>·</span>
-            <span>
-              {canAttempt
-                ? 'Unlocked · Series'
-                : `Series Required (₹${(requiredSeries?.price ?? 299).toLocaleString()})`}
-            </span>
+            <span>{canAttempt ? 'Unlocked · Series' : 'Series Required'}</span>
             <span>·</span>
             <span className="font-mono tabular-nums">{meta.questionCount} questions</span>
           </div>
@@ -208,15 +201,11 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           ) : (
             <button
               type="button"
-              onClick={() =>
-                requiredSeries
-                  ? setEnrollingSeries(requiredSeries)
-                  : navigate({ view: 'test-series' })
-              }
+              onClick={() => openPackageModal({ test })}
               className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Lock className="w-3 h-3" />
-              <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+              <span>Unlock</span>
             </button>
           )}
         </div>
@@ -264,18 +253,11 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    const req = getSeriesForTest(starterMock);
-                    if (req) setEnrollingSeries(req);
-                    else navigate({ view: 'test-series' });
-                  }}
+                  onClick={() => openPackageModal({ test: starterMock })}
                   className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Lock className="w-3.5 h-3.5" />
-                  <span>
-                    Unlock Series · ₹
-                    {(getSeriesForTest(starterMock)?.price ?? 299).toLocaleString()}
-                  </span>
+                  <span>Unlock Series</span>
                 </button>
               ))}
             <button
@@ -397,7 +379,6 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                 const pQs = getQuestionsForTest(paper, questions);
                 const meta = resolveTestMetadata(paper, exams, pQs);
                 const canAttempt = hasTestAccess(paper);
-                const requiredSeries = getSeriesForTest(paper);
                 return (
                   <div
                     key={paper.id}
@@ -429,15 +410,11 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                       ) : (
                         <button
                           type="button"
-                          onClick={() =>
-                            requiredSeries
-                              ? setEnrollingSeries(requiredSeries)
-                              : navigate({ view: 'test-series' })
-                          }
+                          onClick={() => openPackageModal({ test: paper })}
                           className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Lock className="w-3 h-3" />
-                          <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+                          <span>Unlock</span>
                         </button>
                       )}
                     </div>
@@ -529,8 +506,6 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           </div>
         </div>
       )}
-
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

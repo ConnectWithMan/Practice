@@ -14,9 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { EnrollModal } from '../components/EnrollModal';
 import {
-  COMBO_SERIES_ID,
   computeTestMaxScore,
   getQuestionNegativeMarks,
   getQuestionPositiveMarks,
@@ -28,7 +26,7 @@ import {
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
-import type { TestAttempt, TestSeries } from '../types/exam';
+import type { TestAttempt } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -123,7 +121,6 @@ function formatTimer(totalSeconds: number): string {
 export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps) {
   const {
     tests,
-    testSeries,
     questions,
     attempts,
     user,
@@ -133,14 +130,13 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
     saveOrUpdateAttempt,
     hasTestAccess,
     getSeriesForTest,
+    openPackageModal,
     showToast,
   } = useApp();
 
   const test = tests.find((t) => t.id === testId);
   const canAttempt = test ? hasTestAccess(test) : false;
   const requiredSeries = test ? getSeriesForTest(test) : undefined;
-  const comboSeries = testSeries.find((s) => s.id === COMBO_SERIES_ID);
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const testQuestions = useMemo(
     () => (test ? getQuestionsForTest(test, questions) : []),
@@ -486,34 +482,17 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {comboSeries && comboSeries.id !== requiredSeries?.id && (
-                <button
-                  type="button"
-                  onClick={() => setEnrollingSeries(comboSeries)}
-                  className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap cursor-pointer"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Combo (Main + Adv) · ₹{comboSeries.price.toLocaleString()}</span>
-                </button>
-              )}
-              {requiredSeries && (
-                <button
-                  type="button"
-                  onClick={() => setEnrollingSeries(requiredSeries)}
-                  className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap cursor-pointer"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Unlock Series · ₹{seriesPrice.toLocaleString()}</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => openPackageModal({ test })}
+                className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Buy Package to Unlock</span>
+              </button>
             </div>
           </div>
         </div>
-
-        <EnrollModal
-          series={enrollingSeries}
-          onClose={() => setEnrollingSeries(null)}
-        />
       </div>
     );
   }

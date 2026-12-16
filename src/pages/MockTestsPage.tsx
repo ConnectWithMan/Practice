@@ -13,9 +13,8 @@ import {
 import { useApp } from '../context/AppContext';
 import { getQuestionsForTest } from '../data/seedCatalog';
 import { TestMetadataStrip } from '../components/MetadataBar';
-import { EnrollModal } from '../components/EnrollModal';
 import { resolveTestMetadata } from '../utils/examMetadata';
-import type { ExamTest, TestAttempt, TestSeries } from '../types/exam';
+import type { ExamTest, TestAttempt } from '../types/exam';
 
 interface MockTestsPageProps {
   initialExamId?: string;
@@ -41,14 +40,13 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
     isTestSaved,
     toggleSaveTest,
     hasTestAccess,
-    getSeriesForTest,
+    openPackageModal,
   } = useApp();
 
   const [examFilter, setExamFilter] = useState<string>(initialExamId || 'all');
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
   const [statusTab, setStatusTab] = useState<StatusTab>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   useEffect(() => {
     if (initialExamId) {
@@ -349,7 +347,6 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
       {mockKpis.activeMockAttempt && (() => {
         const activeMockObj = tests.find((t) => t.id === mockKpis.activeMockAttempt!.testId);
         const canResume = activeMockObj ? hasTestAccess(activeMockObj) : false;
-        const requiredSeries = activeMockObj ? getSeriesForTest(activeMockObj) : undefined;
         return (
           <section className="fluent-card p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#F5F9FE] dark:bg-[#162536] border-[#B4D6FA] dark:border-[#244A73]">
             <div className="min-w-0">
@@ -382,15 +379,11 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  requiredSeries
-                    ? setEnrollingSeries(requiredSeries)
-                    : navigate({ view: 'test-series' })
-                }
+                onClick={() => openPackageModal({ test: activeMockObj })}
                 className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+                <span>Unlock</span>
               </button>
             )}
           </section>
@@ -460,7 +453,6 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
           {visibleMocks.map(({ mock, meta, attemptSummary }) => {
             const saved = isTestSaved(mock.id);
             const canAttempt = hasTestAccess(mock);
-            const requiredSeries = getSeriesForTest(mock);
             const hasQuestionPaper = Boolean(mock.questionIds && mock.questionIds.length > 0);
             const activeAttempt = attemptSummary.inProgress;
             const latestCompleted = attemptSummary.completed[0] || null;
@@ -478,11 +470,7 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                       <span aria-hidden="true">·</span>
                       <span>{meta.testTypeLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span>
-                        {canAttempt
-                          ? 'Unlocked · Series'
-                          : `Series Required (₹${(requiredSeries?.price ?? 299).toLocaleString()})`}
-                      </span>
+                      <span>{canAttempt ? 'Unlocked · Series' : 'Series Required'}</span>
                       {activeAttempt && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -558,15 +546,11 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                     {!canAttempt ? (
                       <button
                         type="button"
-                        onClick={() =>
-                          requiredSeries
-                            ? setEnrollingSeries(requiredSeries)
-                            : navigate({ view: 'test-series' })
-                        }
+                        onClick={() => openPackageModal({ test: mock })}
                         className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Lock className="w-3 h-3" />
-                        <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+                        <span>Unlock</span>
                       </button>
                     ) : activeAttempt ? (
                       <button
@@ -611,8 +595,6 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
           })}
         </div>
       )}
-
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

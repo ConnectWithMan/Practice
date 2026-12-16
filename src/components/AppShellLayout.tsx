@@ -42,7 +42,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
     tests,
     testSeries,
     hasTestAccess,
-    getSeriesForTest,
+    openPackageModal,
   } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -557,16 +557,22 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                           <button
                             key={t.id}
                             type="button"
-                            onClick={() => handleNav({ view: 'test-runner', testId: t.id })}
+                            onClick={() => {
+                              if (hasTestAccess(t)) {
+                                handleNav({ view: 'test-runner', testId: t.id });
+                              } else {
+                                setSearchFocused(false);
+                                setSearchQuery('');
+                                openPackageModal({ test: t });
+                              }
+                            }}
                             className="w-full text-left px-2.5 py-2 rounded text-xs hover:bg-[#F5F5F5] dark:hover:bg-[#333333] flex items-center justify-between gap-2 cursor-pointer"
                           >
                             <span className="font-medium text-[#242424] dark:text-white truncate">
                               {t.title}
                             </span>
                             <span className="font-mono text-[11px] text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
-                              {hasTestAccess(t)
-                                ? 'Start'
-                                : `Unlock · ₹${(getSeriesForTest(t)?.price ?? 299).toLocaleString()}`}
+                              {hasTestAccess(t) ? 'Start' : 'Unlock'}
                             </span>
                           </button>
                         ))}
@@ -581,14 +587,18 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                           <button
                             key={s.id}
                             type="button"
-                            onClick={() => handleNav({ view: 'test-series' })}
+                            onClick={() => {
+                              setSearchFocused(false);
+                              setSearchQuery('');
+                              openPackageModal({ series: s });
+                            }}
                             className="w-full text-left px-2.5 py-2 rounded text-xs hover:bg-[#F5F5F5] dark:hover:bg-[#333333] flex items-center justify-between gap-2 cursor-pointer"
                           >
                             <span className="font-medium text-[#242424] dark:text-white truncate">
                               {s.title}
                             </span>
                             <span className="font-mono text-[11px] text-[#616161] dark:text-[#ADADAD] shrink-0">
-                              {s.isFree ? 'Free' : `₹${s.price}`}
+                              {s.totalTests} tests
                             </span>
                           </button>
                         ))}

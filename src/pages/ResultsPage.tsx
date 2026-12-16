@@ -46,8 +46,6 @@ import {
   QuestionTimingPoint,
 } from '../utils/performanceAnalytics';
 import { downloadScorecardPdf } from '../utils/scorecardPdf';
-import { EnrollModal } from '../components/EnrollModal';
-import type { TestSeries } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -147,7 +145,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     signInWithGoogle,
     navigate,
     hasTestAccess,
-    getSeriesForTest,
+    openPackageModal,
     showToast,
   } = useApp();
   const [reviewFilter, setReviewFilter] = useState<
@@ -155,7 +153,6 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
   >('all');
   const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const attempt = attempts.find((a) => a.id === attemptId);
   const test = attempt ? tests.find((t) => t.id === attempt.testId) : undefined;
@@ -327,21 +324,14 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  const req = getSeriesForTest(test);
-                  if (req) setEnrollingSeries(req);
-                  else navigate({ view: 'test-series' });
-                }}
+                onClick={() => openPackageModal({ test })}
                 className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>
-                  Unlock · ₹{(getSeriesForTest(test)?.price ?? 299).toLocaleString()}
-                </span>
+                <span>Unlock</span>
               </button>
             )}
           </div>
-          <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
         </div>
 
         {test && testMeta && (

@@ -83,7 +83,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: exam.name,
-            url: `${baseUrl}#/exam/${exam.id}`,
+            url: `${baseUrl}#/exams/${exam.id}`,
           })),
         };
         break;
@@ -101,7 +101,7 @@ export function useDocumentSeo() {
         breadcrumbs.push({ name: 'Exams', item: `${baseUrl}#/exams` });
         breadcrumbs.push({
           name: examName,
-          item: `${baseUrl}#/exam/${route.examId}`,
+          item: `${baseUrl}#/exams/${route.examId}`,
         });
         if (exam) {
           pageEntity = {
@@ -151,7 +151,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: series.title,
-            url: `${baseUrl}#/exam/${series.examId}`,
+            url: `${baseUrl}#/exams/${series.examId}`,
           })),
         };
         break;

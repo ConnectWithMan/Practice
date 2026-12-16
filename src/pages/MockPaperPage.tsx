@@ -10,7 +10,6 @@ import {
   Printer,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { EnrollModal } from '../components/EnrollModal';
 import {
   formatOfficialAnswerKey,
   getQuestionsForTest,
@@ -26,7 +25,7 @@ import {
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
-import type { Question, TestSeries } from '../types/exam';
+import type { Question } from '../types/exam';
 
 interface MockPaperPageProps {
   testId: string;
@@ -55,9 +54,8 @@ function buildDiagramCaption(q: Question): string {
 }
 
 export function MockPaperPage({ testId }: MockPaperPageProps) {
-  const { tests, questions, user, profile, navigate, hasTestAccess, getSeriesForTest } = useApp();
+  const { tests, questions, user, profile, navigate, hasTestAccess, openPackageModal } = useApp();
   const [showSolutions, setShowSolutions] = useState(false);
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
   const [candidateName, setCandidateName] = useState(
     profile?.displayName || user?.displayName || ''
   );
@@ -207,22 +205,15 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
             ) : (
               <button
                 type="button"
-                onClick={() => {
-                  const req = getSeriesForTest(test);
-                  if (req) setEnrollingSeries(req);
-                  else navigate({ view: 'test-series' });
-                }}
+                onClick={() => openPackageModal({ test })}
                 className="fluent-btn-primary inline-flex items-center gap-1.5 h-9 px-4 text-xs cursor-pointer"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>
-                  Unlock to Attempt · ₹{(getSeriesForTest(test)?.price ?? 299).toLocaleString()}
-                </span>
+                <span>Unlock to Attempt</span>
               </button>
             )}
           </div>
         </div>
-        <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
 
         <div className="fluent-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">

@@ -124,6 +124,9 @@ interface AppContextValue {
   updatePaymentStatus: (paymentId: string, status: PaymentStatus) => Promise<void>;
   toast: ToastNotice | null;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
+  packageModal: { open: boolean; series?: TestSeries | null; test?: ExamTest | null };
+  openPackageModal: (options?: { series?: TestSeries | null; test?: ExamTest | null }) => void;
+  closePackageModal: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -133,7 +136,7 @@ function parseHashToRoute(hash: string): AppRoute {
   if (!clean) return { view: 'home' };
   const parts = clean.split('/');
   const head = parts[0];
-  if (head === 'exams' && parts[1]) {
+  if ((head === 'exams' || head === 'exam') && parts[1]) {
     const tab = parts[2] as 'mocks' | 'series' | 'pyqs' | 'practice' | undefined;
     return { view: 'exam-detail', examId: decodeURIComponent(parts[1]), tab };
   }
@@ -237,10 +240,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [adminAttempts, setAdminAttempts] = useState<TestAttempt[]>([]);
 
   const [toast, setToast] = useState<ToastNotice | null>(null);
+  const [packageModal, setPackageModal] = useState<{
+    open: boolean;
+    series?: TestSeries | null;
+    test?: ExamTest | null;
+  }>({ open: false });
   const [catalogVersion, setCatalogVersion] = useState(0);
   const sessionDeletedTestIdsRef = useRef<Set<string>>(new Set());
   const sessionDeletedSeriesIdsRef = useRef<Set<string>>(new Set());
   const refreshCatalog = useCallback(() => setCatalogVersion((v) => v + 1), []);
+
+  const openPackageModal = useCallback(
+    (options?: { series?: TestSeries | null; test?: ExamTest | null }) => {
+      setPackageModal({
+        open: true,
+        series: options?.series ?? null,
+        test: options?.test ?? null,
+      });
+    },
+    []
+  );
+
+  const closePackageModal = useCallback(() => {
+    setPackageModal({ open: false, series: null, test: null });
+  }, []);
 
   const showToast = useCallback(
     (message: string, tone: 'info' | 'success' | 'error' = 'info') => {
@@ -271,6 +294,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const onHashChange = () => {
       setRoute(parseHashToRoute(window.location.hash));
+      setPackageModal({ open: false, series: null, test: null });
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHashChange);
@@ -279,6 +303,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const navigate = useCallback((next: AppRoute) => {
     setRoute(next);
+    setPackageModal({ open: false, series: null, test: null });
     const nextHash = serializeRouteToHash(next);
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
@@ -1478,6 +1503,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     updatePaymentStatus,
     toast,
     showToast,
+    packageModal,
+    openPackageModal,
+    closePackageModal,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

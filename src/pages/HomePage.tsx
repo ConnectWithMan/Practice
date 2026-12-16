@@ -3,8 +3,6 @@ import { ArrowRight, Bookmark, Check, Clock, Lock, Play } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getSeriesCoveredExamIds, getSeriesExamBadgeLabel } from '../data/seedCatalog';
 import { ExamCardGraphic, HomeHeroGraphic } from '../components/FeatureGraphics';
-import { EnrollModal } from '../components/EnrollModal';
-import type { TestSeries } from '../types/exam';
 
 export function HomePage() {
   const {
@@ -19,12 +17,11 @@ export function HomePage() {
     isTestSaved,
     toggleSaveTest,
     isSeriesEnrolled,
-    getSeriesForTest,
     hasTestAccess,
+    openPackageModal,
   } = useApp();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(exams.map((e) => e.category)));
@@ -80,11 +77,8 @@ export function HomePage() {
                     onClick={() => {
                       const ongoingTest = tests.find((t) => t.id === ongoingAttempt.testId);
                       if (ongoingTest && !hasTestAccess(ongoingTest)) {
-                        const req = getSeriesForTest(ongoingTest);
-                        if (req) {
-                          setEnrollingSeries(req);
-                          return;
-                        }
+                        openPackageModal({ test: ongoingTest });
+                        return;
                       }
                       navigate({
                         view: 'test-runner',
@@ -109,18 +103,11 @@ export function HomePage() {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => {
-                      const req = starterTest ? getSeriesForTest(starterTest) : testSeries[0];
-                      if (req) setEnrollingSeries(req);
-                      else navigate({ view: 'test-series' });
-                    }}
+                    onClick={() => openPackageModal({ test: starterTest })}
                     className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Lock className="w-3.5 h-3.5" />
-                    <span>
-                      Unlock Mock Series · ₹
-                      {((starterTest ? getSeriesForTest(starterTest)?.price : testSeries[0]?.price) ?? 299).toLocaleString()}
-                    </span>
+                    <span>Unlock Mock Series</span>
                   </button>
                 )}
 
@@ -339,7 +326,6 @@ export function HomePage() {
                 const exam = exams.find((e) => e.id === test.examId);
                 const saved = isTestSaved(test.id);
                 const canAttempt = hasTestAccess(test);
-                const requiredSeries = getSeriesForTest(test);
                 const typeLabel =
                   test.type === 'pyq'
                     ? `PYQ ${test.year || ''}`.trim()
@@ -397,15 +383,11 @@ export function HomePage() {
                         ) : (
                           <button
                             type="button"
-                            onClick={() =>
-                              requiredSeries
-                                ? setEnrollingSeries(requiredSeries)
-                                : navigate({ view: 'test-series' })
-                            }
+                            onClick={() => openPackageModal({ test })}
                             className="fluent-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer"
                           >
                             <Lock className="w-3 h-3" />
-                            <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+                            <span>Unlock</span>
                           </button>
                         )}
                       </div>
@@ -499,10 +481,10 @@ export function HomePage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => setEnrollingSeries(series)}
+                      onClick={() => openPackageModal({ series })}
                       className="fluent-btn-primary px-3.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
                     >
-                      {series.isFree ? 'Enroll Free' : 'Enroll Now'}
+                      {series.isFree ? 'Enroll Free' : 'Buy Package'}
                     </button>
                   )}
                 </div>
@@ -511,8 +493,6 @@ export function HomePage() {
           })}
         </div>
       </section>
-
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

@@ -16,19 +16,16 @@ import {
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
 import { QuestionMetadataStrip, TestMetadataStrip } from '../components/MetadataBar';
-import { EnrollModal } from '../components/EnrollModal';
 import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
-import type { TestSeries } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export function PyqPapersPage() {
-  const { exams, tests, questions, navigate, isTestSaved, toggleSaveTest, hasTestAccess, getSeriesForTest } = useApp();
+  const { exams, tests, questions, navigate, isTestSaved, toggleSaveTest, hasTestAccess, openPackageModal } = useApp();
   const [examFilter, setExamFilter] = useState<string>('all');
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [expandedPaperId, setExpandedPaperId] = useState<string | null>(null);
   const [expandedSubject, setExpandedSubject] = useState<string>('All');
-  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const pyqPapers = useMemo(
     () =>
@@ -182,17 +179,11 @@ export function PyqPapersPage() {
                       ) : (
                         <button
                           type="button"
-                          onClick={() => {
-                            const req = getSeriesForTest(paper);
-                            if (req) setEnrollingSeries(req);
-                            else navigate({ view: 'test-series' });
-                          }}
+                          onClick={() => openPackageModal({ test: paper })}
                           className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <Lock className="w-3 h-3" />
-                          <span>
-                            Unlock · ₹{(getSeriesForTest(paper)?.price ?? 299).toLocaleString()}
-                          </span>
+                          <span>Unlock</span>
                         </button>
                       )}
                     </div>
@@ -342,7 +333,6 @@ export function PyqPapersPage() {
           })}
         </div>
       )}
-      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

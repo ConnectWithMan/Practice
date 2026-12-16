@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { AppShellLayout } from './components/AppShellLayout';
+import { EnrollModal } from './components/EnrollModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppProvider, useApp } from './context/AppContext';
 import { useDocumentSeo } from './hooks/useDocumentSeo';
@@ -56,6 +57,8 @@ function AppShell() {
       ) : (
         <AppShellLayout>{pageContent}</AppShellLayout>
       )}
+
+      <EnrollModal />
 
       {toast && (
         <div
