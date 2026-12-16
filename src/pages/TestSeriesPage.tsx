@@ -1,11 +1,40 @@
 import React, { useMemo, useState } from 'react';
-import { Check } from 'lucide-react';
+import {
+  ArrowRight,
+  BarChart3,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  FileText,
+  Lock,
+  Play,
+  Sparkles,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getSeriesCoveredExamIds, getSeriesExamBadgeLabel } from '../data/seedCatalog';
+import {
+  COMBO_SERIES_ID,
+  getSeriesCoveredExamIds,
+  getSeriesExamBadgeLabel,
+} from '../data/seedCatalog';
+import { formatAccessDate } from '../utils/access';
 
 export function TestSeriesPage() {
-  const { exams, testSeries, navigate, isSeriesEnrolled, openPackageModal } = useApp();
+  const {
+    exams,
+    tests,
+    questions,
+    attempts,
+    testSeries,
+    navigate,
+    isSeriesEnrolled,
+    getSeriesAccessExpiry,
+    hasTestAccess,
+    openPackageModal,
+  } = useApp();
   const [examFilter, setExamFilter] = useState<string>('all');
+  const [expandedSeriesId, setExpandedSeriesId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return testSeries.filter((s) => {
@@ -13,6 +42,26 @@ export function TestSeriesPage() {
       return true;
     });
   }, [testSeries, examFilter]);
+
+  const questionCountByTestId = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const q of questions) {
+      if (q.testId) {
+        counts.set(q.testId, (counts.get(q.testId) || 0) + 1);
+      }
+    }
+    return counts;
+  }, [questions]);
+
+  const completedTestIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const att of attempts) {
+      if (att.status === 'completed') {
+        ids.add(att.testId);
+      }
+    }
+    return ids;
+  }, [attempts]);
 
   return (
     <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
@@ -61,32 +110,120 @@ export function TestSeriesPage() {
         <div
           className={`grid grid-cols-1 md:grid-cols-2 ${
             filtered.length >= 3 ? 'lg:grid-cols-3' : ''
-          } gap-4`}
+          } gap-4 items-stretch`}
         >
           {filtered.map((series) => {
             const coveredExams = getSeriesCoveredExamIds(series);
             const examBadge = getSeriesExamBadgeLabel(series, exams);
-            const isCombo = coveredExams.length > 1;
+            const isCombo = series.id === COMBO_SERIES_ID || coveredExams.length > 1;
             const enrolled = isSeriesEnrolled(series.id);
+            const accessExpiry = getSeriesAccessExpiry(series.id);
+            const isExpanded = expandedSeriesId === series.id;
+
+            const coveredTests = tests.filter((t) => coveredExams.includes(t.examId));
+            const fullMocks = coveredTests.filter((t) => t.type === 'mock_full');
+            const subjectMocks = coveredTests.filter((t) => t.type === 'mock_subject');
+            const pyqPapers = coveredTests.filter((t) => t.type === 'pyq');
+
+            const totalQuestions = coveredTests.reduce(
+              (sum, t) => sum + (t.questionIds?.length || questionCountByTestId.get(t.id) || 0),
+              0
+            );
+
+            const completedCount = coveredTests.filter((t) => completedTestIds.has(t.id)).length;
+            const completionPct =
+              coveredTests.length > 0
+                ? Math.min(100, Math.round((completedCount / coveredTests.length) * 100))
+                : 0;
+
+            const sampleTests = [
+              ...fullMocks.slice(0, 2),
+              ...subjectMocks.slice(0, 1),
+              ...pyqPapers
+                .slice()
+                .sort((a, b) => (b.year || 0) - (a.year || 0))
+                .slice(0, 2),
+            ];
+
+            const patternLabel = isCombo
+              ? 'NTA (+4/−1) & IIT (+4/−2) CBT'
+              : series.examId === 'jee-advanced'
+              ? 'IIT Multi-Correct & Numerical'
+              : 'NTA JEE Main Pattern (+4/−1)';
+
             return (
               <div
                 key={series.id}
-                className="fluent-card p-5 flex flex-col justify-between"
+                className={`fluent-card p-5 flex flex-col justify-between transition-shadow hover:shadow-[0_4px_14px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_4px_16px_rgba(0,0,0,0.32)] ${
+                  enrolled
+                    ? 'border-t-2 border-t-[#107C10] dark:border-t-[#54B054]'
+                    : isCombo
+                    ? 'border-t-2 border-t-[#0F6CBD] dark:border-t-[#479EF5]'
+                    : ''
+                }`}
               >
-                <div>
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                    {examBadge} ·{' '}
-                    <span className="font-mono tabular-nums">{series.totalTests} tests</span> ·{' '}
-                    {series.isFree ? 'Free' : isCombo ? 'Combined Pass' : 'Paid Series'}
-                  </p>
-                  <h2 className="mt-1.5 text-base font-semibold text-[#242424] dark:text-white">
-                    {series.title}
-                  </h2>
-                  <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
-                    {series.description}
-                  </p>
+                <div className="space-y-4">
+                  {/* Card Top Status & Exam Header */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
+                        {examBadge} · {isCombo ? 'Combined Pass' : 'Single Track'}
+                      </p>
+                      {enrolled ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#107C10] dark:text-[#54B054]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Active</span>
+                        </span>
+                      ) : isCombo ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Best Value · Save ₹99</span>
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-medium text-[#616161] dark:text-[#9E9E9E]">
+                          JEE 2027 Season
+                        </span>
+                      )}
+                    </div>
 
-                  <ul className="mt-4 space-y-2">
+                    <h2 className="mt-1.5 text-base font-semibold text-[#242424] dark:text-white">
+                      {series.title}
+                    </h2>
+                    <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
+                      {series.description}
+                    </p>
+                  </div>
+
+                  {/* 4-Cell Content Breakdown */}
+                  <div className="grid grid-cols-4 gap-2 rounded-md border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] p-2.5 text-center">
+                    <div>
+                      <p className="font-mono tabular-nums text-sm font-bold text-[#242424] dark:text-white">
+                        {fullMocks.length}
+                      </p>
+                      <p className="text-[10px] text-[#616161] dark:text-[#ADADAD]">Full Mocks</p>
+                    </div>
+                    <div className="border-l border-[#E0E0E0] dark:border-[#383838]">
+                      <p className="font-mono tabular-nums text-sm font-bold text-[#242424] dark:text-white">
+                        {subjectMocks.length}
+                      </p>
+                      <p className="text-[10px] text-[#616161] dark:text-[#ADADAD]">Subject</p>
+                    </div>
+                    <div className="border-l border-[#E0E0E0] dark:border-[#383838]">
+                      <p className="font-mono tabular-nums text-sm font-bold text-[#242424] dark:text-white">
+                        {pyqPapers.length}
+                      </p>
+                      <p className="text-[10px] text-[#616161] dark:text-[#ADADAD]">PYQs</p>
+                    </div>
+                    <div className="border-l border-[#E0E0E0] dark:border-[#383838]">
+                      <p className="font-mono tabular-nums text-sm font-bold text-[#0F6CBD] dark:text-[#479EF5]">
+                        {totalQuestions > 0 ? totalQuestions.toLocaleString() : series.totalTests}
+                      </p>
+                      <p className="text-[10px] text-[#616161] dark:text-[#ADADAD]">Questions</p>
+                    </div>
+                  </div>
+
+                  {/* Highlights Checklist */}
+                  <ul className="space-y-2">
                     {series.highlights.map((h) => (
                       <li
                         key={h}
@@ -97,15 +234,139 @@ export function TestSeriesPage() {
                       </li>
                     ))}
                   </ul>
+
+                  {/* Included Platform Capabilities */}
+                  <div className="pt-3 border-t border-[#EBEBEB] dark:border-[#333333] space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                      <span>Subjects: Physics · Chemistry · Maths</span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-1.5 text-xs text-[#424242] dark:text-[#D6D6D6]">
+                      <div className="flex items-center gap-2">
+                        <Clock className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5] shrink-0" />
+                        <span>{patternLabel}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <FileText className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5] shrink-0" />
+                        <span>Printable Question Papers &amp; Official Answer Keys</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <BarChart3 className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5] shrink-0" />
+                        <span>Scorecard, Time-per-Question &amp; Chapter Analytics</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Enrolled Progress OR Sample Test Preview Toggle */}
+                  {enrolled && coveredTests.length > 0 && (
+                    <div className="rounded-md bg-[#F1FAF1] dark:bg-[#133213]/60 border border-[#9FD89F] dark:border-[#245A24] p-3">
+                      <div className="flex items-center justify-between text-xs font-medium text-[#107C10] dark:text-[#54B054]">
+                        <span>Your Series Progress</span>
+                        <span className="font-mono tabular-nums">
+                          {completedCount}/{coveredTests.length} completed ({completionPct}%)
+                        </span>
+                      </div>
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-[#DCEEDC] dark:bg-[#1E441E] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#107C10] dark:bg-[#54B054] transition-all"
+                          style={{ width: `${completionPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Interactive Expandable Sample Papers & Quick Links */}
+                  <div className="pt-2 border-t border-[#EBEBEB] dark:border-[#333333]">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedSeriesId((prev) => (prev === series.id ? null : series.id))
+                        }
+                        aria-expanded={isExpanded}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                      >
+                        <span>
+                          {isExpanded ? 'Hide included tests' : 'Preview included tests'}
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          isCombo
+                            ? navigate({ view: 'mock-tests' })
+                            : navigate({ view: 'exam-detail', examId: series.examId, tab: 'mocks' })
+                        }
+                        className="inline-flex items-center gap-1 text-xs font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white cursor-pointer"
+                      >
+                        <span>Browse tests</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+
+                    {isExpanded && sampleTests.length > 0 && (
+                      <div className="mt-3 space-y-1.5">
+                        {sampleTests.map((t) => {
+                          const canLaunch = hasTestAccess(t);
+                          const qCount =
+                            t.questionIds?.length || questionCountByTestId.get(t.id) || 0;
+                          return (
+                            <button
+                              key={t.id}
+                              type="button"
+                              onClick={() =>
+                                canLaunch
+                                  ? navigate({ view: 'test-runner', testId: t.id })
+                                  : openPackageModal({ series, test: t })
+                              }
+                              className="w-full text-left px-2.5 py-2 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] hover:bg-[#F0F6FC] dark:hover:bg-[#2A2A2A] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                            >
+                              <div className="min-w-0">
+                                <p className="text-xs font-medium text-[#242424] dark:text-white truncate">
+                                  {t.title}
+                                </p>
+                                <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+                                  {qCount} Qs · {t.durationMinutes}m · {t.totalMarks} marks
+                                </p>
+                              </div>
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+                                {canLaunch ? (
+                                  <>
+                                    <Play className="w-3 h-3 fill-current" />
+                                    <span>Start</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Lock className="w-3 h-3" />
+                                    <span>Unlock</span>
+                                  </>
+                                )}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
+                {/* Card Footer: Price & Action */}
                 <div className="mt-5 pt-4 border-t border-[#EBEBEB] dark:border-[#333333] flex items-center justify-between gap-4">
                   <div>
                     <p className="font-mono tabular-nums text-xl font-bold text-[#242424] dark:text-white">
                       {series.isFree ? 'Free' : `₹${series.price.toLocaleString()}`}
                     </p>
                     <p className="text-[11px] text-[#616161] dark:text-[#9E9E9E]">
-                      Instant CBT access
+                      {enrolled
+                        ? accessExpiry
+                          ? `Unlocked until ${formatAccessDate(accessExpiry)}`
+                          : 'Full access unlocked'
+                        : 'One-time · 1-Year Access (365 days)'}
                     </p>
                   </div>
 

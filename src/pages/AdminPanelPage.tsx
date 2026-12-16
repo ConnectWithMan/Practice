@@ -13,6 +13,9 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { AdminGrowthCharts } from '../components/admin/AdminGrowthCharts';
+import { AdminPurchasesManager } from '../components/admin/AdminPurchasesManager';
+import { AdminUsersManager } from '../components/admin/AdminUsersManager';
 import { QuestionMetadataStrip } from '../components/MetadataBar';
 import { getQuestionsForTest, getSeriesExamBadgeLabel } from '../data/seedCatalog';
 import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
@@ -22,6 +25,7 @@ import type {
   QuestionType,
   SyllabusTrack,
   TestType,
+  UserProfile,
 } from '../types/exam';
 
 interface AdminPanelPageProps {
@@ -50,13 +54,12 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     deleteTest,
     upsertQuestion,
     deleteQuestion,
-    updateUserAdminFields,
-    updatePaymentStatus,
     navigate,
   } = useApp();
 
   const [section, setSection] = useState<AdminSection>(initialSection || 'overview');
   const [busy, setBusy] = useState(false);
+  const [grantTargetUser, setGrantTargetUser] = useState<UserProfile | null>(null);
 
   useEffect(() => {
     if (initialSection) {
@@ -499,18 +502,34 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
             </div>
           </div>
 
+          <AdminGrowthCharts />
+
           <div className="fluent-card p-5">
             <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Quick Catalog Actions
+              Quick Catalog &amp; Operations Actions
             </h2>
             <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-              Manage live Firestore records directly. All changes propagate immediately to students across the platform.
+              Manage live Firestore records directly. All changes propagate immediately across the platform.
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <button
                 type="button"
-                onClick={() => setSection('exams')}
+                onClick={() => setSection('users')}
                 className="fluent-btn-primary h-9 px-4 text-xs cursor-pointer"
+              >
+                Manage Accounts
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('payments')}
+                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
+              >
+                Manage Purchases
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('exams')}
+                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
               >
                 Add Exam
               </button>
@@ -1298,152 +1317,20 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
 
       {/* SECTION: USERS MANAGEMENT */}
       {section === 'users' && (
-        <div className="fluent-card overflow-x-auto">
-          <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838]">
-            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Registered Students & Admins
-            </h2>
-            <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-              Update user roles and account status in real time
-            </p>
-          </div>
-          {adminUsers.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#616161] dark:text-[#ADADAD]">
-              No user profiles synced yet.
-            </p>
-          ) : (
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] text-xs text-[#616161] dark:text-[#ADADAD]">
-                  <th className="text-left px-5 py-2.5 font-semibold">Name</th>
-                  <th className="text-left px-4 py-2.5 font-semibold">Email</th>
-                  <th className="text-left px-4 py-2.5 font-semibold">Role</th>
-                  <th className="text-left px-5 py-2.5 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
-                {adminUsers.map((u) => (
-                  <tr
-                    key={u.uid}
-                    className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E] transition-colors"
-                  >
-                    <td className="px-5 py-3 font-semibold text-[#242424] dark:text-white">
-                      {u.displayName}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#616161] dark:text-[#ADADAD]">
-                      {u.email}
-                    </td>
-                    <td className="px-4 py-3">
-                      <select
-                        value={u.role || 'student'}
-                        onChange={(e) =>
-                          void updateUserAdminFields(
-                            u.uid,
-                            e.target.value as 'student' | 'admin',
-                            u.status || 'active'
-                          )
-                        }
-                        className="fluent-input h-8 px-2.5 text-xs"
-                      >
-                        <option value="student">Student</option>
-                        <option value="admin">Admin</option>
-                      </select>
-                    </td>
-                    <td className="px-5 py-3">
-                      <select
-                        value={u.status || 'active'}
-                        onChange={(e) =>
-                          void updateUserAdminFields(
-                            u.uid,
-                            u.role || 'student',
-                            e.target.value as 'active' | 'suspended'
-                          )
-                        }
-                        className="fluent-input h-8 px-2.5 text-xs"
-                      >
-                        <option value="active">Active</option>
-                        <option value="suspended">Suspended</option>
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <AdminUsersManager
+          onOpenGrantForUser={(u) => {
+            setGrantTargetUser(u);
+            setSection('payments');
+          }}
+        />
       )}
 
       {/* SECTION: PAYMENTS LEDGER */}
       {section === 'payments' && (
-        <div className="fluent-card overflow-x-auto">
-          <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838] flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                Test Series Enrollments & Payments
-              </h2>
-              <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-                Transaction history and refund controls
-              </p>
-            </div>
-            <span className="font-mono tabular-nums text-sm font-bold text-[#107C10] dark:text-[#54B054]">
-              Net ₹{totalRevenue.toLocaleString()}
-            </span>
-          </div>
-          {adminPayments.length === 0 ? (
-            <p className="p-8 text-center text-sm text-[#616161] dark:text-[#ADADAD]">
-              No test series payments or enrollments recorded yet.
-            </p>
-          ) : (
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] text-xs text-[#616161] dark:text-[#ADADAD]">
-                  <th className="text-left px-5 py-2.5 font-semibold">Student</th>
-                  <th className="text-left px-4 py-2.5 font-semibold">Series</th>
-                  <th className="text-right px-4 py-2.5 font-semibold">Amount</th>
-                  <th className="text-left px-4 py-2.5 font-semibold">Method</th>
-                  <th className="text-right px-5 py-2.5 font-semibold">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
-                {adminPayments.map((p) => (
-                  <tr
-                    key={p.id}
-                    className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E] transition-colors"
-                  >
-                    <td className="px-5 py-3">
-                      <p className="font-semibold text-[#242424] dark:text-white">{p.userName}</p>
-                      <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">{p.userEmail}</p>
-                    </td>
-                    <td className="px-4 py-3 text-[#424242] dark:text-[#D6D6D6]">
-                      {p.seriesTitle}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
-                      {p.amount === 0 ? 'Free' : `₹${p.amount.toLocaleString()}`}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#616161] dark:text-[#ADADAD]">
-                      {p.paymentMethod}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      {p.status === 'completed' ? (
-                        <button
-                          type="button"
-                          onClick={() => void updatePaymentStatus(p.id, 'refunded')}
-                          className="text-xs font-semibold text-[#C50F1F] dark:text-[#F1707B] hover:underline cursor-pointer"
-                        >
-                          Mark Refunded
-                        </button>
-                      ) : (
-                        <span className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                          Refunded
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
+        <AdminPurchasesManager
+          grantTargetUser={grantTargetUser}
+          onClearGrantTarget={() => setGrantTargetUser(null)}
+        />
       )}
 
     </div>

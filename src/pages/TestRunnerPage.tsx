@@ -26,6 +26,7 @@ import {
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
+import { trackAnalyticsEvent } from '../utils/analytics';
 import type { TestAttempt } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
@@ -280,6 +281,16 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       const saved = await saveOrUpdateAttempt(payload, isNewAttemptRef.current);
       attemptIdRef.current = saved.id;
       isNewAttemptRef.current = false;
+      trackAnalyticsEvent('test_completed', {
+        test_id: saved.testId,
+        test_title: saved.testTitle,
+        exam_id: saved.examId,
+        test_type: saved.testType,
+        score: saved.score,
+        max_score: saved.maxScore,
+        accuracy: saved.accuracy,
+        elapsed_seconds: saved.elapsedSeconds,
+      });
       showToast('Test submitted. Generating performance report.', 'success');
       navigate({ view: 'results', attemptId: saved.id });
     } catch {
@@ -442,7 +453,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
                     {requiredSeries.title}
                   </p>
                   <p className="text-xs text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums mt-0.5">
-                    {requiredSeries.totalTests} tests · Full-season CBT access
+                    {requiredSeries.totalTests} tests · 1-year CBT access
                   </p>
                 </div>
                 <span className="font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white shrink-0">
@@ -801,7 +812,16 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
             <button
               type="button"
               disabled={!instructionsAck}
-              onClick={() => setHasStarted(true)}
+              onClick={() => {
+                trackAnalyticsEvent('test_started', {
+                  test_id: test.id,
+                  test_title: test.title,
+                  exam_id: test.examId,
+                  test_type: test.type,
+                  duration_minutes: test.durationMinutes,
+                });
+                setHasStarted(true);
+              }}
               className="fluent-btn-primary h-10 px-5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {startCtaLabel}

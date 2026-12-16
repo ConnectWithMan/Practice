@@ -213,7 +213,7 @@ service cloud.firestore {
 
     function isValidPaymentRecord(data) {
       return data.keys().hasAll(['userId', 'userName', 'userEmail', 'seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['userId', 'userName', 'userEmail', 'seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'userName', 'userEmail', 'seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'razorpayOrderId', 'razorpayPaymentId', 'expiresAt', 'createdAt', 'updatedAt']) &&
         isValidId(data.userId) &&
         data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
         data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 200 &&
@@ -224,6 +224,9 @@ service cloud.firestore {
         data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 8 &&
         data.status in ['completed', 'refunded'] &&
         data.paymentMethod is string && data.paymentMethod.size() >= 2 && data.paymentMethod.size() <= 40 &&
+        (!('razorpayOrderId' in data) || (data.razorpayOrderId is string && data.razorpayOrderId.size() >= 1 && data.razorpayOrderId.size() <= 80)) &&
+        (!('razorpayPaymentId' in data) || (data.razorpayPaymentId is string && data.razorpayPaymentId.size() >= 1 && data.razorpayPaymentId.size() <= 80)) &&
+        (!('expiresAt' in data) || data.expiresAt is timestamp) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -431,18 +434,16 @@ service cloud.firestore {
       allow get: if isSignedIn() && isValidId(paymentId) && (existing().userId == request.auth.uid || isAdmin());
       allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrapAdmin());
       allow create: if isVerifiedUser() && isValidId(paymentId) && isValidPaymentRecord(incoming()) &&
-        incoming().userId == request.auth.uid &&
         incoming().status == 'completed' &&
         incoming().createdAt == request.time &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        (incoming().userId == request.auth.uid || isAdmin());
       allow update: if isVerifiedUser() && isValidId(paymentId) && isValidPaymentRecord(incoming()) &&
         incoming().userId == existing().userId &&
-        incoming().seriesId == existing().seriesId &&
-        incoming().examId == existing().examId &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         isAdmin() &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'expiresAt', 'updatedAt']);
       allow delete: if isVerifiedUser() && isValidId(paymentId) && isAdmin();
     }
   }

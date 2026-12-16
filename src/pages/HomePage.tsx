@@ -462,9 +462,14 @@ export function HomePage() {
                 </div>
 
                 <div className="mt-5 pt-4 border-t border-[#EBEBEB] dark:border-[#333333] flex items-center justify-between gap-3">
-                  <span className="font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white">
-                    {series.isFree ? 'Free' : `₹${series.price.toLocaleString()}`}
-                  </span>
+                  <div>
+                    <span className="font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white">
+                      {series.isFree ? 'Free' : `₹${series.price.toLocaleString()}`}
+                    </span>
+                    <p className="text-[11px] text-[#616161] dark:text-[#9E9E9E]">
+                      {series.isFree ? 'Open access' : '1-Year Access'}
+                    </p>
+                  </div>
 
                   {enrolled ? (
                     <button

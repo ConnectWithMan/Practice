@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, Lock, RotateCcw, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   formatOfficialAnswerKey,
@@ -32,7 +32,14 @@ export function PracticePage({
   initialChapter,
   initialTopic,
 }: PracticePageProps) {
-  const { exams, tests, questions } = useApp();
+  const {
+    exams,
+    tests,
+    questions,
+    hasQuestionAccess,
+    getSeriesForExam,
+    openPackageModal,
+  } = useApp();
 
   const [selectedExamId, setSelectedExamId] = useState<string>(initialExamId || 'all');
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubject || 'All');
@@ -135,14 +142,17 @@ export function PracticePage({
   const sessionStats = useMemo(() => {
     const checkedKeys = Object.keys(checkedIds).filter((k) => checkedIds[k]);
     let correct = 0;
+    let attempted = 0;
     for (const qId of checkedKeys) {
       const q = questions.find((item) => item.id === qId);
-      if (q && isAnswerCorrect(q, selectedAnswers[qId])) correct += 1;
+      if (q && hasQuestionAccess(q)) {
+        attempted += 1;
+        if (isAnswerCorrect(q, selectedAnswers[qId])) correct += 1;
+      }
     }
-    const attempted = checkedKeys.length;
     const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
     return { attempted, correct, accuracy };
-  }, [checkedIds, selectedAnswers, questions]);
+  }, [checkedIds, selectedAnswers, questions, hasQuestionAccess]);
 
   const handleExamChange = (nextExamId: string) => {
     setSelectedExamId(nextExamId);
@@ -458,8 +468,9 @@ export function PracticePage({
       ) : (
         <div className="space-y-4">
           {displayedQuestions.map(({ question: q, meta }, idx) => {
+            const canViewAnswer = hasQuestionAccess(q);
             const chosen = selectedAnswers[q.id];
-            const isChecked = Boolean(checkedIds[q.id]);
+            const isChecked = canViewAnswer && Boolean(checkedIds[q.id]);
             const isCorrect = isAnswerCorrect(q, chosen);
             const isNumerical = q.questionType === 'numerical';
             const isMulti = q.questionType === 'multi_mcq';
@@ -579,7 +590,25 @@ export function PracticePage({
                 )}
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                  {!isChecked ? (
+                  {!canViewAnswer ? (
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          openPackageModal({
+                            series: getSeriesForExam(q.examId) ?? null,
+                          })
+                        }
+                        className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs whitespace-nowrap cursor-pointer"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Unlock Answer &amp; Solution</span>
+                      </button>
+                      <span className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Purchase required to view official answer key and explanation
+                      </span>
+                    </div>
+                  ) : !isChecked ? (
                     <button
                       type="button"
                       disabled={!isQuestionAnswered(chosen)}

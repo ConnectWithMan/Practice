@@ -183,10 +183,18 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           {test.questionIds && test.questionIds.length > 0 && (
             <button
               type="button"
-              onClick={() => navigate({ view: 'mock-paper', testId: test.id })}
+              onClick={() =>
+                canAttempt
+                  ? navigate({ view: 'mock-paper', testId: test.id })
+                  : openPackageModal({ test })
+              }
               className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <FileText className="w-3.5 h-3.5" />
+              {canAttempt ? (
+                <FileText className="w-3.5 h-3.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5" />
+              )}
               <span>Question Paper</span>
             </button>
           )}
@@ -393,10 +401,18 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() => navigate({ view: 'pyqs' })}
+                        onClick={() =>
+                          canAttempt
+                            ? navigate({ view: 'pyqs' })
+                            : openPackageModal({ test: paper })
+                        }
                         className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        {canAttempt ? (
+                          <FileText className="w-3.5 h-3.5" />
+                        ) : (
+                          <Lock className="w-3.5 h-3.5" />
+                        )}
                         <span>Answer Key</span>
                       </button>
                       {canAttempt ? (

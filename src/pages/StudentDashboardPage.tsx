@@ -44,6 +44,12 @@ import {
 import { TestMetadataStrip } from '../components/MetadataBar';
 import { resolveTestMetadata } from '../utils/examMetadata';
 import {
+  formatAccessDate,
+  getDaysRemaining,
+  getPaymentExpiryDate,
+  isPaymentActive,
+} from '../utils/access';
+import {
   analyzeOverallPerformance,
   ChapterMasteryStatus,
   formatSecondsShort,
@@ -187,11 +193,22 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
 
   const nextActionTest = recommendedTests[0] || tests[0];
 
-  const enrolledSeriesList = useMemo(() => {
-    const activeIds = new Set(
-      payments.filter((p) => p.status === 'completed').map((p) => p.seriesId)
-    );
-    return testSeries.filter((s) => activeIds.has(s.id));
+  const { enrolledSeriesList, pastPurchases } = useMemo(() => {
+    const activeBySeries = new Map<string, Date | null>();
+    for (const p of payments) {
+      if (isPaymentActive(p)) {
+        const exp = getPaymentExpiryDate(p);
+        const existing = activeBySeries.get(p.seriesId);
+        if (!activeBySeries.has(p.seriesId) || (exp && (!existing || exp > existing))) {
+          activeBySeries.set(p.seriesId, exp);
+        }
+      }
+    }
+    const activeSeries = testSeries
+      .filter((s) => activeBySeries.has(s.id))
+      .map((s) => ({ series: s, expiresAt: activeBySeries.get(s.id) ?? null }));
+    const inactive = payments.filter((p) => !isPaymentActive(p));
+    return { enrolledSeriesList: activeSeries, pastPurchases: inactive };
   }, [payments, testSeries]);
 
   const filteredHistory = useMemo(() => {
@@ -1748,7 +1765,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 No active series enrollments
               </p>
               <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-                Purchase a JEE Main (₹299), JEE Advanced (₹299), or Combined Series (₹499) to unlock all mock tests and PYQ papers.
+                Purchase a JEE Main (₹299), JEE Advanced (₹299), or Combined Series (₹499) for 1-year access to all mock tests and PYQ papers.
               </p>
               <button
                 type="button"
@@ -1760,9 +1777,10 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             </div>
           ) : (
             <div className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {enrolledSeriesList.map((s) => {
+              {enrolledSeriesList.map(({ series: s, expiresAt }) => {
                 const isCombo = getSeriesCoveredExamIds(s).length > 1;
                 const examLabel = getSeriesExamBadgeLabel(s, exams);
+                const daysLeft = getDaysRemaining(expiresAt);
                 return (
                   <div
                     key={s.id}
@@ -1778,6 +1796,12 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                       <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
                         {s.description}
                       </p>
+                      {expiresAt && (
+                        <p className="mt-2.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                          Valid until {formatAccessDate(expiresAt)}
+                          {daysLeft !== null ? ` (${daysLeft}d remaining)` : ''}
+                        </p>
+                      )}
                     </div>
                     <button
                       type="button"
@@ -1794,6 +1818,43 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {pastPurchases.length > 0 && (
+            <div className="mt-6 pt-5 border-t border-[#E0E0E0] dark:border-[#383838]">
+              <h3 className="text-xs font-semibold text-[#616161] dark:text-[#ADADAD]">
+                Past / Expired Purchases
+              </h3>
+              <div className="mt-3 divide-y divide-[#EBEBEB] dark:divide-[#333333] border border-[#E0E0E0] dark:border-[#383838] rounded-md">
+                {pastPurchases.map((p) => {
+                  const exp = getPaymentExpiryDate(p);
+                  return (
+                    <div
+                      key={p.id}
+                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+                    >
+                      <div>
+                        <p className="font-semibold text-[#242424] dark:text-white">
+                          {p.seriesTitle}
+                        </p>
+                        <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums mt-0.5">
+                          {p.status === 'refunded'
+                            ? 'Refunded'
+                            : `Expired on ${formatAccessDate(exp)}`}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate({ view: 'test-series' })}
+                        className="fluent-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
+                      >
+                        Renew 1-Year Access
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
         </section>

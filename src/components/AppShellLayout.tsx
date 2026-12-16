@@ -80,48 +80,68 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         href: string;
       };
 
-  const navItems: NavItem[] = [
-    { label: 'Home', icon: Home, target: { view: 'home' }, activeViews: ['home'] },
+  type NavSection = {
+    title: string;
+    items: NavItem[];
+  };
+
+  const navSections: NavSection[] = [
     {
-      label: 'Exams',
-      icon: BookOpen,
-      target: { view: 'exams' },
-      activeViews: ['exams', 'exam-detail'],
+      title: 'Discover',
+      items: [
+        { label: 'Home', icon: Home, target: { view: 'home' }, activeViews: ['home'] },
+        {
+          label: 'Exams',
+          icon: BookOpen,
+          target: { view: 'exams' },
+          activeViews: ['exams', 'exam-detail'],
+        },
+      ],
     },
     {
-      label: 'Mock Tests',
-      icon: ClipboardCheck,
-      target: { view: 'mock-tests' },
-      activeViews: ['mock-tests', 'mock-paper'],
+      title: 'Learn & Practice',
+      items: [
+        {
+          label: 'PYQ Papers',
+          icon: FileText,
+          target: { view: 'pyqs' },
+          activeViews: ['pyqs'],
+        },
+        {
+          label: 'Mock Tests',
+          icon: ClipboardCheck,
+          target: { view: 'mock-tests' },
+          activeViews: ['mock-tests', 'mock-paper'],
+        },
+        {
+          label: 'Question Bank',
+          icon: ListChecks,
+          target: { view: 'practice' },
+          activeViews: ['practice'],
+        },
+        {
+          label: 'Study Notes',
+          icon: NotebookText,
+          href: 'https://notes.famral.com/',
+        },
+      ],
     },
     {
-      label: 'Test Series',
-      icon: Layers,
-      target: { view: 'test-series' },
-      activeViews: ['test-series'],
-    },
-    {
-      label: 'PYQ Papers',
-      icon: FileText,
-      target: { view: 'pyqs' },
-      activeViews: ['pyqs'],
-    },
-    {
-      label: 'Question Bank',
-      icon: ListChecks,
-      target: { view: 'practice' },
-      activeViews: ['practice'],
-    },
-    {
-      label: 'Study Notes',
-      icon: NotebookText,
-      href: 'https://notes.famral.com/',
-    },
-    {
-      label: 'My Dashboard',
-      icon: LayoutDashboard,
-      target: { view: 'dashboard' },
-      activeViews: ['dashboard', 'results'],
+      title: 'Plans & Progress',
+      items: [
+        {
+          label: 'Test Series',
+          icon: Layers,
+          target: { view: 'test-series' },
+          activeViews: ['test-series'],
+        },
+        {
+          label: 'My Dashboard',
+          icon: LayoutDashboard,
+          target: { view: 'dashboard' },
+          activeViews: ['dashboard', 'results'],
+        },
+      ],
     },
   ];
 
@@ -256,61 +276,69 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
 
         {/* Navigation Links with Fluent 2 Vertical Active Bar */}
         <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
-          {!collapsed && (
-            <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
-              Preparation
-            </p>
-          )}
-
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            if ('href' in item) {
-              return (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={collapsed ? `${item.label} (opens in new tab)` : undefined}
-                  className={`relative w-full h-10 flex items-center gap-3 rounded-md text-[13px] transition-colors cursor-pointer whitespace-nowrap text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]/70 font-medium ${
-                    collapsed ? 'justify-center px-0' : 'px-3'
-                  }`}
-                >
-                  <Icon className="w-[18px] h-[18px] shrink-0 text-[#616161] dark:text-[#ADADAD]" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </a>
-              );
-            }
-            const active = item.activeViews.includes(route.view);
-            return (
-              <button
-                key={item.label}
-                type="button"
-                title={collapsed ? item.label : undefined}
-                onClick={() => handleNav(item.target)}
-                className={`relative w-full h-10 flex items-center gap-3 rounded-md text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
-                  collapsed ? 'justify-center px-0' : 'px-3'
-                } ${
-                  active
-                    ? 'bg-white dark:bg-[#292929] text-[#242424] dark:text-white font-semibold shadow-[0_0_2px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.1)]'
-                    : 'text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]/70 font-medium'
-                }`}
-              >
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#0F6CBD] dark:bg-[#479EF5]"
-                  />
-                )}
-                <Icon
-                  className={`w-[18px] h-[18px] shrink-0 ${
-                    active ? 'text-[#0F6CBD] dark:text-[#479EF5]' : 'text-[#616161] dark:text-[#ADADAD]'
-                  }`}
-                />
-                {!collapsed && <span className="truncate">{item.label}</span>}
-              </button>
-            );
-          })}
+          {navSections.map((section, sectionIdx) => (
+            <div key={section.title}>
+              {sectionIdx > 0 && (
+                <div className="my-2.5 border-t border-[#E0E0E0] dark:border-[#333333]" />
+              )}
+              {!collapsed && (
+                <p className="px-3 pt-1 pb-1.5 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
+                  {section.title}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  if ('href' in item) {
+                    return (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={collapsed ? `${item.label} (opens in new tab)` : undefined}
+                        className={`relative w-full h-10 flex items-center gap-3 rounded-md text-[13px] transition-colors cursor-pointer whitespace-nowrap text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]/70 font-medium ${
+                          collapsed ? 'justify-center px-0' : 'px-3'
+                        }`}
+                      >
+                        <Icon className="w-[18px] h-[18px] shrink-0 text-[#616161] dark:text-[#ADADAD]" />
+                        {!collapsed && <span className="truncate">{item.label}</span>}
+                      </a>
+                    );
+                  }
+                  const active = item.activeViews.includes(route.view);
+                  return (
+                    <button
+                      key={item.label}
+                      type="button"
+                      title={collapsed ? item.label : undefined}
+                      onClick={() => handleNav(item.target)}
+                      className={`relative w-full h-10 flex items-center gap-3 rounded-md text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
+                        collapsed ? 'justify-center px-0' : 'px-3'
+                      } ${
+                        active
+                          ? 'bg-white dark:bg-[#292929] text-[#242424] dark:text-white font-semibold shadow-[0_0_2px_rgba(0,0,0,0.08),0_1px_2px_rgba(0,0,0,0.1)]'
+                          : 'text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]/70 font-medium'
+                      }`}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-[#0F6CBD] dark:bg-[#479EF5]"
+                        />
+                      )}
+                      <Icon
+                        className={`w-[18px] h-[18px] shrink-0 ${
+                          active ? 'text-[#0F6CBD] dark:text-[#479EF5]' : 'text-[#616161] dark:text-[#ADADAD]'
+                        }`}
+                      />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
 
           {isAdmin && (
             <>
@@ -405,60 +433,84 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
             </div>
 
             <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                if ('href' in item) {
-                  return (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setMobileOpen(false)}
-                      className="relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]"
-                    >
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{item.label}</span>
-                    </a>
-                  );
-                }
-                const active = item.activeViews.includes(route.view);
-                return (
+              {navSections.map((section, sectionIdx) => (
+                <div key={section.title}>
+                  {sectionIdx > 0 && (
+                    <div className="my-2.5 border-t border-[#E0E0E0] dark:border-[#333333]" />
+                  )}
+                  <p className="px-3.5 pt-1 pb-1.5 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
+                    {section.title}
+                  </p>
+                  <div className="space-y-1">
+                    {section.items.map((item) => {
+                      const Icon = item.icon;
+                      if ('href' in item) {
+                        return (
+                          <a
+                            key={item.label}
+                            href={item.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={() => setMobileOpen(false)}
+                            className="relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer whitespace-nowrap text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]"
+                          >
+                            <Icon className="w-4 h-4 shrink-0" />
+                            <span>{item.label}</span>
+                          </a>
+                        );
+                      }
+                      const active = item.activeViews.includes(route.view);
+                      return (
+                        <button
+                          key={item.label}
+                          type="button"
+                          onClick={() => handleNav(item.target)}
+                          className={`relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer whitespace-nowrap ${
+                            active
+                              ? 'bg-white dark:bg-[#292929] text-[#242424] dark:text-white font-semibold shadow-xs'
+                              : 'text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]'
+                          }`}
+                        >
+                          {active && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-[#0F6CBD] dark:bg-[#479EF5]"
+                            />
+                          )}
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span>{item.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {isAdmin && (
+                <div>
+                  <div className="my-2.5 border-t border-[#E0E0E0] dark:border-[#333333]" />
+                  <p className="px-3.5 pt-1 pb-1.5 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
+                    Operations
+                  </p>
                   <button
-                    key={item.label}
                     type="button"
-                    onClick={() => handleNav(item.target)}
-                    className={`relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer ${
-                      active
+                    onClick={() => handleNav({ view: 'admin' })}
+                    className={`relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer whitespace-nowrap ${
+                      route.view === 'admin'
                         ? 'bg-white dark:bg-[#292929] text-[#242424] dark:text-white font-semibold shadow-xs'
                         : 'text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]'
                     }`}
                   >
-                    {active && (
+                    {route.view === 'admin' && (
                       <span
                         aria-hidden="true"
                         className="absolute left-0 top-2.5 bottom-2.5 w-[3px] rounded-full bg-[#0F6CBD] dark:bg-[#479EF5]"
                       />
                     )}
-                    <Icon className="w-4 h-4 shrink-0" />
-                    <span>{item.label}</span>
+                    <Shield className="w-4 h-4 shrink-0 text-[#0F6CBD] dark:text-[#479EF5]" />
+                    <span>Admin Console</span>
                   </button>
-                );
-              })}
-
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => handleNav({ view: 'admin' })}
-                  className={`relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer ${
-                    route.view === 'admin'
-                      ? 'bg-white dark:bg-[#292929] text-[#242424] dark:text-white font-semibold shadow-xs'
-                      : 'text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]'
-                  }`}
-                >
-                  <Shield className="w-4 h-4 shrink-0 text-[#0F6CBD] dark:text-[#479EF5]" />
-                  <span>Admin Console</span>
-                </button>
+                </div>
               )}
             </nav>
           </aside>

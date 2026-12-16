@@ -24,10 +24,17 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
   updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
+import {
+  getOneYearFrom,
+  getPaymentExpiryDate,
+  isPaymentActive,
+} from '../utils/access';
+import { trackAnalyticsEvent } from '../utils/analytics';
 import {
   auth,
   BOOTSTRAP_ADMIN_EMAIL,
@@ -104,10 +111,22 @@ interface AppContextValue {
   adminAttempts: TestAttempt[];
   isTestSaved: (testId: string) => boolean;
   isSeriesEnrolled: (seriesId: string) => boolean;
+  getSeriesAccessExpiry: (seriesId: string) => Date | null;
   getSeriesForTest: (test: ExamTest) => TestSeries | undefined;
+  getSeriesForExam: (examId: string) => TestSeries | undefined;
   hasTestAccess: (test: ExamTest) => boolean;
+  hasQuestionAccess: (question: Question) => boolean;
   toggleSaveTest: (test: ExamTest) => Promise<void>;
-  enrollInSeries: (series: TestSeries, paymentMethod?: string) => Promise<void>;
+  enrollInSeries: (
+    series: TestSeries,
+    paymentMethod?: string,
+    razorpayMeta?: {
+      razorpayOrderId?: string;
+      razorpayPaymentId?: string;
+      amount?: number;
+      expiresAt?: string;
+    }
+  ) => Promise<void>;
   saveOrUpdateAttempt: (attempt: TestAttempt, isNew: boolean) => Promise<TestAttempt>;
   updateTargetExam: (examId: string) => Promise<void>;
   // Admin actions
@@ -121,6 +140,30 @@ interface AppContextValue {
   upsertQuestion: (question: Omit<Question, 'createdAt' | 'updatedAt'>, isEdit: boolean) => Promise<void>;
   deleteQuestion: (questionId: string) => Promise<void>;
   updateUserAdminFields: (uid: string, role: UserRole, status: UserStatus) => Promise<void>;
+  updateUserAdminProfile: (
+    uid: string,
+    updates: { displayName: string; role: UserRole; status: UserStatus; targetExamId?: string },
+    targetEmail?: string
+  ) => Promise<void>;
+  deleteUserProfile: (uid: string) => Promise<void>;
+  createAdminPurchase: (input: {
+    targetUser: UserProfile;
+    series: TestSeries;
+    amount: number;
+    paymentMethod: string;
+    expiresAt: Date;
+  }) => Promise<void>;
+  updateAdminPurchase: (
+    paymentId: string,
+    updates: {
+      series: TestSeries;
+      amount: number;
+      status: PaymentStatus;
+      paymentMethod: string;
+      expiresAt: Date;
+    }
+  ) => Promise<void>;
+  deleteAdminPurchase: (paymentId: string) => Promise<void>;
   updatePaymentStatus: (paymentId: string, status: PaymentStatus) => Promise<void>;
   toast: ToastNotice | null;
   showToast: (message: string, tone?: 'info' | 'success' | 'error') => void;
@@ -233,7 +276,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [dbSavedTests, setDbSavedTests] = useState<SavedTest[]>([]);
   const [localSavedTests, setLocalSavedTests] = useState<SavedTest[]>([]);
   const [dbPayments, setDbPayments] = useState<PaymentRecord[]>([]);
-  const [localPayments, setLocalPayments] = useState<PaymentRecord[]>([]);
 
   const [adminUsers, setAdminUsers] = useState<UserProfile[]>([]);
   const [adminPayments, setAdminPayments] = useState<PaymentRecord[]>([]);
@@ -252,6 +294,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const openPackageModal = useCallback(
     (options?: { series?: TestSeries | null; test?: ExamTest | null }) => {
+      trackAnalyticsEvent('view_promotion', {
+        promotion_id: options?.series?.id || 'package_modal',
+        promotion_name: options?.series?.title || 'Test Series Packages',
+        item_id: options?.test?.id || options?.series?.id,
+      });
       setPackageModal({
         open: true,
         series: options?.series ?? null,
@@ -889,11 +936,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user, dbAttempts, localAttempts]);
 
   const savedTests = user ? dbSavedTests : localSavedTests;
-  const payments = user ? dbPayments : localPayments;
+  const payments = useMemo(() => (user ? dbPayments : []), [user, dbPayments]);
 
   const signInWithGoogle = useCallback(async () => {
     try {
       await signInWithPopup(auth, googleProvider);
+      trackAnalyticsEvent('login', { method: 'google' });
       showToast('Signed in successfully.', 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled.';
@@ -920,10 +968,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [savedTests]
   );
 
+  const isSuspended = profile?.status === 'suspended';
+
   const isSeriesEnrolled = useCallback(
-    (seriesId: string) =>
-      payments.some((p) => p.seriesId === seriesId && p.status === 'completed'),
-    [payments]
+    (seriesId: string) => {
+      if (isSuspended) return false;
+      return payments.some((p) => p.seriesId === seriesId && isPaymentActive(p));
+    },
+    [isSuspended, payments]
+  );
+
+  const getSeriesAccessExpiry = useCallback(
+    (seriesId: string): Date | null => {
+      if (isSuspended) return null;
+      const active = payments.filter((p) => p.seriesId === seriesId && isPaymentActive(p));
+      if (active.length === 0) return null;
+      let latest: Date | null = null;
+      for (const p of active) {
+        const exp = getPaymentExpiryDate(p);
+        if (exp && (!latest || exp.getTime() > latest.getTime())) {
+          latest = exp;
+        }
+      }
+      return latest;
+    },
+    [isSuspended, payments]
   );
 
   const getSeriesForTest = useCallback(
@@ -941,8 +1010,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [testSeries]
   );
 
+  const getSeriesForExam = useCallback(
+    (examId: string): TestSeries | undefined => {
+      return (
+        testSeries.find(
+          (s) => s.id !== COMBO_SERIES_ID && getSeriesCoveredExamIds(s).includes(examId)
+        ) || testSeries.find((s) => getSeriesCoveredExamIds(s).includes(examId))
+      );
+    },
+    [testSeries]
+  );
+
   const hasTestAccess = useCallback(
     (test: ExamTest): boolean => {
+      if (isSuspended) return false;
       const targetSeries = getSeriesForTest(test);
       if (targetSeries && isSeriesEnrolled(targetSeries.id)) return true;
       return testSeries.some(
@@ -951,7 +1032,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           isSeriesEnrolled(s.id)
       );
     },
-    [getSeriesForTest, isSeriesEnrolled, testSeries]
+    [getSeriesForTest, isSeriesEnrolled, isSuspended, testSeries]
+  );
+
+  const hasQuestionAccess = useCallback(
+    (question: Question): boolean => {
+      if (isSuspended) return false;
+      if (question.testId) {
+        const linkedTest = tests.find((t) => t.id === question.testId);
+        if (linkedTest) return hasTestAccess(linkedTest);
+      }
+      return testSeries.some(
+        (s) =>
+          getSeriesCoveredExamIds(s).includes(question.examId) &&
+          isSeriesEnrolled(s.id)
+      );
+    },
+    [hasTestAccess, isSeriesEnrolled, isSuspended, testSeries, tests]
   );
 
   const toggleSaveTest = useCallback(
@@ -1003,65 +1100,102 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const enrollInSeries = useCallback(
-    async (series: TestSeries, paymentMethod = 'UPI') => {
-      if (isSeriesEnrolled(series.id)) {
-        showToast('You are already enrolled in this test series.', 'info');
-        return;
+    async (
+      series: TestSeries,
+      paymentMethod = 'Razorpay',
+      razorpayMeta?: {
+        razorpayOrderId?: string;
+        razorpayPaymentId?: string;
+        amount?: number;
+        expiresAt?: string;
       }
-
+    ) => {
       if (!user) {
-        const localRecord: PaymentRecord = {
-          id: `local-pay-${Date.now()}`,
-          userId: 'guest',
-          userName: 'Guest Student',
-          userEmail: 'guest@famral.practice',
-          seriesId: series.id,
-          seriesTitle: series.title,
-          examId: series.examId,
-          amount: series.isFree ? 0 : series.price,
-          currency: series.currency,
-          status: 'completed',
-          paymentMethod: series.isFree ? 'Free Access' : paymentMethod,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        setLocalPayments((prev) => [localRecord, ...prev]);
-        showToast(
-          series.isFree
-            ? 'Enrolled in free series! Sign in to save enrollment permanently.'
-            : 'Demo checkout unlocked for this session. Sign in to persist purchases.',
-          'success'
-        );
+        showToast('Please sign in with Google before making a purchase.', 'error');
+        throw new Error('Sign in required before making a purchase.');
+      }
+
+      if (isSuspended) {
+        showToast('Your account is currently suspended. Contact support.', 'error');
+        throw new Error('Account suspended.');
+      }
+
+      if (isSeriesEnrolled(series.id)) {
+        showToast('You already have active 1-year access to this test series.', 'info');
         return;
       }
 
-      const paymentId = sanitizeId(`pay_${user.uid.slice(0, 8)}_${series.id}_${Date.now()}`, 'pay');
+      const paymentId = razorpayMeta?.razorpayPaymentId
+        ? sanitizeId(`pay_${user.uid.slice(0, 8)}_${razorpayMeta.razorpayPaymentId}`, 'pay')
+        : sanitizeId(`pay_${user.uid.slice(0, 8)}_${series.id}_${Date.now()}`, 'pay');
+
+      const resolvedAmount =
+        typeof razorpayMeta?.amount === 'number' && Number.isFinite(razorpayMeta.amount)
+          ? razorpayMeta.amount
+          : series.isFree
+          ? 0
+          : series.price;
+
+      const parsedExpiry = razorpayMeta?.expiresAt ? new Date(razorpayMeta.expiresAt) : null;
+      const expiryDate =
+        parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : getOneYearFrom();
+
+      const payload: Record<string, unknown> = {
+        userId: user.uid,
+        userName: clampString(user.displayName || 'Student', 120),
+        userEmail: clampString(user.email || 'student@famral.practice', 200),
+        seriesId: series.id,
+        seriesTitle: clampString(series.title, 160),
+        examId: series.examId,
+        amount: resolvedAmount,
+        currency: clampString(series.currency, 8),
+        status: 'completed',
+        paymentMethod: clampString(series.isFree ? 'Free Access' : paymentMethod, 40),
+        expiresAt: Timestamp.fromDate(expiryDate),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      if (razorpayMeta?.razorpayOrderId) {
+        payload.razorpayOrderId = clampString(razorpayMeta.razorpayOrderId, 80);
+      }
+      if (razorpayMeta?.razorpayPaymentId) {
+        payload.razorpayPaymentId = clampString(razorpayMeta.razorpayPaymentId, 80);
+      }
+
       try {
-        await setDoc(doc(db, 'payments', paymentId), {
-          userId: user.uid,
-          userName: clampString(user.displayName || 'Student', 120),
-          userEmail: clampString(user.email || 'student@famral.practice', 200),
-          seriesId: series.id,
-          seriesTitle: clampString(series.title, 160),
-          examId: series.examId,
-          amount: series.isFree ? 0 : series.price,
-          currency: clampString(series.currency, 8),
-          status: 'completed',
-          paymentMethod: clampString(series.isFree ? 'Free Access' : paymentMethod, 40),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
+        await setDoc(doc(db, 'payments', paymentId), payload);
+        trackAnalyticsEvent('purchase', {
+          transaction_id: razorpayMeta?.razorpayPaymentId || paymentId,
+          value: resolvedAmount,
+          currency: series.currency || 'INR',
+          payment_method: series.isFree ? 'Free Access' : paymentMethod,
+          items: [
+            {
+              item_id: series.id,
+              item_name: series.title,
+              item_category: series.examId,
+              price: resolvedAmount,
+              quantity: 1,
+            },
+          ],
         });
-        showToast(`Enrolled in ${series.title}.`, 'success');
+        showToast(`Unlocked ${series.title} for 1 year.`, 'success');
       } catch (err) {
         handleFirestoreError(err, OperationType.CREATE, `payments/${paymentId}`);
-        showToast('Enrollment failed. Please try again.', 'error');
+        showToast('Could not save your purchase record. Please contact support.', 'error');
+        throw err;
       }
     },
-    [isSeriesEnrolled, user, showToast]
+    [isSeriesEnrolled, isSuspended, user, showToast]
   );
 
   const saveOrUpdateAttempt = useCallback(
     async (attempt: TestAttempt, isNew: boolean): Promise<TestAttempt> => {
+      if (isSuspended) {
+        showToast('Your account is suspended. Please contact support.', 'error');
+        throw new Error('Account suspended.');
+      }
       const targetTest = tests.find((t) => t.id === attempt.testId);
       if (targetTest && !hasTestAccess(targetTest)) {
         showToast('Please purchase the corresponding Test Series to attempt this test.', 'error');
@@ -1433,10 +1567,164 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           status,
           updatedAt: serverTimestamp(),
         });
+        const matched = adminUsers.find((u) => u.uid === uid);
+        if (role === 'admin' && matched) {
+          await setDoc(doc(db, 'admins', uid), {
+            uid,
+            email: clampString(matched.email || 'admin@famral.com', 200),
+            grantedBy: clampString(user?.uid || 'admin', 128),
+            createdAt: serverTimestamp(),
+          });
+        } else if (role === 'student' && uid !== user?.uid) {
+          await deleteDoc(doc(db, 'admins', uid)).catch(() => undefined);
+        }
         showToast('User permissions updated.', 'success');
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
         showToast('Failed to update user.', 'error');
+      }
+    },
+    [adminUsers, showToast, user?.uid]
+  );
+
+  const updateUserAdminProfile = useCallback(
+    async (
+      uid: string,
+      updates: { displayName: string; role: UserRole; status: UserStatus; targetExamId?: string },
+      targetEmail?: string
+    ) => {
+      try {
+        const payload: Record<string, unknown> = {
+          displayName: clampString(updates.displayName || 'Student', 120),
+          role: updates.role,
+          status: updates.status,
+          updatedAt: serverTimestamp(),
+        };
+        if (updates.targetExamId) {
+          payload.targetExamId = sanitizeId(updates.targetExamId, 'exam');
+        }
+        await updateDoc(doc(db, 'users', uid), payload);
+        if (updates.role === 'admin') {
+          const email =
+            targetEmail || adminUsers.find((u) => u.uid === uid)?.email || 'admin@famral.com';
+          await setDoc(doc(db, 'admins', uid), {
+            uid,
+            email: clampString(email, 200),
+            grantedBy: clampString(user?.uid || 'admin', 128),
+            createdAt: serverTimestamp(),
+          });
+        } else if (updates.role === 'student' && uid !== user?.uid) {
+          await deleteDoc(doc(db, 'admins', uid)).catch(() => undefined);
+        }
+        showToast('Account updated.', 'success');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${uid}`);
+        showToast('Failed to update account.', 'error');
+        throw err;
+      }
+    },
+    [adminUsers, showToast, user?.uid]
+  );
+
+  const deleteUserProfile = useCallback(
+    async (uid: string) => {
+      if (uid === user?.uid) {
+        showToast('You cannot delete your own active admin account.', 'error');
+        return;
+      }
+      try {
+        await deleteDoc(doc(db, 'admins', uid)).catch(() => undefined);
+        await deleteDoc(doc(db, 'users', uid));
+        showToast('Account profile deleted.', 'info');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `users/${uid}`);
+        showToast('Failed to delete account profile.', 'error');
+        throw err;
+      }
+    },
+    [showToast, user?.uid]
+  );
+
+  const createAdminPurchase = useCallback(
+    async (input: {
+      targetUser: UserProfile;
+      series: TestSeries;
+      amount: number;
+      paymentMethod: string;
+      expiresAt: Date;
+    }) => {
+      const paymentId = sanitizeId(
+        `adm_${input.targetUser.uid.slice(0, 8)}_${input.series.id}_${Date.now()}`,
+        'adm'
+      );
+      try {
+        await setDoc(doc(db, 'payments', paymentId), {
+          userId: input.targetUser.uid,
+          userName: clampString(input.targetUser.displayName || 'Student', 120),
+          userEmail: clampString(input.targetUser.email || 'student@famral.com', 200),
+          seriesId: input.series.id,
+          seriesTitle: clampString(input.series.title, 160),
+          examId: input.series.examId,
+          amount: Math.max(0, Math.min(100000, Number(input.amount || 0))),
+          currency: clampString(input.series.currency || 'INR', 8),
+          status: 'completed',
+          paymentMethod: clampString(input.paymentMethod || 'Admin Grant', 40),
+          expiresAt: Timestamp.fromDate(input.expiresAt),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        showToast(`Granted ${input.series.title} to ${input.targetUser.displayName}.`, 'success');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `payments/${paymentId}`);
+        showToast('Failed to grant purchase access.', 'error');
+        throw err;
+      }
+    },
+    [showToast]
+  );
+
+  const updateAdminPurchase = useCallback(
+    async (
+      paymentId: string,
+      updates: {
+        series: TestSeries;
+        amount: number;
+        status: PaymentStatus;
+        paymentMethod: string;
+        expiresAt: Date;
+      }
+    ) => {
+      try {
+        await updateDoc(doc(db, 'payments', paymentId), {
+          seriesId: updates.series.id,
+          seriesTitle: clampString(updates.series.title, 160),
+          examId: updates.series.examId,
+          amount: Math.max(0, Math.min(100000, Number(updates.amount || 0))),
+          currency: clampString(updates.series.currency || 'INR', 8),
+          status: updates.status,
+          paymentMethod: clampString(updates.paymentMethod || 'Razorpay', 40),
+          expiresAt: Timestamp.fromDate(updates.expiresAt),
+          updatedAt: serverTimestamp(),
+        });
+        showToast('Purchase record updated.', 'success');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `payments/${paymentId}`);
+        showToast('Failed to update purchase record.', 'error');
+        throw err;
+      }
+    },
+    [showToast]
+  );
+
+  const deleteAdminPurchase = useCallback(
+    async (paymentId: string) => {
+      try {
+        await deleteDoc(doc(db, 'payments', paymentId));
+        showToast('Purchase record deleted.', 'info');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `payments/${paymentId}`);
+        showToast('Failed to delete purchase record.', 'error');
+        throw err;
       }
     },
     [showToast]
@@ -1484,8 +1772,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     adminAttempts,
     isTestSaved,
     isSeriesEnrolled,
+    getSeriesAccessExpiry,
     getSeriesForTest,
+    getSeriesForExam,
     hasTestAccess,
+    hasQuestionAccess,
     toggleSaveTest,
     enrollInSeries,
     saveOrUpdateAttempt,
@@ -1500,6 +1791,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     upsertQuestion,
     deleteQuestion,
     updateUserAdminFields,
+    updateUserAdminProfile,
+    deleteUserProfile,
+    createAdminPurchase,
+    updateAdminPurchase,
+    deleteAdminPurchase,
     updatePaymentStatus,
     toast,
     showToast,

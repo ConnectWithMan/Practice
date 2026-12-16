@@ -5,6 +5,7 @@ import { EnrollModal } from './components/EnrollModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { AppProvider, useApp } from './context/AppContext';
 import { useDocumentSeo } from './hooks/useDocumentSeo';
+import { useGoogleAnalytics } from './hooks/useGoogleAnalytics';
 import { AdminPanelPage } from './pages/AdminPanelPage';
 import { ExamDetailPage } from './pages/ExamDetailPage';
 import { ExamsPage } from './pages/ExamsPage';
@@ -20,6 +21,7 @@ import { TestSeriesPage } from './pages/TestSeriesPage';
 
 function AppShell() {
   useDocumentSeo();
+  useGoogleAnalytics();
   const { route, toast } = useApp();
   const isDistractionFree = route.view === 'test-runner';
 

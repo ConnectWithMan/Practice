@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -54,7 +55,16 @@ function buildDiagramCaption(q: Question): string {
 }
 
 export function MockPaperPage({ testId }: MockPaperPageProps) {
-  const { tests, questions, user, profile, navigate, hasTestAccess, openPackageModal } = useApp();
+  const {
+    tests,
+    questions,
+    user,
+    profile,
+    navigate,
+    hasTestAccess,
+    getSeriesForTest,
+    openPackageModal,
+  } = useApp();
   const [showSolutions, setShowSolutions] = useState(false);
   const [candidateName, setCandidateName] = useState(
     profile?.displayName || user?.displayName || ''
@@ -147,6 +157,110 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
         >
           Back to Mock Tests
         </button>
+      </div>
+    );
+  }
+
+  if (!hasTestAccess(test)) {
+    const requiredSeries = getSeriesForTest(test);
+    return (
+      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
+        <div className="fluent-card p-6 sm:p-8 space-y-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-[#EBF3FC] dark:bg-[#0E2A47] border border-[#B4D6FA] dark:border-[#1E4B7A] flex items-center justify-center text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                Purchase Required to View Paper &amp; Solutions
+              </p>
+              <h1 className="mt-1 text-lg sm:text-xl font-bold text-[#242424] dark:text-white leading-snug">
+                {test.title}
+              </h1>
+              <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
+                Full question papers, printable PDFs, and verified answer keys with solutions are unlocked for active Test Series subscribers.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+              <p className="text-[#616161] dark:text-[#ADADAD]">Questions</p>
+              <p className="mt-0.5 font-mono font-bold text-[#242424] dark:text-white">
+                {orderedQuestions.length} Qs
+              </p>
+            </div>
+            <div className="p-3 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+              <p className="text-[#616161] dark:text-[#ADADAD]">Duration</p>
+              <p className="mt-0.5 font-mono font-bold text-[#242424] dark:text-white">
+                {test.durationMinutes} min
+              </p>
+            </div>
+            <div className="p-3 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+              <p className="text-[#616161] dark:text-[#ADADAD]">Total Marks</p>
+              <p className="mt-0.5 font-mono font-bold text-[#242424] dark:text-white">
+                {test.totalMarks}
+              </p>
+            </div>
+          </div>
+
+          {requiredSeries && (
+            <div className="rounded-md border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] p-4 space-y-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#242424] dark:text-white">
+                    {requiredSeries.title}
+                  </p>
+                  <p className="text-xs text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums mt-0.5">
+                    {requiredSeries.totalTests} tests · 1-year CBT &amp; paper access
+                  </p>
+                </div>
+                <span className="font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white shrink-0">
+                  ₹{requiredSeries.price.toLocaleString()}
+                </span>
+              </div>
+
+              <ul className="space-y-1.5 pt-2 border-t border-[#E0E0E0] dark:border-[#333333]">
+                {requiredSeries.highlights.slice(0, 4).map((h) => (
+                  <li
+                    key={h}
+                    className="flex items-start gap-2 text-xs text-[#424242] dark:text-[#D6D6D6]"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#107C10] dark:text-[#54B054] shrink-0 mt-0.5" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'mock-tests' })}
+                className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+              >
+                Back to Mock Tests
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'test-series' })}
+                className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+              >
+                Browse All Plans
+              </button>
+            </div>
+            <button
+              type="button"
+              onClick={() => openPackageModal({ series: requiredSeries ?? null, test })}
+              className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Buy Package to Unlock</span>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

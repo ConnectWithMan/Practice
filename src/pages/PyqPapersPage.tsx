@@ -120,7 +120,8 @@ export function PyqPapersPage() {
       ) : (
         <div className="space-y-3">
           {filteredPapers.map(({ paper, paperQuestions, meta }) => {
-            const expanded = expandedPaperId === paper.id;
+            const canAccess = hasTestAccess(paper);
+            const expanded = canAccess && expandedPaperId === paper.id;
             const saved = isTestSaved(paper.id);
 
             return (
@@ -133,7 +134,10 @@ export function PyqPapersPage() {
                       </h2>
                       <p className="mt-0.5 text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums">
                         {meta.questionCount} questions · {paper.durationMinutes} min · {paper.totalMarks} marks ·{' '}
-                        {meta.markingRuleDetailed}
+                        {meta.markingRuleDetailed} ·{' '}
+                        <span className={canAccess ? 'font-semibold text-[#107C10] dark:text-[#54B054]' : 'font-semibold text-[#0F6CBD] dark:text-[#479EF5]'}>
+                          {canAccess ? 'Unlocked' : 'Purchase Required'}
+                        </span>
                       </p>
                     </div>
 
@@ -151,23 +155,34 @@ export function PyqPapersPage() {
                         <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setExpandedSubject('All');
-                          setExpandedPaperId(expanded ? null : paper.id);
-                        }}
-                        className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <span>{expanded ? 'Hide Solutions' : 'Answer Key & Solutions'}</span>
-                        {expanded ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        )}
-                      </button>
+                      {canAccess ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setExpandedSubject('All');
+                            setExpandedPaperId(expanded ? null : paper.id);
+                          }}
+                          className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <span>{expanded ? 'Hide Solutions' : 'Answer Key & Solutions'}</span>
+                          {expanded ? (
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openPackageModal({ test: paper })}
+                          className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Lock className="w-3.5 h-3.5" />
+                          <span>Answer Key &amp; Solutions</span>
+                        </button>
+                      )}
 
-                      {hasTestAccess(paper) ? (
+                      {canAccess ? (
                         <button
                           type="button"
                           onClick={() => navigate({ view: 'test-runner', testId: paper.id })}
@@ -192,7 +207,7 @@ export function PyqPapersPage() {
                   <TestMetadataStrip meta={meta} durationMinutes={paper.durationMinutes} />
                 </div>
 
-                {expanded && (() => {
+                {expanded && canAccess && (() => {
                   const uniqueSubjects = Array.from(new Set(paperQuestions.map((q) => q.subject)));
                   const visibleQuestions =
                     expandedSubject === 'All'

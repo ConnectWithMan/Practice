@@ -174,6 +174,9 @@ export interface PaymentRecord {
   currency: string;
   status: PaymentStatus;
   paymentMethod: string;
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
+  expiresAt?: unknown;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

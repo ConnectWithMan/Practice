@@ -219,10 +219,15 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
 
   const { summary, subjects, weakChapters, strongChapters, questionTimings } = analysis;
 
+  const canViewSolutions = test ? hasTestAccess(test) : true;
   const candidateName = profile?.displayName || user?.displayName || undefined;
   const candidateEmail = user?.email || undefined;
 
   const handleDownloadPdf = () => {
+    if (!canViewSolutions) {
+      openPackageModal({ test: test ?? null });
+      return;
+    }
     if (isExportingPdf) return;
     setIsExportingPdf(true);
     try {
@@ -301,8 +306,18 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
               disabled={isExportingPdf}
               className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>{isExportingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
+              {canViewSolutions ? (
+                <Download className="w-3.5 h-3.5" />
+              ) : (
+                <Lock className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {!canViewSolutions
+                  ? 'Unlock PDF & Key'
+                  : isExportingPdf
+                  ? 'Generating PDF...'
+                  : 'Download PDF'}
+              </span>
             </button>
             <button
               type="button"
@@ -835,6 +850,31 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           </div>
         </div>
 
+        {!canViewSolutions ? (
+          <div className="fluent-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-lg bg-[#EBF3FC] dark:bg-[#0E2A47] border border-[#B4D6FA] dark:border-[#1E4B7A] flex items-center justify-center text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-[#242424] dark:text-white">
+                  Purchase Required to View Paper Answers &amp; Solutions
+                </h3>
+                <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
+                  Active Test Series access is required to inspect the full question paper, official answer keys, and step-by-step explanations.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => openPackageModal({ test: test ?? null })}
+              className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>Buy Package to Unlock</span>
+            </button>
+          </div>
+        ) : (
         <div className="space-y-4">
           {filteredQuestions.map((q) => {
             const origIndex = testQuestions.findIndex((item) => item.id === q.id);
@@ -986,6 +1026,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
             );
           })}
         </div>
+        )}
       </section>
     </div>
   );

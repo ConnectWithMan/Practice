@@ -581,6 +581,20 @@
           "minLength": 2,
           "maxLength": 40
         },
+        "razorpayOrderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "razorpayPaymentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
