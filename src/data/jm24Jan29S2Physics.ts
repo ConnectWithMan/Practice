@@ -92,6 +92,7 @@ export const JM24_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A bob of mass m is suspended by a light string of length L. It is imparted a minimum horizontal velocity at the lowest point A such that it just completes a vertical circle reaching the topmost position B. The ratio of kinetic energies (K.E.)_A / (K.E.)_B is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q05.png',
     options: ['3 : 2', '5 : 1', '2 : 5', '1 : 5'],
     correctIndex: 1,
     explanation:
@@ -225,6 +226,7 @@ export const JM24_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a DC circuit connected to a 10 V battery, resistor R₁ = 2 Ω is in series with a parallel combination of R₂ = 4 Ω and R₃ = 4 Ω, which is in turn in series with R₄ = 1 Ω. The current in resistance R₃ is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q12.png',
     options: ['1 A', '1.5 A', '2 A', '2.5 A'],
     correctIndex: 0,
     explanation:
@@ -387,11 +389,18 @@ export const JM24_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a digital logic circuit with inputs A and B, input A connects directly to one input of an upper AND gate and through a NOT gate to a lower AND gate. Input B connects directly to the second input of both AND gates. The outputs of the two AND gates feed into an OR gate to produce output Y. The truth table (A, B → Y) for this circuit is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q20.png',
     options: [
       '(0,0→1), (0,1→1), (1,0→1), (1,1→0)',
       '(0,0→0), (0,1→1), (1,0→0), (1,1→1)',
       '(0,0→0), (0,1→0), (1,0→0), (1,1→1)',
       '(0,0→1), (0,1→0), (1,0→1), (1,1→0)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s2/q20_opt1.png',
+      '/assets/jee-main-2024-29jan-s2/q20_opt2.png',
+      '/assets/jee-main-2024-29jan-s2/q20_opt3.png',
+      '/assets/jee-main-2024-29jan-s2/q20_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -491,6 +500,7 @@ export const JM24_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a parallel combination of three resistors R₁, 20 Ω, and 15 Ω connected in series with a main-line ammeter, the current flowing through the 20 Ω resistance is 0.3 A while the ammeter reads the total current as 0.9 A. The value of R₁ is ___ Ω.',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q25.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '30',
@@ -551,6 +561,7 @@ export const JM24_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a bridge circuit connected between a 9 V supply (top) and ground (bottom), the left branch has a 6 Ω resistor above node A and a 3 μF capacitor below node A, while the right branch has a 6 μF capacitor above node B and a 3 Ω resistor below node B. When points A and B are joined by a connecting wire, the charge stored in the 6 μF capacitor in steady state is ___ μC.',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q28.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '36',

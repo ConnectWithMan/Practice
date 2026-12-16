@@ -1,5 +1,100 @@
 import type { Exam, ExamTest, Question, TestSeries } from '../types/exam';
 import {
+  JEE_2026_21JAN_S1_QUESTIONS,
+  JEE_2026_21JAN_S1_TEST,
+  JEE_2026_21JAN_S1_TEST_ID,
+} from './jeeMain2026Jan21Shift1';
+import {
+  JEE_2026_21JAN_S2_QUESTIONS,
+  JEE_2026_21JAN_S2_TEST,
+  JEE_2026_21JAN_S2_TEST_ID,
+} from './jeeMain2026Jan21Shift2';
+import {
+  JEE_2026_22JAN_S1_QUESTIONS,
+  JEE_2026_22JAN_S1_TEST,
+  JEE_2026_22JAN_S1_TEST_ID,
+} from './jeeMain2026Jan22Shift1';
+import {
+  JEE_2026_22JAN_S2_QUESTIONS,
+  JEE_2026_22JAN_S2_TEST,
+  JEE_2026_22JAN_S2_TEST_ID,
+} from './jeeMain2026Jan22Shift2';
+import {
+  JEE_2026_23JAN_S1_QUESTIONS,
+  JEE_2026_23JAN_S1_TEST,
+  JEE_2026_23JAN_S1_TEST_ID,
+} from './jeeMain2026Jan23Shift1';
+import {
+  JEE_2026_23JAN_S2_QUESTIONS,
+  JEE_2026_23JAN_S2_TEST,
+  JEE_2026_23JAN_S2_TEST_ID,
+} from './jeeMain2026Jan23Shift2';
+import {
+  JEE_2026_24JAN_S1_QUESTIONS,
+  JEE_2026_24JAN_S1_TEST,
+  JEE_2026_24JAN_S1_TEST_ID,
+} from './jeeMain2026Jan24Shift1';
+import {
+  JEE_2026_24JAN_S2_QUESTIONS,
+  JEE_2026_24JAN_S2_TEST,
+  JEE_2026_24JAN_S2_TEST_ID,
+} from './jeeMain2026Jan24Shift2';
+import {
+  JEE_2026_28JAN_S1_QUESTIONS,
+  JEE_2026_28JAN_S1_TEST,
+  JEE_2026_28JAN_S1_TEST_ID,
+} from './jeeMain2026Jan28Shift1';
+import {
+  JEE_2026_28JAN_S2_QUESTIONS,
+  JEE_2026_28JAN_S2_TEST,
+  JEE_2026_28JAN_S2_TEST_ID,
+} from './jeeMain2026Jan28Shift2';
+import {
+  JEE_2026_02APR_S1_QUESTIONS,
+  JEE_2026_02APR_S1_TEST,
+  JEE_2026_02APR_S1_TEST_ID,
+} from './jeeMain2026Apr02Shift1';
+import {
+  JEE_2026_02APR_S2_QUESTIONS,
+  JEE_2026_02APR_S2_TEST,
+  JEE_2026_02APR_S2_TEST_ID,
+} from './jeeMain2026Apr02Shift2';
+import {
+  JEE_2026_04APR_S1_QUESTIONS,
+  JEE_2026_04APR_S1_TEST,
+  JEE_2026_04APR_S1_TEST_ID,
+} from './jeeMain2026Apr04Shift1';
+import {
+  JEE_2026_04APR_S2_QUESTIONS,
+  JEE_2026_04APR_S2_TEST,
+  JEE_2026_04APR_S2_TEST_ID,
+} from './jeeMain2026Apr04Shift2';
+import {
+  JEE_2026_05APR_S1_QUESTIONS,
+  JEE_2026_05APR_S1_TEST,
+  JEE_2026_05APR_S1_TEST_ID,
+} from './jeeMain2026Apr05Shift1';
+import {
+  JEE_2026_05APR_S2_QUESTIONS,
+  JEE_2026_05APR_S2_TEST,
+  JEE_2026_05APR_S2_TEST_ID,
+} from './jeeMain2026Apr05Shift2';
+import {
+  JEE_2026_06APR_S1_QUESTIONS,
+  JEE_2026_06APR_S1_TEST,
+  JEE_2026_06APR_S1_TEST_ID,
+} from './jeeMain2026Apr06Shift1';
+import {
+  JEE_2026_06APR_S2_QUESTIONS,
+  JEE_2026_06APR_S2_TEST,
+  JEE_2026_06APR_S2_TEST_ID,
+} from './jeeMain2026Apr06Shift2';
+import {
+  JEE_2026_08APR_S2_QUESTIONS,
+  JEE_2026_08APR_S2_TEST,
+  JEE_2026_08APR_S2_TEST_ID,
+} from './jeeMain2026Apr08Shift2';
+import {
   JEE_2025_22JAN_S1_QUESTIONS,
   JEE_2025_22JAN_S1_TEST,
   JEE_2025_22JAN_S1_TEST_ID,
@@ -49,6 +144,51 @@ import {
   JEE_2025_29JAN_S2_TEST,
   JEE_2025_29JAN_S2_TEST_ID,
 } from './jeeMain2025Jan29Shift2';
+import {
+  JEE_2025_02APR_S1_QUESTIONS,
+  JEE_2025_02APR_S1_TEST,
+  JEE_2025_02APR_S1_TEST_ID,
+} from './jeeMain2025Apr02Shift1';
+import {
+  JEE_2025_02APR_S2_QUESTIONS,
+  JEE_2025_02APR_S2_TEST,
+  JEE_2025_02APR_S2_TEST_ID,
+} from './jeeMain2025Apr02Shift2';
+import {
+  JEE_2025_03APR_S1_QUESTIONS,
+  JEE_2025_03APR_S1_TEST,
+  JEE_2025_03APR_S1_TEST_ID,
+} from './jeeMain2025Apr03Shift1';
+import {
+  JEE_2025_03APR_S2_QUESTIONS,
+  JEE_2025_03APR_S2_TEST,
+  JEE_2025_03APR_S2_TEST_ID,
+} from './jeeMain2025Apr03Shift2';
+import {
+  JEE_2025_04APR_S1_QUESTIONS,
+  JEE_2025_04APR_S1_TEST,
+  JEE_2025_04APR_S1_TEST_ID,
+} from './jeeMain2025Apr04Shift1';
+import {
+  JEE_2025_04APR_S2_QUESTIONS,
+  JEE_2025_04APR_S2_TEST,
+  JEE_2025_04APR_S2_TEST_ID,
+} from './jeeMain2025Apr04Shift2';
+import {
+  JEE_2025_07APR_S1_QUESTIONS,
+  JEE_2025_07APR_S1_TEST,
+  JEE_2025_07APR_S1_TEST_ID,
+} from './jeeMain2025Apr07Shift1';
+import {
+  JEE_2025_07APR_S2_QUESTIONS,
+  JEE_2025_07APR_S2_TEST,
+  JEE_2025_07APR_S2_TEST_ID,
+} from './jeeMain2025Apr07Shift2';
+import {
+  JEE_2025_08APR_S2_QUESTIONS,
+  JEE_2025_08APR_S2_TEST,
+  JEE_2025_08APR_S2_TEST_ID,
+} from './jeeMain2025Apr08Shift2';
 import {
   JEE_2024_27JAN_S1_QUESTIONS,
   JEE_2024_27JAN_S1_TEST,
@@ -150,6 +290,236 @@ import {
   JEE_2024_09APR_S2_TEST_ID,
 } from './jeeMain2024Apr09Shift2';
 import {
+  JEE_2023_24JAN_S1_QUESTIONS,
+  JEE_2023_24JAN_S1_TEST,
+  JEE_2023_24JAN_S1_TEST_ID,
+} from './jeeMain2023Jan24Shift1';
+import {
+  JEE_2023_24JAN_S2_QUESTIONS,
+  JEE_2023_24JAN_S2_TEST,
+  JEE_2023_24JAN_S2_TEST_ID,
+} from './jeeMain2023Jan24Shift2';
+import {
+  JEE_2023_25JAN_S1_QUESTIONS,
+  JEE_2023_25JAN_S1_TEST,
+  JEE_2023_25JAN_S1_TEST_ID,
+} from './jeeMain2023Jan25Shift1';
+import {
+  JEE_2023_25JAN_S2_QUESTIONS,
+  JEE_2023_25JAN_S2_TEST,
+  JEE_2023_25JAN_S2_TEST_ID,
+} from './jeeMain2023Jan25Shift2';
+import {
+  JEE_2023_29JAN_S1_QUESTIONS,
+  JEE_2023_29JAN_S1_TEST,
+  JEE_2023_29JAN_S1_TEST_ID,
+} from './jeeMain2023Jan29Shift1';
+import {
+  JEE_2023_29JAN_S2_QUESTIONS,
+  JEE_2023_29JAN_S2_TEST,
+  JEE_2023_29JAN_S2_TEST_ID,
+} from './jeeMain2023Jan29Shift2';
+import {
+  JEE_2023_30JAN_S1_QUESTIONS,
+  JEE_2023_30JAN_S1_TEST,
+  JEE_2023_30JAN_S1_TEST_ID,
+} from './jeeMain2023Jan30Shift1';
+import {
+  JEE_2023_30JAN_S2_QUESTIONS,
+  JEE_2023_30JAN_S2_TEST,
+  JEE_2023_30JAN_S2_TEST_ID,
+} from './jeeMain2023Jan30Shift2';
+import {
+  JEE_2023_31JAN_S1_QUESTIONS,
+  JEE_2023_31JAN_S1_TEST,
+  JEE_2023_31JAN_S1_TEST_ID,
+} from './jeeMain2023Jan31Shift1';
+import {
+  JEE_2023_31JAN_S2_QUESTIONS,
+  JEE_2023_31JAN_S2_TEST,
+  JEE_2023_31JAN_S2_TEST_ID,
+} from './jeeMain2023Jan31Shift2';
+import {
+  JEE_2023_01FEB_S1_QUESTIONS,
+  JEE_2023_01FEB_S1_TEST,
+  JEE_2023_01FEB_S1_TEST_ID,
+} from './jeeMain2023Feb01Shift1';
+import {
+  JEE_2023_01FEB_S2_QUESTIONS,
+  JEE_2023_01FEB_S2_TEST,
+  JEE_2023_01FEB_S2_TEST_ID,
+} from './jeeMain2023Feb01Shift2';
+import {
+  JEE_2023_06APR_S1_QUESTIONS,
+  JEE_2023_06APR_S1_TEST,
+  JEE_2023_06APR_S1_TEST_ID,
+} from './jeeMain2023Apr06Shift1';
+import {
+  JEE_2023_06APR_S2_QUESTIONS,
+  JEE_2023_06APR_S2_TEST,
+  JEE_2023_06APR_S2_TEST_ID,
+} from './jeeMain2023Apr06Shift2';
+import {
+  JEE_2023_08APR_S1_QUESTIONS,
+  JEE_2023_08APR_S1_TEST,
+  JEE_2023_08APR_S1_TEST_ID,
+} from './jeeMain2023Apr08Shift1';
+import {
+  JEE_2023_08APR_S2_QUESTIONS,
+  JEE_2023_08APR_S2_TEST,
+  JEE_2023_08APR_S2_TEST_ID,
+} from './jeeMain2023Apr08Shift2';
+import {
+  JEE_2023_10APR_S1_QUESTIONS,
+  JEE_2023_10APR_S1_TEST,
+  JEE_2023_10APR_S1_TEST_ID,
+} from './jeeMain2023Apr10Shift1';
+import {
+  JEE_2023_10APR_S2_QUESTIONS,
+  JEE_2023_10APR_S2_TEST,
+  JEE_2023_10APR_S2_TEST_ID,
+} from './jeeMain2023Apr10Shift2';
+import {
+  JEE_2023_11APR_S1_QUESTIONS,
+  JEE_2023_11APR_S1_TEST,
+  JEE_2023_11APR_S1_TEST_ID,
+} from './jeeMain2023Apr11Shift1';
+import {
+  JEE_2023_11APR_S2_QUESTIONS,
+  JEE_2023_11APR_S2_TEST,
+  JEE_2023_11APR_S2_TEST_ID,
+} from './jeeMain2023Apr11Shift2';
+import {
+  JEE_2023_12APR_S1_QUESTIONS,
+  JEE_2023_12APR_S1_TEST,
+  JEE_2023_12APR_S1_TEST_ID,
+} from './jeeMain2023Apr12Shift1';
+import {
+  JEE_2023_13APR_S1_QUESTIONS,
+  JEE_2023_13APR_S1_TEST,
+  JEE_2023_13APR_S1_TEST_ID,
+} from './jeeMain2023Apr13Shift1';
+import {
+  JEE_2023_13APR_S2_QUESTIONS,
+  JEE_2023_13APR_S2_TEST,
+  JEE_2023_13APR_S2_TEST_ID,
+} from './jeeMain2023Apr13Shift2';
+import {
+  JEE_2023_15APR_S1_QUESTIONS,
+  JEE_2023_15APR_S1_TEST,
+  JEE_2023_15APR_S1_TEST_ID,
+} from './jeeMain2023Apr15Shift1';
+import {
+  JEE_2022_24JUN_S1_QUESTIONS,
+  JEE_2022_24JUN_S1_TEST,
+  JEE_2022_24JUN_S1_TEST_ID,
+} from './jeeMain2022Jun24Shift1';
+import {
+  JEE_2022_24JUN_S2_QUESTIONS,
+  JEE_2022_24JUN_S2_TEST,
+  JEE_2022_24JUN_S2_TEST_ID,
+} from './jeeMain2022Jun24Shift2';
+import {
+  JEE_2022_25JUN_S1_QUESTIONS,
+  JEE_2022_25JUN_S1_TEST,
+  JEE_2022_25JUN_S1_TEST_ID,
+} from './jeeMain2022Jun25Shift1';
+import {
+  JEE_2022_25JUN_S2_QUESTIONS,
+  JEE_2022_25JUN_S2_TEST,
+  JEE_2022_25JUN_S2_TEST_ID,
+} from './jeeMain2022Jun25Shift2';
+import {
+  JEE_2022_26JUN_S1_QUESTIONS,
+  JEE_2022_26JUN_S1_TEST,
+  JEE_2022_26JUN_S1_TEST_ID,
+} from './jeeMain2022Jun26Shift1';
+import {
+  JEE_2022_26JUN_S2_QUESTIONS,
+  JEE_2022_26JUN_S2_TEST,
+  JEE_2022_26JUN_S2_TEST_ID,
+} from './jeeMain2022Jun26Shift2';
+import {
+  JEE_2022_27JUN_S1_QUESTIONS,
+  JEE_2022_27JUN_S1_TEST,
+  JEE_2022_27JUN_S1_TEST_ID,
+} from './jeeMain2022Jun27Shift1';
+import {
+  JEE_2022_27JUN_S2_QUESTIONS,
+  JEE_2022_27JUN_S2_TEST,
+  JEE_2022_27JUN_S2_TEST_ID,
+} from './jeeMain2022Jun27Shift2';
+import {
+  JEE_2022_28JUN_S1_QUESTIONS,
+  JEE_2022_28JUN_S1_TEST,
+  JEE_2022_28JUN_S1_TEST_ID,
+} from './jeeMain2022Jun28Shift1';
+import {
+  JEE_2022_28JUN_S2_QUESTIONS,
+  JEE_2022_28JUN_S2_TEST,
+  JEE_2022_28JUN_S2_TEST_ID,
+} from './jeeMain2022Jun28Shift2';
+import {
+  JEE_2022_29JUN_S1_QUESTIONS,
+  JEE_2022_29JUN_S1_TEST,
+  JEE_2022_29JUN_S1_TEST_ID,
+} from './jeeMain2022Jun29Shift1';
+import {
+  JEE_2022_29JUN_S2_QUESTIONS,
+  JEE_2022_29JUN_S2_TEST,
+  JEE_2022_29JUN_S2_TEST_ID,
+} from './jeeMain2022Jun29Shift2';
+import {
+  JEE_2022_25JUL_S1_QUESTIONS,
+  JEE_2022_25JUL_S1_TEST,
+  JEE_2022_25JUL_S1_TEST_ID,
+} from './jeeMain2022Jul25Shift1';
+import {
+  JEE_2022_25JUL_S2_QUESTIONS,
+  JEE_2022_25JUL_S2_TEST,
+  JEE_2022_25JUL_S2_TEST_ID,
+} from './jeeMain2022Jul25Shift2';
+import {
+  JEE_2022_26JUL_S1_QUESTIONS,
+  JEE_2022_26JUL_S1_TEST,
+  JEE_2022_26JUL_S1_TEST_ID,
+} from './jeeMain2022Jul26Shift1';
+import {
+  JEE_2022_26JUL_S2_QUESTIONS,
+  JEE_2022_26JUL_S2_TEST,
+  JEE_2022_26JUL_S2_TEST_ID,
+} from './jeeMain2022Jul26Shift2';
+import {
+  JEE_2022_27JUL_S1_QUESTIONS,
+  JEE_2022_27JUL_S1_TEST,
+  JEE_2022_27JUL_S1_TEST_ID,
+} from './jeeMain2022Jul27Shift1';
+import {
+  JEE_2022_27JUL_S2_QUESTIONS,
+  JEE_2022_27JUL_S2_TEST,
+  JEE_2022_27JUL_S2_TEST_ID,
+} from './jeeMain2022Jul27Shift2';
+import {
+  JEE_2022_28JUL_S1_QUESTIONS,
+  JEE_2022_28JUL_S1_TEST,
+  JEE_2022_28JUL_S1_TEST_ID,
+} from './jeeMain2022Jul28Shift1';
+import {
+  JEE_2022_28JUL_S2_QUESTIONS,
+  JEE_2022_28JUL_S2_TEST,
+  JEE_2022_28JUL_S2_TEST_ID,
+} from './jeeMain2022Jul28Shift2';
+import {
+  JEE_2022_29JUL_S1_QUESTIONS,
+  JEE_2022_29JUL_S1_TEST,
+  JEE_2022_29JUL_S1_TEST_ID,
+} from './jeeMain2022Jul29Shift1';
+import {
+  JEE_2022_29JUL_S2_QUESTIONS,
+  JEE_2022_29JUL_S2_TEST,
+  JEE_2022_29JUL_S2_TEST_ID,
+} from './jeeMain2022Jul29Shift2';
+import {
   JEE_ADV_2026_P1_QUESTIONS,
   JEE_ADV_2026_P1_TEST,
   JEE_ADV_2026_P1_TEST_ID,
@@ -199,8 +569,149 @@ import {
   JEE_ADV_2022_P2_TEST,
   JEE_ADV_2022_P2_TEST_ID,
 } from './jeeAdv2022Paper2';
+import {
+  JEE_ADV_2021_P1_QUESTIONS,
+  JEE_ADV_2021_P1_TEST,
+  JEE_ADV_2021_P1_TEST_ID,
+} from './jeeAdv2021Paper1';
+import {
+  JEE_ADV_2021_P2_QUESTIONS,
+  JEE_ADV_2021_P2_TEST,
+  JEE_ADV_2021_P2_TEST_ID,
+} from './jeeAdv2021Paper2';
+import {
+  JEE_ADV_2020_P1_QUESTIONS,
+  JEE_ADV_2020_P1_TEST,
+  JEE_ADV_2020_P1_TEST_ID,
+} from './jeeAdv2020Paper1';
+import {
+  JEE_ADV_2020_P2_QUESTIONS,
+  JEE_ADV_2020_P2_TEST,
+  JEE_ADV_2020_P2_TEST_ID,
+} from './jeeAdv2020Paper2';
+import {
+  JEE_ADV_2019_P1_QUESTIONS,
+  JEE_ADV_2019_P1_TEST,
+  JEE_ADV_2019_P1_TEST_ID,
+} from './jeeAdv2019Paper1';
+import {
+  JEE_ADV_2019_P2_QUESTIONS,
+  JEE_ADV_2019_P2_TEST,
+  JEE_ADV_2019_P2_TEST_ID,
+} from './jeeAdv2019Paper2';
+import {
+  JEE_ADV_2018_P1_QUESTIONS,
+  JEE_ADV_2018_P1_TEST,
+  JEE_ADV_2018_P1_TEST_ID,
+} from './jeeAdv2018Paper1';
+import {
+  JEE_ADV_2018_P2_QUESTIONS,
+  JEE_ADV_2018_P2_TEST,
+  JEE_ADV_2018_P2_TEST_ID,
+} from './jeeAdv2018Paper2';
+import {
+  JEE_ADV_2017_P1_QUESTIONS,
+  JEE_ADV_2017_P1_TEST,
+  JEE_ADV_2017_P1_TEST_ID,
+} from './jeeAdv2017Paper1';
+import {
+  JEE_ADV_2017_P2_QUESTIONS,
+  JEE_ADV_2017_P2_TEST,
+  JEE_ADV_2017_P2_TEST_ID,
+} from './jeeAdv2017Paper2';
+import {
+  JEE_MAIN_FULL_MOCKS,
+  JEE_MAIN_FULL_MOCK_BY_ID,
+  JEE_MAIN_FULL_MOCK_SKIP_SUMMARY,
+  JEE_MAIN_FULL_MOCK_TESTS,
+} from './jeeMainFullMocks';
+import {
+  JEE_MAIN_SUBJECT_MOCKS,
+  JEE_MAIN_SUBJECT_MOCK_BY_ID,
+  JEE_MAIN_SUBJECT_MOCK_TESTS,
+} from './jeeMainSubjectMocks';
+import {
+  JEE_ADV_FULL_MOCKS,
+  JEE_ADV_FULL_MOCK_BY_ID,
+  JEE_ADV_FULL_MOCK_TESTS,
+} from './jeeAdvFullMocks';
+import {
+  JEE_ADV_SUBJECT_MOCKS,
+  JEE_ADV_SUBJECT_MOCK_BY_ID,
+  JEE_ADV_SUBJECT_MOCK_TESTS,
+} from './jeeAdvSubjectMocks';
 
 export {
+  JEE_MAIN_FULL_MOCKS,
+  JEE_MAIN_FULL_MOCK_BY_ID,
+  JEE_MAIN_FULL_MOCK_SKIP_SUMMARY,
+  JEE_MAIN_FULL_MOCK_TESTS,
+  JEE_MAIN_SUBJECT_MOCKS,
+  JEE_MAIN_SUBJECT_MOCK_BY_ID,
+  JEE_MAIN_SUBJECT_MOCK_TESTS,
+  JEE_ADV_FULL_MOCKS,
+  JEE_ADV_FULL_MOCK_BY_ID,
+  JEE_ADV_FULL_MOCK_TESTS,
+  JEE_ADV_SUBJECT_MOCKS,
+  JEE_ADV_SUBJECT_MOCK_BY_ID,
+  JEE_ADV_SUBJECT_MOCK_TESTS,
+  JEE_2026_21JAN_S1_QUESTIONS,
+  JEE_2026_21JAN_S1_TEST,
+  JEE_2026_21JAN_S1_TEST_ID,
+  JEE_2026_21JAN_S2_QUESTIONS,
+  JEE_2026_21JAN_S2_TEST,
+  JEE_2026_21JAN_S2_TEST_ID,
+  JEE_2026_22JAN_S1_QUESTIONS,
+  JEE_2026_22JAN_S1_TEST,
+  JEE_2026_22JAN_S1_TEST_ID,
+  JEE_2026_22JAN_S2_QUESTIONS,
+  JEE_2026_22JAN_S2_TEST,
+  JEE_2026_22JAN_S2_TEST_ID,
+  JEE_2026_23JAN_S1_QUESTIONS,
+  JEE_2026_23JAN_S1_TEST,
+  JEE_2026_23JAN_S1_TEST_ID,
+  JEE_2026_23JAN_S2_QUESTIONS,
+  JEE_2026_23JAN_S2_TEST,
+  JEE_2026_23JAN_S2_TEST_ID,
+  JEE_2026_24JAN_S1_QUESTIONS,
+  JEE_2026_24JAN_S1_TEST,
+  JEE_2026_24JAN_S1_TEST_ID,
+  JEE_2026_24JAN_S2_QUESTIONS,
+  JEE_2026_24JAN_S2_TEST,
+  JEE_2026_24JAN_S2_TEST_ID,
+  JEE_2026_28JAN_S1_QUESTIONS,
+  JEE_2026_28JAN_S1_TEST,
+  JEE_2026_28JAN_S1_TEST_ID,
+  JEE_2026_28JAN_S2_QUESTIONS,
+  JEE_2026_28JAN_S2_TEST,
+  JEE_2026_28JAN_S2_TEST_ID,
+  JEE_2026_02APR_S1_QUESTIONS,
+  JEE_2026_02APR_S1_TEST,
+  JEE_2026_02APR_S1_TEST_ID,
+  JEE_2026_02APR_S2_QUESTIONS,
+  JEE_2026_02APR_S2_TEST,
+  JEE_2026_02APR_S2_TEST_ID,
+  JEE_2026_04APR_S1_QUESTIONS,
+  JEE_2026_04APR_S1_TEST,
+  JEE_2026_04APR_S1_TEST_ID,
+  JEE_2026_04APR_S2_QUESTIONS,
+  JEE_2026_04APR_S2_TEST,
+  JEE_2026_04APR_S2_TEST_ID,
+  JEE_2026_05APR_S1_QUESTIONS,
+  JEE_2026_05APR_S1_TEST,
+  JEE_2026_05APR_S1_TEST_ID,
+  JEE_2026_05APR_S2_QUESTIONS,
+  JEE_2026_05APR_S2_TEST,
+  JEE_2026_05APR_S2_TEST_ID,
+  JEE_2026_06APR_S1_QUESTIONS,
+  JEE_2026_06APR_S1_TEST,
+  JEE_2026_06APR_S1_TEST_ID,
+  JEE_2026_06APR_S2_QUESTIONS,
+  JEE_2026_06APR_S2_TEST,
+  JEE_2026_06APR_S2_TEST_ID,
+  JEE_2026_08APR_S2_QUESTIONS,
+  JEE_2026_08APR_S2_TEST,
+  JEE_2026_08APR_S2_TEST_ID,
   JEE_2025_22JAN_S1_QUESTIONS,
   JEE_2025_22JAN_S1_TEST,
   JEE_2025_22JAN_S1_TEST_ID,
@@ -231,6 +742,33 @@ export {
   JEE_2025_29JAN_S2_QUESTIONS,
   JEE_2025_29JAN_S2_TEST,
   JEE_2025_29JAN_S2_TEST_ID,
+  JEE_2025_02APR_S1_QUESTIONS,
+  JEE_2025_02APR_S1_TEST,
+  JEE_2025_02APR_S1_TEST_ID,
+  JEE_2025_02APR_S2_QUESTIONS,
+  JEE_2025_02APR_S2_TEST,
+  JEE_2025_02APR_S2_TEST_ID,
+  JEE_2025_03APR_S1_QUESTIONS,
+  JEE_2025_03APR_S1_TEST,
+  JEE_2025_03APR_S1_TEST_ID,
+  JEE_2025_03APR_S2_QUESTIONS,
+  JEE_2025_03APR_S2_TEST,
+  JEE_2025_03APR_S2_TEST_ID,
+  JEE_2025_04APR_S1_QUESTIONS,
+  JEE_2025_04APR_S1_TEST,
+  JEE_2025_04APR_S1_TEST_ID,
+  JEE_2025_04APR_S2_QUESTIONS,
+  JEE_2025_04APR_S2_TEST,
+  JEE_2025_04APR_S2_TEST_ID,
+  JEE_2025_07APR_S1_QUESTIONS,
+  JEE_2025_07APR_S1_TEST,
+  JEE_2025_07APR_S1_TEST_ID,
+  JEE_2025_07APR_S2_QUESTIONS,
+  JEE_2025_07APR_S2_TEST,
+  JEE_2025_07APR_S2_TEST_ID,
+  JEE_2025_08APR_S2_QUESTIONS,
+  JEE_2025_08APR_S2_TEST,
+  JEE_2025_08APR_S2_TEST_ID,
   JEE_2024_27JAN_S1_QUESTIONS,
   JEE_2024_27JAN_S1_TEST,
   JEE_2024_27JAN_S1_TEST_ID,
@@ -291,6 +829,144 @@ export {
   JEE_2024_09APR_S2_QUESTIONS,
   JEE_2024_09APR_S2_TEST,
   JEE_2024_09APR_S2_TEST_ID,
+  JEE_2023_24JAN_S1_QUESTIONS,
+  JEE_2023_24JAN_S1_TEST,
+  JEE_2023_24JAN_S1_TEST_ID,
+  JEE_2023_24JAN_S2_QUESTIONS,
+  JEE_2023_24JAN_S2_TEST,
+  JEE_2023_24JAN_S2_TEST_ID,
+  JEE_2023_25JAN_S1_QUESTIONS,
+  JEE_2023_25JAN_S1_TEST,
+  JEE_2023_25JAN_S1_TEST_ID,
+  JEE_2023_25JAN_S2_QUESTIONS,
+  JEE_2023_25JAN_S2_TEST,
+  JEE_2023_25JAN_S2_TEST_ID,
+  JEE_2023_29JAN_S1_QUESTIONS,
+  JEE_2023_29JAN_S1_TEST,
+  JEE_2023_29JAN_S1_TEST_ID,
+  JEE_2023_29JAN_S2_QUESTIONS,
+  JEE_2023_29JAN_S2_TEST,
+  JEE_2023_29JAN_S2_TEST_ID,
+  JEE_2023_30JAN_S1_QUESTIONS,
+  JEE_2023_30JAN_S1_TEST,
+  JEE_2023_30JAN_S1_TEST_ID,
+  JEE_2023_30JAN_S2_QUESTIONS,
+  JEE_2023_30JAN_S2_TEST,
+  JEE_2023_30JAN_S2_TEST_ID,
+  JEE_2023_31JAN_S1_QUESTIONS,
+  JEE_2023_31JAN_S1_TEST,
+  JEE_2023_31JAN_S1_TEST_ID,
+  JEE_2023_31JAN_S2_QUESTIONS,
+  JEE_2023_31JAN_S2_TEST,
+  JEE_2023_31JAN_S2_TEST_ID,
+  JEE_2023_01FEB_S1_QUESTIONS,
+  JEE_2023_01FEB_S1_TEST,
+  JEE_2023_01FEB_S1_TEST_ID,
+  JEE_2023_01FEB_S2_QUESTIONS,
+  JEE_2023_01FEB_S2_TEST,
+  JEE_2023_01FEB_S2_TEST_ID,
+  JEE_2023_06APR_S1_QUESTIONS,
+  JEE_2023_06APR_S1_TEST,
+  JEE_2023_06APR_S1_TEST_ID,
+  JEE_2023_06APR_S2_QUESTIONS,
+  JEE_2023_06APR_S2_TEST,
+  JEE_2023_06APR_S2_TEST_ID,
+  JEE_2023_08APR_S1_QUESTIONS,
+  JEE_2023_08APR_S1_TEST,
+  JEE_2023_08APR_S1_TEST_ID,
+  JEE_2023_08APR_S2_QUESTIONS,
+  JEE_2023_08APR_S2_TEST,
+  JEE_2023_08APR_S2_TEST_ID,
+  JEE_2023_10APR_S1_QUESTIONS,
+  JEE_2023_10APR_S1_TEST,
+  JEE_2023_10APR_S1_TEST_ID,
+  JEE_2023_10APR_S2_QUESTIONS,
+  JEE_2023_10APR_S2_TEST,
+  JEE_2023_10APR_S2_TEST_ID,
+  JEE_2023_11APR_S1_QUESTIONS,
+  JEE_2023_11APR_S1_TEST,
+  JEE_2023_11APR_S1_TEST_ID,
+  JEE_2023_11APR_S2_QUESTIONS,
+  JEE_2023_11APR_S2_TEST,
+  JEE_2023_11APR_S2_TEST_ID,
+  JEE_2023_12APR_S1_QUESTIONS,
+  JEE_2023_12APR_S1_TEST,
+  JEE_2023_12APR_S1_TEST_ID,
+  JEE_2023_13APR_S1_QUESTIONS,
+  JEE_2023_13APR_S1_TEST,
+  JEE_2023_13APR_S1_TEST_ID,
+  JEE_2023_13APR_S2_QUESTIONS,
+  JEE_2023_13APR_S2_TEST,
+  JEE_2023_13APR_S2_TEST_ID,
+  JEE_2023_15APR_S1_QUESTIONS,
+  JEE_2023_15APR_S1_TEST,
+  JEE_2023_15APR_S1_TEST_ID,
+  JEE_2022_24JUN_S1_QUESTIONS,
+  JEE_2022_24JUN_S1_TEST,
+  JEE_2022_24JUN_S1_TEST_ID,
+  JEE_2022_24JUN_S2_QUESTIONS,
+  JEE_2022_24JUN_S2_TEST,
+  JEE_2022_24JUN_S2_TEST_ID,
+  JEE_2022_25JUN_S1_QUESTIONS,
+  JEE_2022_25JUN_S1_TEST,
+  JEE_2022_25JUN_S1_TEST_ID,
+  JEE_2022_25JUN_S2_QUESTIONS,
+  JEE_2022_25JUN_S2_TEST,
+  JEE_2022_25JUN_S2_TEST_ID,
+  JEE_2022_26JUN_S1_QUESTIONS,
+  JEE_2022_26JUN_S1_TEST,
+  JEE_2022_26JUN_S1_TEST_ID,
+  JEE_2022_26JUN_S2_QUESTIONS,
+  JEE_2022_26JUN_S2_TEST,
+  JEE_2022_26JUN_S2_TEST_ID,
+  JEE_2022_27JUN_S1_QUESTIONS,
+  JEE_2022_27JUN_S1_TEST,
+  JEE_2022_27JUN_S1_TEST_ID,
+  JEE_2022_27JUN_S2_QUESTIONS,
+  JEE_2022_27JUN_S2_TEST,
+  JEE_2022_27JUN_S2_TEST_ID,
+  JEE_2022_28JUN_S1_QUESTIONS,
+  JEE_2022_28JUN_S1_TEST,
+  JEE_2022_28JUN_S1_TEST_ID,
+  JEE_2022_28JUN_S2_QUESTIONS,
+  JEE_2022_28JUN_S2_TEST,
+  JEE_2022_28JUN_S2_TEST_ID,
+  JEE_2022_29JUN_S1_QUESTIONS,
+  JEE_2022_29JUN_S1_TEST,
+  JEE_2022_29JUN_S1_TEST_ID,
+  JEE_2022_29JUN_S2_QUESTIONS,
+  JEE_2022_29JUN_S2_TEST,
+  JEE_2022_29JUN_S2_TEST_ID,
+  JEE_2022_25JUL_S1_QUESTIONS,
+  JEE_2022_25JUL_S1_TEST,
+  JEE_2022_25JUL_S1_TEST_ID,
+  JEE_2022_25JUL_S2_QUESTIONS,
+  JEE_2022_25JUL_S2_TEST,
+  JEE_2022_25JUL_S2_TEST_ID,
+  JEE_2022_26JUL_S1_QUESTIONS,
+  JEE_2022_26JUL_S1_TEST,
+  JEE_2022_26JUL_S1_TEST_ID,
+  JEE_2022_26JUL_S2_QUESTIONS,
+  JEE_2022_26JUL_S2_TEST,
+  JEE_2022_26JUL_S2_TEST_ID,
+  JEE_2022_27JUL_S1_QUESTIONS,
+  JEE_2022_27JUL_S1_TEST,
+  JEE_2022_27JUL_S1_TEST_ID,
+  JEE_2022_27JUL_S2_QUESTIONS,
+  JEE_2022_27JUL_S2_TEST,
+  JEE_2022_27JUL_S2_TEST_ID,
+  JEE_2022_28JUL_S1_QUESTIONS,
+  JEE_2022_28JUL_S1_TEST,
+  JEE_2022_28JUL_S1_TEST_ID,
+  JEE_2022_28JUL_S2_QUESTIONS,
+  JEE_2022_28JUL_S2_TEST,
+  JEE_2022_28JUL_S2_TEST_ID,
+  JEE_2022_29JUL_S1_QUESTIONS,
+  JEE_2022_29JUL_S1_TEST,
+  JEE_2022_29JUL_S1_TEST_ID,
+  JEE_2022_29JUL_S2_QUESTIONS,
+  JEE_2022_29JUL_S2_TEST,
+  JEE_2022_29JUL_S2_TEST_ID,
   JEE_ADV_2026_P1_QUESTIONS,
   JEE_ADV_2026_P1_TEST,
   JEE_ADV_2026_P1_TEST_ID,
@@ -321,6 +997,36 @@ export {
   JEE_ADV_2022_P2_QUESTIONS,
   JEE_ADV_2022_P2_TEST,
   JEE_ADV_2022_P2_TEST_ID,
+  JEE_ADV_2021_P1_QUESTIONS,
+  JEE_ADV_2021_P1_TEST,
+  JEE_ADV_2021_P1_TEST_ID,
+  JEE_ADV_2021_P2_QUESTIONS,
+  JEE_ADV_2021_P2_TEST,
+  JEE_ADV_2021_P2_TEST_ID,
+  JEE_ADV_2020_P1_QUESTIONS,
+  JEE_ADV_2020_P1_TEST,
+  JEE_ADV_2020_P1_TEST_ID,
+  JEE_ADV_2020_P2_QUESTIONS,
+  JEE_ADV_2020_P2_TEST,
+  JEE_ADV_2020_P2_TEST_ID,
+  JEE_ADV_2019_P1_QUESTIONS,
+  JEE_ADV_2019_P1_TEST,
+  JEE_ADV_2019_P1_TEST_ID,
+  JEE_ADV_2019_P2_QUESTIONS,
+  JEE_ADV_2019_P2_TEST,
+  JEE_ADV_2019_P2_TEST_ID,
+  JEE_ADV_2018_P1_QUESTIONS,
+  JEE_ADV_2018_P1_TEST,
+  JEE_ADV_2018_P1_TEST_ID,
+  JEE_ADV_2018_P2_QUESTIONS,
+  JEE_ADV_2018_P2_TEST,
+  JEE_ADV_2018_P2_TEST_ID,
+  JEE_ADV_2017_P1_QUESTIONS,
+  JEE_ADV_2017_P1_TEST,
+  JEE_ADV_2017_P1_TEST_ID,
+  JEE_ADV_2017_P2_QUESTIONS,
+  JEE_ADV_2017_P2_TEST,
+  JEE_ADV_2017_P2_TEST_ID,
 };
 
 export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
@@ -328,6 +1034,101 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
   test: ExamTest;
   questions: Question[];
 }> = [
+  {
+    testId: JEE_2026_08APR_S2_TEST_ID,
+    test: JEE_2026_08APR_S2_TEST,
+    questions: JEE_2026_08APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_06APR_S2_TEST_ID,
+    test: JEE_2026_06APR_S2_TEST,
+    questions: JEE_2026_06APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_06APR_S1_TEST_ID,
+    test: JEE_2026_06APR_S1_TEST,
+    questions: JEE_2026_06APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_05APR_S2_TEST_ID,
+    test: JEE_2026_05APR_S2_TEST,
+    questions: JEE_2026_05APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_05APR_S1_TEST_ID,
+    test: JEE_2026_05APR_S1_TEST,
+    questions: JEE_2026_05APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_04APR_S2_TEST_ID,
+    test: JEE_2026_04APR_S2_TEST,
+    questions: JEE_2026_04APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_04APR_S1_TEST_ID,
+    test: JEE_2026_04APR_S1_TEST,
+    questions: JEE_2026_04APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_02APR_S2_TEST_ID,
+    test: JEE_2026_02APR_S2_TEST,
+    questions: JEE_2026_02APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_02APR_S1_TEST_ID,
+    test: JEE_2026_02APR_S1_TEST,
+    questions: JEE_2026_02APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_28JAN_S2_TEST_ID,
+    test: JEE_2026_28JAN_S2_TEST,
+    questions: JEE_2026_28JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_28JAN_S1_TEST_ID,
+    test: JEE_2026_28JAN_S1_TEST,
+    questions: JEE_2026_28JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_24JAN_S2_TEST_ID,
+    test: JEE_2026_24JAN_S2_TEST,
+    questions: JEE_2026_24JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_24JAN_S1_TEST_ID,
+    test: JEE_2026_24JAN_S1_TEST,
+    questions: JEE_2026_24JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_23JAN_S2_TEST_ID,
+    test: JEE_2026_23JAN_S2_TEST,
+    questions: JEE_2026_23JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_23JAN_S1_TEST_ID,
+    test: JEE_2026_23JAN_S1_TEST,
+    questions: JEE_2026_23JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_22JAN_S2_TEST_ID,
+    test: JEE_2026_22JAN_S2_TEST,
+    questions: JEE_2026_22JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_22JAN_S1_TEST_ID,
+    test: JEE_2026_22JAN_S1_TEST,
+    questions: JEE_2026_22JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_21JAN_S2_TEST_ID,
+    test: JEE_2026_21JAN_S2_TEST,
+    questions: JEE_2026_21JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2026_21JAN_S1_TEST_ID,
+    test: JEE_2026_21JAN_S1_TEST,
+    questions: JEE_2026_21JAN_S1_QUESTIONS,
+  },
   {
     testId: JEE_ADV_2026_P2_TEST_ID,
     test: JEE_ADV_2026_P2_TEST,
@@ -377,6 +1178,101 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
     testId: JEE_ADV_2022_P1_TEST_ID,
     test: JEE_ADV_2022_P1_TEST,
     questions: JEE_ADV_2022_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2021_P2_TEST_ID,
+    test: JEE_ADV_2021_P2_TEST,
+    questions: JEE_ADV_2021_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2021_P1_TEST_ID,
+    test: JEE_ADV_2021_P1_TEST,
+    questions: JEE_ADV_2021_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2020_P2_TEST_ID,
+    test: JEE_ADV_2020_P2_TEST,
+    questions: JEE_ADV_2020_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2020_P1_TEST_ID,
+    test: JEE_ADV_2020_P1_TEST,
+    questions: JEE_ADV_2020_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2019_P2_TEST_ID,
+    test: JEE_ADV_2019_P2_TEST,
+    questions: JEE_ADV_2019_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2019_P1_TEST_ID,
+    test: JEE_ADV_2019_P1_TEST,
+    questions: JEE_ADV_2019_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2018_P2_TEST_ID,
+    test: JEE_ADV_2018_P2_TEST,
+    questions: JEE_ADV_2018_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2018_P1_TEST_ID,
+    test: JEE_ADV_2018_P1_TEST,
+    questions: JEE_ADV_2018_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2017_P2_TEST_ID,
+    test: JEE_ADV_2017_P2_TEST,
+    questions: JEE_ADV_2017_P2_QUESTIONS,
+  },
+  {
+    testId: JEE_ADV_2017_P1_TEST_ID,
+    test: JEE_ADV_2017_P1_TEST,
+    questions: JEE_ADV_2017_P1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_08APR_S2_TEST_ID,
+    test: JEE_2025_08APR_S2_TEST,
+    questions: JEE_2025_08APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_07APR_S2_TEST_ID,
+    test: JEE_2025_07APR_S2_TEST,
+    questions: JEE_2025_07APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_07APR_S1_TEST_ID,
+    test: JEE_2025_07APR_S1_TEST,
+    questions: JEE_2025_07APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_04APR_S2_TEST_ID,
+    test: JEE_2025_04APR_S2_TEST,
+    questions: JEE_2025_04APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_04APR_S1_TEST_ID,
+    test: JEE_2025_04APR_S1_TEST,
+    questions: JEE_2025_04APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_03APR_S2_TEST_ID,
+    test: JEE_2025_03APR_S2_TEST,
+    questions: JEE_2025_03APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_03APR_S1_TEST_ID,
+    test: JEE_2025_03APR_S1_TEST,
+    questions: JEE_2025_03APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_02APR_S2_TEST_ID,
+    test: JEE_2025_02APR_S2_TEST,
+    questions: JEE_2025_02APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2025_02APR_S1_TEST_ID,
+    test: JEE_2025_02APR_S1_TEST,
+    questions: JEE_2025_02APR_S1_QUESTIONS,
   },
   {
     testId: JEE_2025_29JAN_S2_TEST_ID,
@@ -528,6 +1424,236 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
     test: JEE_2024_27JAN_S1_TEST,
     questions: JEE_2024_27JAN_S1_QUESTIONS,
   },
+  {
+    testId: JEE_2023_15APR_S1_TEST_ID,
+    test: JEE_2023_15APR_S1_TEST,
+    questions: JEE_2023_15APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_13APR_S2_TEST_ID,
+    test: JEE_2023_13APR_S2_TEST,
+    questions: JEE_2023_13APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_13APR_S1_TEST_ID,
+    test: JEE_2023_13APR_S1_TEST,
+    questions: JEE_2023_13APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_12APR_S1_TEST_ID,
+    test: JEE_2023_12APR_S1_TEST,
+    questions: JEE_2023_12APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_11APR_S2_TEST_ID,
+    test: JEE_2023_11APR_S2_TEST,
+    questions: JEE_2023_11APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_11APR_S1_TEST_ID,
+    test: JEE_2023_11APR_S1_TEST,
+    questions: JEE_2023_11APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_10APR_S2_TEST_ID,
+    test: JEE_2023_10APR_S2_TEST,
+    questions: JEE_2023_10APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_10APR_S1_TEST_ID,
+    test: JEE_2023_10APR_S1_TEST,
+    questions: JEE_2023_10APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_08APR_S2_TEST_ID,
+    test: JEE_2023_08APR_S2_TEST,
+    questions: JEE_2023_08APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_08APR_S1_TEST_ID,
+    test: JEE_2023_08APR_S1_TEST,
+    questions: JEE_2023_08APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_06APR_S2_TEST_ID,
+    test: JEE_2023_06APR_S2_TEST,
+    questions: JEE_2023_06APR_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_06APR_S1_TEST_ID,
+    test: JEE_2023_06APR_S1_TEST,
+    questions: JEE_2023_06APR_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_01FEB_S2_TEST_ID,
+    test: JEE_2023_01FEB_S2_TEST,
+    questions: JEE_2023_01FEB_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_01FEB_S1_TEST_ID,
+    test: JEE_2023_01FEB_S1_TEST,
+    questions: JEE_2023_01FEB_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_31JAN_S2_TEST_ID,
+    test: JEE_2023_31JAN_S2_TEST,
+    questions: JEE_2023_31JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_31JAN_S1_TEST_ID,
+    test: JEE_2023_31JAN_S1_TEST,
+    questions: JEE_2023_31JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_30JAN_S2_TEST_ID,
+    test: JEE_2023_30JAN_S2_TEST,
+    questions: JEE_2023_30JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_30JAN_S1_TEST_ID,
+    test: JEE_2023_30JAN_S1_TEST,
+    questions: JEE_2023_30JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_29JAN_S2_TEST_ID,
+    test: JEE_2023_29JAN_S2_TEST,
+    questions: JEE_2023_29JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_29JAN_S1_TEST_ID,
+    test: JEE_2023_29JAN_S1_TEST,
+    questions: JEE_2023_29JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_25JAN_S2_TEST_ID,
+    test: JEE_2023_25JAN_S2_TEST,
+    questions: JEE_2023_25JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_25JAN_S1_TEST_ID,
+    test: JEE_2023_25JAN_S1_TEST,
+    questions: JEE_2023_25JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_24JAN_S2_TEST_ID,
+    test: JEE_2023_24JAN_S2_TEST,
+    questions: JEE_2023_24JAN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2023_24JAN_S1_TEST_ID,
+    test: JEE_2023_24JAN_S1_TEST,
+    questions: JEE_2023_24JAN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_29JUL_S2_TEST_ID,
+    test: JEE_2022_29JUL_S2_TEST,
+    questions: JEE_2022_29JUL_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_29JUL_S1_TEST_ID,
+    test: JEE_2022_29JUL_S1_TEST,
+    questions: JEE_2022_29JUL_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_28JUL_S2_TEST_ID,
+    test: JEE_2022_28JUL_S2_TEST,
+    questions: JEE_2022_28JUL_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_28JUL_S1_TEST_ID,
+    test: JEE_2022_28JUL_S1_TEST,
+    questions: JEE_2022_28JUL_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_27JUL_S2_TEST_ID,
+    test: JEE_2022_27JUL_S2_TEST,
+    questions: JEE_2022_27JUL_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_27JUL_S1_TEST_ID,
+    test: JEE_2022_27JUL_S1_TEST,
+    questions: JEE_2022_27JUL_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_26JUL_S2_TEST_ID,
+    test: JEE_2022_26JUL_S2_TEST,
+    questions: JEE_2022_26JUL_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_26JUL_S1_TEST_ID,
+    test: JEE_2022_26JUL_S1_TEST,
+    questions: JEE_2022_26JUL_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_25JUL_S2_TEST_ID,
+    test: JEE_2022_25JUL_S2_TEST,
+    questions: JEE_2022_25JUL_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_25JUL_S1_TEST_ID,
+    test: JEE_2022_25JUL_S1_TEST,
+    questions: JEE_2022_25JUL_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_29JUN_S2_TEST_ID,
+    test: JEE_2022_29JUN_S2_TEST,
+    questions: JEE_2022_29JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_29JUN_S1_TEST_ID,
+    test: JEE_2022_29JUN_S1_TEST,
+    questions: JEE_2022_29JUN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_28JUN_S2_TEST_ID,
+    test: JEE_2022_28JUN_S2_TEST,
+    questions: JEE_2022_28JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_28JUN_S1_TEST_ID,
+    test: JEE_2022_28JUN_S1_TEST,
+    questions: JEE_2022_28JUN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_27JUN_S2_TEST_ID,
+    test: JEE_2022_27JUN_S2_TEST,
+    questions: JEE_2022_27JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_27JUN_S1_TEST_ID,
+    test: JEE_2022_27JUN_S1_TEST,
+    questions: JEE_2022_27JUN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_26JUN_S2_TEST_ID,
+    test: JEE_2022_26JUN_S2_TEST,
+    questions: JEE_2022_26JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_26JUN_S1_TEST_ID,
+    test: JEE_2022_26JUN_S1_TEST,
+    questions: JEE_2022_26JUN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_25JUN_S2_TEST_ID,
+    test: JEE_2022_25JUN_S2_TEST,
+    questions: JEE_2022_25JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_25JUN_S1_TEST_ID,
+    test: JEE_2022_25JUN_S1_TEST,
+    questions: JEE_2022_25JUN_S1_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_24JUN_S2_TEST_ID,
+    test: JEE_2022_24JUN_S2_TEST,
+    questions: JEE_2022_24JUN_S2_QUESTIONS,
+  },
+  {
+    testId: JEE_2022_24JUN_S1_TEST_ID,
+    test: JEE_2022_24JUN_S1_TEST,
+    questions: JEE_2022_24JUN_S1_QUESTIONS,
+  },
 ];
 
 export const ASSET_IMAGES = {
@@ -550,16 +1676,25 @@ export const LEGACY_DUMMY_PYQ_TEST_IDS = new Set([
   'jee-pyq-2024-s2',
   'jee-adv-pyq-2025-p1',
   'jee-adv-pyq-2024-p2',
+  'jee-full-mock-1',
+  'jee-physics-mechanics',
+  'jee-adv-paper1-mock-1',
+  'jee-adv-math-calculus',
+]);
+
+export const LEGACY_FREE_SERIES_IDS = new Set([
+  'jee-main-starter-free',
+  'jee-adv-diagnostic-free',
 ]);
 
 export const SEED_EXAMS: Exam[] = [
   {
     id: 'jee-main',
-    name: 'JEE Main 2026',
+    name: 'JEE Main 2027',
     shortName: 'JEE Main',
     category: 'JEE Main',
     description:
-      'National entrance assessment for undergraduate engineering programs across NITs, IIITs, and CFTIs covering Physics, Chemistry, and Mathematics on the latest NTA CBT pattern.',
+      'National entrance assessment for 2027 undergraduate engineering admissions across NITs, IIITs, and CFTIs covering Physics, Chemistry, and Mathematics on the latest NTA CBT pattern.',
     subjects: ['Physics', 'Chemistry', 'Mathematics'],
     imageKey: 'stem',
     aspirantCount: 142800,
@@ -567,11 +1702,11 @@ export const SEED_EXAMS: Exam[] = [
   },
   {
     id: 'jee-advanced',
-    name: 'JEE Advanced 2026',
+    name: 'JEE Advanced 2027',
     shortName: 'JEE Advanced',
     category: 'JEE Advanced',
     description:
-      'Premier two-paper IIT entrance examination testing deep analytical mastery, multi-concept synthesis, and mathematical rigor across Physics, Chemistry, and Mathematics.',
+      'Premier two-paper IIT 2027 entrance examination testing deep analytical mastery, multi-concept synthesis, and mathematical rigor across Physics, Chemistry, and Mathematics.',
     subjects: ['Physics', 'Chemistry', 'Mathematics'],
     imageKey: 'aptitude',
     aspirantCount: 68400,
@@ -579,39 +1714,47 @@ export const SEED_EXAMS: Exam[] = [
   },
 ];
 
+export const COMBO_SERIES_ID = 'jee-main-adv-combo-2026';
+
+export function getSeriesCoveredExamIds(
+  series: Pick<TestSeries, 'id' | 'examId' | 'coveredExamIds'>
+): string[] {
+  if (series.coveredExamIds && series.coveredExamIds.length > 0) {
+    return series.coveredExamIds;
+  }
+  if (series.id === COMBO_SERIES_ID) {
+    return ['jee-main', 'jee-advanced'];
+  }
+  return [series.examId];
+}
+
+export function getSeriesExamBadgeLabel(
+  series: Pick<TestSeries, 'id' | 'examId' | 'coveredExamIds'>,
+  exams: Exam[]
+): string {
+  const covered = getSeriesCoveredExamIds(series);
+  if (covered.length > 1) {
+    return 'JEE Main & Advanced';
+  }
+  return exams.find((e) => e.id === series.examId)?.shortName || series.examId;
+}
+
 export const SEED_TEST_SERIES: TestSeries[] = [
   {
     id: 'jee-main-complete-2026',
     examId: 'jee-main',
-    title: 'JEE Main 2026 Complete Mock Series',
+    title: 'JEE Main 2027 Complete Mock Series',
     description:
-      'Full-length NTA pattern CBT mocks plus chapter-wise diagnostic papers with step-by-step derivations and percentile benchmarking.',
-    price: 999,
+      'Complete JEE Main 2027 NTA-pattern preparation featuring 10 full-syllabus CBT mocks (75 Qs, 300 Marks), 15 subject mocks (5 each in Physics, Chemistry, and Maths), and 104 official 2022–2026 shift PYQ papers.',
+    price: 299,
     currency: 'INR',
     isFree: false,
-    totalTests: 24,
+    totalTests: 129,
     highlights: [
-      '15 Full-Length NTA Pattern CBT Mocks',
-      '9 Subject-Wise Precision Tests (PCM)',
-      'Detailed Time-Per-Question & Accuracy Audit',
-    ],
-    featured: true,
-    isPublished: true,
-  },
-  {
-    id: 'jee-main-starter-free',
-    examId: 'jee-main',
-    title: 'JEE Main Foundation Free Series',
-    description:
-      'Diagnostic full mock and core subject drills designed to establish your baseline score and speed before full-syllabus testing.',
-    price: 0,
-    currency: 'INR',
-    isFree: true,
-    totalTests: 6,
-    highlights: [
-      '2 Full-Length Baseline Mock Tests',
-      '3 Subject Drills (Physics, Chemistry, Math)',
-      '2025 Official Shift Papers with Answer Keys',
+      '10 Full-Syllabus NTA Pattern Mocks (75 Qs · 300 Marks)',
+      '15 Subject Mocks (5 Physics · 5 Chemistry · 5 Maths)',
+      '104 Official Shift PYQ Papers (2022–2026) · 8,790+ Qs',
+      'Printable Question Papers, Official Keys & Step Solutions',
     ],
     featured: true,
     isPublished: true,
@@ -619,76 +1762,67 @@ export const SEED_TEST_SERIES: TestSeries[] = [
   {
     id: 'jee-adv-iit-ranker-2026',
     examId: 'jee-advanced',
-    title: 'JEE Advanced 2026 IIT Ranker Series',
+    title: 'JEE Advanced 2027 IIT Ranker Series',
     description:
-      'Paper 1 and Paper 2 simulated IIT-level mock tests engineered around multi-concept problems, rigorous derivations, and negative-marking discipline.',
-    price: 1499,
+      'Complete JEE Advanced 2027 IIT-pattern preparation featuring 5 full-syllabus mocks (51 Qs, 180 Marks), 6 subject mocks (2 each in Physics, Chemistry, and Maths), and 20 official 2017–2026 Paper 1 & Paper 2 PYQs.',
+    price: 299,
     currency: 'INR',
     isFree: false,
-    totalTests: 20,
+    totalTests: 31,
     highlights: [
-      '12 Full-Length Paper 1 & Paper 2 Simulations',
-      '8 Advanced Subject Mastery Drills (PCM)',
-      'All-India Rank Projection & Error Taxonomy',
+      '5 Full-Syllabus IIT Pattern Mocks (51 Qs · 180 Marks)',
+      '6 Subject Mocks (2 Physics · 2 Chemistry · 2 Maths)',
+      '20 Official Paper 1 & 2 PYQs (2017–2026) · 1,056+ Qs',
+      'Single (+3/−1), Multi-Correct (+4/−2) & Numerical (+4/0)',
     ],
     featured: true,
     isPublished: true,
   },
   {
-    id: 'jee-adv-diagnostic-free',
-    examId: 'jee-advanced',
-    title: 'JEE Advanced Starter Free Series',
+    id: COMBO_SERIES_ID,
+    examId: 'jee-main',
+    coveredExamIds: ['jee-main', 'jee-advanced'],
+    title: 'JEE Main + Advanced 2027 Combined Series',
     description:
-      'Free IIT-level benchmark mock and previous-year official papers to evaluate conceptual depth across Physics, Chemistry, and Mathematics.',
-    price: 0,
+      'All-in-one JEE 2027 combo pass unlocking all 129 JEE Main and 31 JEE Advanced tests (160 total): 15 full-syllabus mocks, 21 subject mocks, and 124 official PYQ papers.',
+    price: 499,
     currency: 'INR',
-    isFree: true,
-    totalTests: 4,
+    isFree: false,
+    totalTests: 160,
     highlights: [
-      '1 Full-Length Paper 1 Diagnostic Simulation',
-      '1 Advanced Calculus & Algebra Subject Drill',
-      '2022–2026 Official Paper 1 & Paper 2 PYQs',
+      'All 129 JEE Main Tests (10 Full · 15 Subject · 104 PYQs)',
+      'All 31 JEE Advanced Tests (5 Full · 6 Subject · 20 PYQs)',
+      '160 Timed CBT Papers · 9,846+ Questions & Step Solutions',
+      'Save ₹99 vs purchasing both series separately (₹598 → ₹499)',
     ],
-    featured: false,
+    featured: true,
     isPublished: true,
   },
 ];
 
-export const SEED_TESTS: ExamTest[] = [
+const RAW_SEED_TESTS: ExamTest[] = [
   // ================= JEE MAIN TESTS =================
-  {
-    id: 'jee-full-mock-1',
-    examId: 'jee-main',
-    seriesId: 'jee-main-complete-2026',
-    type: 'mock_full',
-    title: 'JEE Main Full-Length Mock Test 01',
-    durationMinutes: 45,
-    totalMarks: 36,
-    positiveMarks: 4,
-    negativeMarks: 1,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Moderate',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
-  {
-    id: 'jee-physics-mechanics',
-    examId: 'jee-main',
-    seriesId: 'jee-main-starter-free',
-    type: 'mock_subject',
-    title: 'JEE Main Physics: Mechanics & Electromagnetism Drill',
-    subject: 'Physics',
-    durationMinutes: 20,
-    totalMarks: 16,
-    positiveMarks: 4,
-    negativeMarks: 1,
-    sections: ['Physics'],
-    difficulty: 'Challenging',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
+  ...JEE_MAIN_FULL_MOCK_TESTS,
+  ...JEE_MAIN_SUBJECT_MOCK_TESTS,
+  JEE_2026_21JAN_S1_TEST,
+  JEE_2026_21JAN_S2_TEST,
+  JEE_2026_22JAN_S1_TEST,
+  JEE_2026_22JAN_S2_TEST,
+  JEE_2026_23JAN_S1_TEST,
+  JEE_2026_23JAN_S2_TEST,
+  JEE_2026_24JAN_S1_TEST,
+  JEE_2026_24JAN_S2_TEST,
+  JEE_2026_28JAN_S1_TEST,
+  JEE_2026_28JAN_S2_TEST,
+  JEE_2026_02APR_S1_TEST,
+  JEE_2026_02APR_S2_TEST,
+  JEE_2026_04APR_S1_TEST,
+  JEE_2026_04APR_S2_TEST,
+  JEE_2026_05APR_S1_TEST,
+  JEE_2026_05APR_S2_TEST,
+  JEE_2026_06APR_S1_TEST,
+  JEE_2026_06APR_S2_TEST,
+  JEE_2026_08APR_S2_TEST,
   JEE_2025_22JAN_S1_TEST,
   JEE_2025_22JAN_S2_TEST,
   JEE_2025_23JAN_S1_TEST,
@@ -699,6 +1833,15 @@ export const SEED_TESTS: ExamTest[] = [
   JEE_2025_28JAN_S2_TEST,
   JEE_2025_29JAN_S1_TEST,
   JEE_2025_29JAN_S2_TEST,
+  JEE_2025_02APR_S1_TEST,
+  JEE_2025_02APR_S2_TEST,
+  JEE_2025_03APR_S1_TEST,
+  JEE_2025_03APR_S2_TEST,
+  JEE_2025_04APR_S1_TEST,
+  JEE_2025_04APR_S2_TEST,
+  JEE_2025_07APR_S1_TEST,
+  JEE_2025_07APR_S2_TEST,
+  JEE_2025_08APR_S2_TEST,
   JEE_2024_27JAN_S1_TEST,
   JEE_2024_27JAN_S2_TEST,
   JEE_2024_29JAN_S1_TEST,
@@ -719,41 +1862,56 @@ export const SEED_TESTS: ExamTest[] = [
   JEE_2024_08APR_S2_TEST,
   JEE_2024_09APR_S1_TEST,
   JEE_2024_09APR_S2_TEST,
+  JEE_2023_24JAN_S1_TEST,
+  JEE_2023_24JAN_S2_TEST,
+  JEE_2023_25JAN_S1_TEST,
+  JEE_2023_25JAN_S2_TEST,
+  JEE_2023_29JAN_S1_TEST,
+  JEE_2023_29JAN_S2_TEST,
+  JEE_2023_30JAN_S1_TEST,
+  JEE_2023_30JAN_S2_TEST,
+  JEE_2023_31JAN_S1_TEST,
+  JEE_2023_31JAN_S2_TEST,
+  JEE_2023_01FEB_S1_TEST,
+  JEE_2023_01FEB_S2_TEST,
+  JEE_2023_06APR_S1_TEST,
+  JEE_2023_06APR_S2_TEST,
+  JEE_2023_08APR_S1_TEST,
+  JEE_2023_08APR_S2_TEST,
+  JEE_2023_10APR_S1_TEST,
+  JEE_2023_10APR_S2_TEST,
+  JEE_2023_11APR_S1_TEST,
+  JEE_2023_11APR_S2_TEST,
+  JEE_2023_12APR_S1_TEST,
+  JEE_2023_13APR_S1_TEST,
+  JEE_2023_13APR_S2_TEST,
+  JEE_2023_15APR_S1_TEST,
+  JEE_2022_24JUN_S1_TEST,
+  JEE_2022_24JUN_S2_TEST,
+  JEE_2022_25JUN_S1_TEST,
+  JEE_2022_25JUN_S2_TEST,
+  JEE_2022_26JUN_S1_TEST,
+  JEE_2022_26JUN_S2_TEST,
+  JEE_2022_27JUN_S1_TEST,
+  JEE_2022_27JUN_S2_TEST,
+  JEE_2022_28JUN_S1_TEST,
+  JEE_2022_28JUN_S2_TEST,
+  JEE_2022_29JUN_S1_TEST,
+  JEE_2022_29JUN_S2_TEST,
+  JEE_2022_25JUL_S1_TEST,
+  JEE_2022_25JUL_S2_TEST,
+  JEE_2022_26JUL_S1_TEST,
+  JEE_2022_26JUL_S2_TEST,
+  JEE_2022_27JUL_S1_TEST,
+  JEE_2022_27JUL_S2_TEST,
+  JEE_2022_28JUL_S1_TEST,
+  JEE_2022_28JUL_S2_TEST,
+  JEE_2022_29JUL_S1_TEST,
+  JEE_2022_29JUL_S2_TEST,
 
   // ================= JEE ADVANCED TESTS =================
-  {
-    id: 'jee-adv-paper1-mock-1',
-    examId: 'jee-advanced',
-    seriesId: 'jee-adv-iit-ranker-2026',
-    type: 'mock_full',
-    title: 'JEE Advanced 2026 Paper 1 — Full Simulation 01',
-    durationMinutes: 60,
-    totalMarks: 36,
-    positiveMarks: 4,
-    negativeMarks: 2,
-    sections: ['Physics', 'Chemistry', 'Mathematics'],
-    difficulty: 'Challenging',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
-  {
-    id: 'jee-adv-math-calculus',
-    examId: 'jee-advanced',
-    seriesId: 'jee-adv-diagnostic-free',
-    type: 'mock_subject',
-    title: 'JEE Advanced Mathematics: Calculus & Algebra Drill',
-    subject: 'Mathematics',
-    durationMinutes: 25,
-    totalMarks: 16,
-    positiveMarks: 4,
-    negativeMarks: 2,
-    sections: ['Mathematics'],
-    difficulty: 'Challenging',
-    isFree: true,
-    isPopular: true,
-    isPublished: true,
-  },
+  ...JEE_ADV_FULL_MOCK_TESTS,
+  ...JEE_ADV_SUBJECT_MOCK_TESTS,
   JEE_ADV_2026_P1_TEST,
   JEE_ADV_2026_P2_TEST,
   JEE_ADV_2025_P1_TEST,
@@ -764,494 +1922,46 @@ export const SEED_TESTS: ExamTest[] = [
   JEE_ADV_2023_P2_TEST,
   JEE_ADV_2022_P1_TEST,
   JEE_ADV_2022_P2_TEST,
+  JEE_ADV_2021_P1_TEST,
+  JEE_ADV_2021_P2_TEST,
+  JEE_ADV_2020_P1_TEST,
+  JEE_ADV_2020_P2_TEST,
+  JEE_ADV_2019_P1_TEST,
+  JEE_ADV_2019_P2_TEST,
+  JEE_ADV_2018_P1_TEST,
+  JEE_ADV_2018_P2_TEST,
+  JEE_ADV_2017_P1_TEST,
+  JEE_ADV_2017_P2_TEST,
 ];
 
+export const SEED_TESTS: ExamTest[] = RAW_SEED_TESTS.map((t) => ({
+  ...t,
+  isFree: false,
+  seriesId:
+    t.seriesId ||
+    (t.examId === 'jee-advanced' ? 'jee-adv-iit-ranker-2026' : 'jee-main-complete-2026'),
+}));
+
 export const SEED_QUESTIONS: Question[] = [
-  // ================= JEE MAIN: FULL MOCK 01 =================
-  {
-    id: 'q-jee-p1',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Physics',
-    chapter: 'Kinematics',
-    topic: 'Projectile Motion',
-    section: 'Physics',
-    prompt:
-      'A projectile is launched from horizontal ground with speed 20 m/s at an angle of 30° above the horizontal. Taking g = 10 m/s², what is the maximum height reached by the projectile?',
-    options: ['5 m', '10 m', '15 m', '20 m'],
-    correctIndex: 0,
-    explanation:
-      'Maximum height H = (u² sin²θ) / (2g). Substituting u = 20 m/s, sin 30° = 1/2, and g = 10 m/s² gives H = (400 × 0.25) / 20 = 100 / 20 = 5 m.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-p2',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Physics',
-    chapter: 'Electrostatics',
-    topic: 'Capacitors & Energy',
-    section: 'Physics',
-    prompt:
-      'A parallel-plate capacitor of capacitance 4 µF is charged to a potential difference of 50 V and then disconnected from the battery. If the plate separation is then doubled, what is the new electrostatic energy stored?',
-    options: ['2.5 mJ', '5.0 mJ', '10.0 mJ', '20.0 mJ'],
-    correctIndex: 2,
-    explanation:
-      'Because the battery is disconnected, charge Q remains constant. Initial energy U₁ = ½CV² = ½(4×10⁻⁶)(2500) = 5.0 mJ. Doubling plate separation halves C to C/2. Since U = Q²/(2C), U doubles to 10.0 mJ.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-p3',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Physics',
-    chapter: 'Modern Physics',
-    topic: 'Photoelectric Effect',
-    section: 'Physics',
-    prompt:
-      'Light of photon energy 4.6 eV illuminates a metal surface whose work function is 2.1 eV. What is the stopping potential required to halt the fastest emitted photoelectrons?',
-    options: ['1.25 V', '2.50 V', '4.60 V', '6.70 V'],
-    correctIndex: 1,
-    explanation:
-      'By Einstein’s photoelectric equation, eV₀ = hν − φ = 4.6 eV − 2.1 eV = 2.5 eV. Hence the stopping potential V₀ = 2.50 V.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-c1',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Chemical Bonding',
-    topic: 'VSEPR Geometry',
-    section: 'Chemistry',
-    prompt:
-      'Which of the following species possesses a square planar molecular geometry according to VSEPR theory?',
-    options: ['SF₄', 'XeF₄', 'BF₄⁻', 'NH₄⁺'],
-    correctIndex: 1,
-    explanation:
-      'XeF₄ has 4 bonding pairs and 2 lone pairs around Xe (steric number 6, octahedral electron geometry). The two lone pairs occupy axial positions to minimize repulsion, yielding a square planar shape.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-c2',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Chemical Kinetics',
-    topic: 'First-Order Reactions',
-    section: 'Chemistry',
-    prompt:
-      'For a first-order reaction with half-life 20 minutes, how long does it take for 75% of the initial reactant to be consumed?',
-    options: ['30 minutes', '40 minutes', '60 minutes', '80 minutes'],
-    correctIndex: 1,
-    explanation:
-      '75% consumption leaves 25% = (1/2)² of the initial concentration, which corresponds to exactly 2 half-lives. Thus t = 2 × 20 = 40 minutes.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-c3',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Thermodynamics',
-    topic: 'Gibbs Free Energy',
-    section: 'Chemistry',
-    prompt:
-      'A chemical reaction has ΔH = +40 kJ/mol and ΔS = +100 J/(mol·K). Above which temperature does the reaction become thermodynamically spontaneous?',
-    options: ['250 K', '300 K', '400 K', '500 K'],
-    correctIndex: 2,
-    explanation:
-      'Spontaneity requires ΔG = ΔH − TΔS < 0, so T > ΔH / ΔS = 40,000 J / 100 J·K⁻¹ = 400 K.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-m1',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Calculus',
-    topic: 'Definite Integrals',
-    section: 'Mathematics',
-    prompt:
-      'Evaluate the definite integral I = ∫₀^(π/2) [sin x / (sin x + cos x)] dx.',
-    options: ['π/6', 'π/4', 'π/3', 'π/2'],
-    correctIndex: 1,
-    explanation:
-      'Using King’s property f(a + b − x), replacing x with π/2 − x gives I = ∫₀^(π/2) [cos x / (cos x + sin x)] dx. Adding both forms gives 2I = ∫₀^(π/2) 1 dx = π/2, so I = π/4.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-m2',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Matrices & Determinants',
-    topic: 'Eigenvalues & Trace',
-    section: 'Mathematics',
-    prompt:
-      'If A is a 2×2 real matrix with trace 7 and determinant 12, what are the eigenvalues of A?',
-    options: ['2 and 5', '3 and 4', '1 and 6', '−3 and −4'],
-    correctIndex: 1,
-    explanation:
-      'The characteristic equation is λ² − (tr A)λ + det(A) = 0 → λ² − 7λ + 12 = 0 → (λ − 3)(λ − 4) = 0, giving eigenvalues 3 and 4.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-m3',
-    examId: 'jee-main',
-    testId: 'jee-full-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Probability',
-    topic: 'Conditional Probability',
-    section: 'Mathematics',
-    prompt:
-      'Two fair six-sided dice are rolled simultaneously. Given that the sum of the two faces is 8, what is the probability that at least one die shows a 5?',
-    options: ['1/5', '2/5', '1/3', '3/5'],
-    correctIndex: 1,
-    explanation:
-      'Outcomes summing to 8 are (2,6), (3,5), (4,4), (5,3), (6,2) — 5 equally likely cases. Two of them — (3,5) and (5,3) — contain a 5. Thus P = 2/5.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE MAIN: PHYSICS DRILL =================
-  {
-    id: 'q-jee-p4',
-    examId: 'jee-main',
-    testId: 'jee-physics-mechanics',
-    subject: 'Physics',
-    chapter: 'Rotational Motion',
-    topic: 'Moment of Inertia',
-    section: 'Physics',
-    prompt:
-      'A solid sphere and a hollow thin spherical shell of identical mass M and radius R roll without slipping from rest down the same incline. Which reaches the bottom first, and why?',
-    options: [
-      'Solid sphere, because its moment of inertia factor (2/5) is smaller than the shell’s (2/3)',
-      'Hollow shell, because mass concentrated at the rim stores more rotational kinetic energy',
-      'Both reach simultaneously, because acceleration on an incline is independent of mass distribution',
-      'Hollow shell, because friction acts only on the solid sphere',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Linear acceleration down an incline is a = g sin θ / (1 + k²/R²). For a solid sphere k²/R² = 2/5, whereas for a hollow shell k²/R² = 2/3. Smaller k²/R² gives larger acceleration.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-p5',
-    examId: 'jee-main',
-    testId: 'jee-physics-mechanics',
-    subject: 'Physics',
-    chapter: 'Magnetism',
-    topic: 'Lorentz Force',
-    section: 'Physics',
-    prompt:
-      'A proton enters a uniform magnetic field of 0.5 T perpendicular to the field lines with speed v. If the magnetic field is doubled to 1.0 T while speed stays unchanged, the radius of its circular path becomes:',
-    options: ['Four times larger', 'Twice as large', 'Half as large', 'Unchanged'],
-    correctIndex: 2,
-    explanation:
-      'Cyclotron radius r = mv / (qB). Since r is inversely proportional to B, doubling B halves the radius.',
-    difficulty: 'Easy',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-p6',
-    examId: 'jee-main',
-    testId: 'jee-physics-mechanics',
-    subject: 'Physics',
-    chapter: 'Work, Energy & Power',
-    topic: 'Spring Mechanics',
-    section: 'Physics',
-    prompt:
-      'A spring of stiffness k = 200 N/m is compressed by 0.10 m and launches a 0.5 kg block along a frictionless horizontal track. What is the speed of the block upon leaving the spring?',
-    options: ['1.0 m/s', '2.0 m/s', '4.0 m/s', '5.0 m/s'],
-    correctIndex: 1,
-    explanation:
-      'By conservation of mechanical energy, ½kx² = ½mv² → v = x√(k/m) = 0.10 × √(200 / 0.5) = 0.10 × √400 = 0.10 × 20 = 2.0 m/s.',
-    difficulty: 'Easy',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-jee-p7',
-    examId: 'jee-main',
-    testId: 'jee-physics-mechanics',
-    subject: 'Physics',
-    chapter: 'Current Electricity',
-    topic: 'Equivalent Resistance',
-    section: 'Physics',
-    prompt:
-      'Three identical resistors of 12 Ω each are connected to form a closed triangle ABC. What is the equivalent resistance between vertices A and B?',
-    options: ['4 Ω', '6 Ω', '8 Ω', '18 Ω'],
-    correctIndex: 2,
-    explanation:
-      'Between A and B, one 12 Ω resistor is in parallel with the series combination of the other two (12 + 12 = 24 Ω). R_eq = (12 × 24) / (12 + 24) = 288 / 36 = 8 Ω.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE ADVANCED: PAPER 1 FULL SIMULATION 01 =================
-  {
-    id: 'q-adv-p1',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Physics',
-    chapter: 'Rigid Body Dynamics',
-    topic: 'Instantaneous Axis & Impulse',
-    section: 'Physics',
-    prompt:
-      'A uniform rod of mass M and length L lies at rest on a smooth horizontal table. A horizontal impulse J is delivered perpendicular to the rod at one end. What is the distance of the instantaneous center of rotation from the struck end immediately after the impulse?',
-    options: ['L/2', '2L/3', '3L/4', 'L/3'],
-    correctIndex: 1,
-    explanation:
-      'Center of mass velocity v_cm = J/M. Angular velocity ω = (J·L/2) / (ML²/12) = 6J/(ML). For the point at distance x from the CM toward the unstruck end to have zero velocity: v_cm − ωx = 0 → x = v_cm/ω = L/6. Thus distance from the struck end = L/2 + L/6 = 2L/3.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-p2',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Physics',
-    chapter: 'Electromagnetic Induction',
-    topic: 'Motional EMF & Terminal Velocity',
-    section: 'Physics',
-    prompt:
-      'A conducting rod of mass m and length l slides without friction down two vertical conducting rails connected at the top through a resistor R, in a uniform horizontal magnetic field B perpendicular to the rails. What is the terminal velocity of the rod?',
-    options: ['mgR / (B²l²)', 'mgR / (Bl)', '2mgR / (B²l²)', 'mgB²l² / R'],
-    correctIndex: 0,
-    explanation:
-      'At terminal velocity v_T, magnetic braking force balances gravity: BIl = mg. Induced current I = Blv_T / R, so B²l²v_T / R = mg → v_T = mgR / (B²l²).',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-p3',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Physics',
-    chapter: 'Thermodynamics',
-    topic: 'Polytropic Processes',
-    section: 'Physics',
-    prompt:
-      'One mole of a monoatomic ideal gas undergoes a reversible polytropic process governed by PV² = constant. What is the molar heat capacity C of the gas during this process?',
-    options: ['R/2', '3R/2', '5R/2', '−R/2'],
-    correctIndex: 0,
-    explanation:
-      'For a polytropic process PV^n = constant, molar heat capacity C = C_v + R / (1 − n). For a monoatomic ideal gas C_v = 3R/2 and n = 2, giving C = 3R/2 + R/(1 − 2) = 3R/2 − R = R/2.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-c1',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Quantum Structure of Atom',
-    topic: 'Radial & Angular Nodes',
-    section: 'Chemistry',
-    prompt:
-      'For a hydrogen-like atom, how many radial nodes and angular nodes are present in a 4d orbital respectively?',
-    options: ['1 radial, 2 angular', '2 radial, 1 angular', '1 radial, 3 angular', '2 radial, 2 angular'],
-    correctIndex: 0,
-    explanation:
-      'For a 4d orbital, principal quantum number n = 4 and azimuthal quantum number l = 2. Number of radial nodes = n − l − 1 = 4 − 2 − 1 = 1. Number of angular nodes = l = 2.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-c2',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Organic Reaction Mechanisms',
-    topic: 'Stereochemistry & Elimination',
-    section: 'Chemistry',
-    prompt:
-      'Which statement accurately characterizes the stereochemical requirement of a concerted E2 elimination reaction in substituted cyclohexanes?',
-    options: [
-      'The β-hydrogen and leaving group must adopt a trans-diaxial (anti-periplanar) conformation',
-      'The β-hydrogen and leaving group must both occupy equatorial positions',
-      'A planar carbocation intermediate is formed prior to proton abstraction',
-      'The reaction proceeds strictly with syn-coplanar elimination',
-    ],
-    correctIndex: 0,
-    explanation:
-      'Concerted E2 elimination requires an anti-periplanar (180° dihedral) alignment between the C–H and C–LG bonds so the developing π-orbitals overlap smoothly. On a cyclohexane chair, this requires both groups to be trans-diaxial.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-c3',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Chemistry',
-    chapter: 'Ionic Equilibrium',
-    topic: 'Solubility Product & Common Ion',
-    section: 'Chemistry',
-    prompt:
-      'The solubility product K_sp of Ag₂CrO₄ is 4 × 10⁻¹² at 298 K. What is the molar solubility of Ag₂CrO₄ in pure water?',
-    options: ['1 × 10⁻⁴ M', '2 × 10⁻⁴ M', '1 × 10⁻⁶ M', '4 × 10⁻⁴ M'],
-    correctIndex: 0,
-    explanation:
-      'Ag₂CrO₄(s) ⇌ 2Ag⁺ + CrO₄²⁻ gives K_sp = (2s)²(s) = 4s³. Thus 4s³ = 4 × 10⁻¹² → s³ = 10⁻¹² → s = 1 × 10⁻⁴ M.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m1',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Complex Numbers',
-    topic: 'Roots of Unity & Geometry',
-    section: 'Mathematics',
-    prompt:
-      'Let z be a complex number satisfying |z − 3 − 4i| = 2. What is the maximum possible value of |z|?',
-    options: ['5', '7', '9', '√29'],
-    correctIndex: 1,
-    explanation:
-      'The locus is a circle centered at (3, 4) with radius 2. Distance from the origin to the center is √(3² + 4²) = 5. By the triangle inequality, max |z| = 5 + 2 = 7.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m2',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Definite Integration',
-    topic: 'Leibniz Rule',
-    section: 'Mathematics',
-    prompt:
-      'If F(x) = ∫₀^(x²) e^(−t²) dt, what is the value of F′(1)?',
-    options: ['1/e', '2/e', 'e', '2e'],
-    correctIndex: 1,
-    explanation:
-      'By Newton-Leibniz differentiation under the integral sign, F′(x) = e^(−(x²)²) · d(x²)/dx = 2x · e^(−x⁴). Evaluating at x = 1 gives F′(1) = 2(1)e^(−1) = 2/e.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m3',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-paper1-mock-1',
-    subject: 'Mathematics',
-    chapter: 'Matrices & Determinants',
-    topic: 'Cayley-Hamilton Theorem',
-    section: 'Mathematics',
-    prompt:
-      'Let A be a 3×3 invertible matrix with det(A) = 5. What is the value of det(2 · adj(A))?',
-    options: ['50', '100', '200', '250'],
-    correctIndex: 2,
-    explanation:
-      'For an n×n matrix, det(kB) = kⁿ det(B) and det(adj(A)) = (det A)^(n−1). Here n = 3, k = 2: det(2·adj(A)) = 2³ × (det A)² = 8 × 25 = 200.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
-
-  // ================= JEE ADVANCED: MATH DRILL =================
-  {
-    id: 'q-adv-m4',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-math-calculus',
-    subject: 'Mathematics',
-    chapter: 'Limits & Continuity',
-    topic: 'Exponential Indeterminate Forms',
-    section: 'Mathematics',
-    prompt:
-      'Evaluate the limit L = lim(x → 0) (1 + 3x + 2x²)^(1/x).',
-    options: ['e²', 'e³', 'e⁵', 'e⁶'],
-    correctIndex: 1,
-    explanation:
-      'For the 1^∞ form, L = exp(lim(x→0) [(1 + 3x + 2x² − 1) / x]) = exp(lim(x→0) (3 + 2x)) = e³.',
-    difficulty: 'Moderate',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m5',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-math-calculus',
-    subject: 'Mathematics',
-    chapter: 'Application of Derivatives',
-    topic: 'Global Extrema',
-    section: 'Mathematics',
-    prompt:
-      'For x > 0, at what value of x does the function f(x) = x^(1/x) attain its global maximum?',
-    options: ['x = 1', 'x = 2', 'x = e', 'x = π'],
-    correctIndex: 2,
-    explanation:
-      'Taking ln f(x) = (ln x)/x and differentiating gives (1 − ln x)/x² = 0 → ln x = 1 → x = e. Since the derivative changes sign from positive to negative at x = e, f(x) has its global maximum at x = e.',
-    difficulty: 'Moderate',
-    year: 2024,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m6',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-math-calculus',
-    subject: 'Mathematics',
-    chapter: 'Combinatorics',
-    topic: 'Derangements',
-    section: 'Mathematics',
-    prompt:
-      'Five distinct letters are placed randomly into five addressed envelopes, one letter per envelope. In how many ways can NO letter go into its correct envelope?',
-    options: ['24', '44', '45', '60'],
-    correctIndex: 1,
-    explanation:
-      'The number of derangements of n = 5 objects is D₅ = 5! (1 − 1/1! + 1/2! − 1/3! + 1/4! − 1/5!) = 120(1/2 − 1/6 + 1/24 − 1/120) = 60 − 20 + 5 − 1 = 44.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
-  {
-    id: 'q-adv-m7',
-    examId: 'jee-advanced',
-    testId: 'jee-adv-math-calculus',
-    subject: 'Mathematics',
-    chapter: 'Conic Sections',
-    topic: 'Focal Chords of a Parabola',
-    section: 'Mathematics',
-    prompt:
-      'For the parabola y² = 8x, one end of a focal chord is at (8, 8). What is the length of this focal chord?',
-    options: ['12.5', '15', '18', '20'],
-    correctIndex: 0,
-    explanation:
-      'Here 4a = 8 → a = 2. For (at², 2at) = (8, 8), t = 2. The length of a focal chord is a(t + 1/t)² = 2(2 + 1/2)² = 2 × 25/4 = 12.5.',
-    difficulty: 'Challenging',
-    year: 2025,
-    isPublished: true,
-  },
+  ...JEE_2026_21JAN_S1_QUESTIONS,
+  ...JEE_2026_21JAN_S2_QUESTIONS,
+  ...JEE_2026_22JAN_S1_QUESTIONS,
+  ...JEE_2026_22JAN_S2_QUESTIONS,
+  ...JEE_2026_23JAN_S1_QUESTIONS,
+  ...JEE_2026_23JAN_S2_QUESTIONS,
+  ...JEE_2026_24JAN_S1_QUESTIONS,
+  ...JEE_2026_24JAN_S2_QUESTIONS,
+  ...JEE_2026_28JAN_S1_QUESTIONS,
+  ...JEE_2026_28JAN_S2_QUESTIONS,
+  ...JEE_2026_02APR_S1_QUESTIONS,
+  ...JEE_2026_02APR_S2_QUESTIONS,
+  ...JEE_2026_04APR_S1_QUESTIONS,
+  ...JEE_2026_04APR_S2_QUESTIONS,
+  ...JEE_2026_05APR_S1_QUESTIONS,
+  ...JEE_2026_05APR_S2_QUESTIONS,
+  ...JEE_2026_06APR_S1_QUESTIONS,
+  ...JEE_2026_06APR_S2_QUESTIONS,
+  ...JEE_2026_08APR_S2_QUESTIONS,
   ...JEE_2025_22JAN_S1_QUESTIONS,
   ...JEE_2025_22JAN_S2_QUESTIONS,
   ...JEE_2025_23JAN_S1_QUESTIONS,
@@ -1262,6 +1972,15 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_2025_28JAN_S2_QUESTIONS,
   ...JEE_2025_29JAN_S1_QUESTIONS,
   ...JEE_2025_29JAN_S2_QUESTIONS,
+  ...JEE_2025_02APR_S1_QUESTIONS,
+  ...JEE_2025_02APR_S2_QUESTIONS,
+  ...JEE_2025_03APR_S1_QUESTIONS,
+  ...JEE_2025_03APR_S2_QUESTIONS,
+  ...JEE_2025_04APR_S1_QUESTIONS,
+  ...JEE_2025_04APR_S2_QUESTIONS,
+  ...JEE_2025_07APR_S1_QUESTIONS,
+  ...JEE_2025_07APR_S2_QUESTIONS,
+  ...JEE_2025_08APR_S2_QUESTIONS,
   ...JEE_2024_27JAN_S1_QUESTIONS,
   ...JEE_2024_27JAN_S2_QUESTIONS,
   ...JEE_2024_29JAN_S1_QUESTIONS,
@@ -1282,6 +2001,52 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_2024_08APR_S2_QUESTIONS,
   ...JEE_2024_09APR_S1_QUESTIONS,
   ...JEE_2024_09APR_S2_QUESTIONS,
+  ...JEE_2023_24JAN_S1_QUESTIONS,
+  ...JEE_2023_24JAN_S2_QUESTIONS,
+  ...JEE_2023_25JAN_S1_QUESTIONS,
+  ...JEE_2023_25JAN_S2_QUESTIONS,
+  ...JEE_2023_29JAN_S1_QUESTIONS,
+  ...JEE_2023_29JAN_S2_QUESTIONS,
+  ...JEE_2023_30JAN_S1_QUESTIONS,
+  ...JEE_2023_30JAN_S2_QUESTIONS,
+  ...JEE_2023_31JAN_S1_QUESTIONS,
+  ...JEE_2023_31JAN_S2_QUESTIONS,
+  ...JEE_2023_01FEB_S1_QUESTIONS,
+  ...JEE_2023_01FEB_S2_QUESTIONS,
+  ...JEE_2023_06APR_S1_QUESTIONS,
+  ...JEE_2023_06APR_S2_QUESTIONS,
+  ...JEE_2023_08APR_S1_QUESTIONS,
+  ...JEE_2023_08APR_S2_QUESTIONS,
+  ...JEE_2023_10APR_S1_QUESTIONS,
+  ...JEE_2023_10APR_S2_QUESTIONS,
+  ...JEE_2023_11APR_S1_QUESTIONS,
+  ...JEE_2023_11APR_S2_QUESTIONS,
+  ...JEE_2023_12APR_S1_QUESTIONS,
+  ...JEE_2023_13APR_S1_QUESTIONS,
+  ...JEE_2023_13APR_S2_QUESTIONS,
+  ...JEE_2023_15APR_S1_QUESTIONS,
+  ...JEE_2022_24JUN_S1_QUESTIONS,
+  ...JEE_2022_24JUN_S2_QUESTIONS,
+  ...JEE_2022_25JUN_S1_QUESTIONS,
+  ...JEE_2022_25JUN_S2_QUESTIONS,
+  ...JEE_2022_26JUN_S1_QUESTIONS,
+  ...JEE_2022_26JUN_S2_QUESTIONS,
+  ...JEE_2022_27JUN_S1_QUESTIONS,
+  ...JEE_2022_27JUN_S2_QUESTIONS,
+  ...JEE_2022_28JUN_S1_QUESTIONS,
+  ...JEE_2022_28JUN_S2_QUESTIONS,
+  ...JEE_2022_29JUN_S1_QUESTIONS,
+  ...JEE_2022_29JUN_S2_QUESTIONS,
+  ...JEE_2022_25JUL_S1_QUESTIONS,
+  ...JEE_2022_25JUL_S2_QUESTIONS,
+  ...JEE_2022_26JUL_S1_QUESTIONS,
+  ...JEE_2022_26JUL_S2_QUESTIONS,
+  ...JEE_2022_27JUL_S1_QUESTIONS,
+  ...JEE_2022_27JUL_S2_QUESTIONS,
+  ...JEE_2022_28JUL_S1_QUESTIONS,
+  ...JEE_2022_28JUL_S2_QUESTIONS,
+  ...JEE_2022_29JUL_S1_QUESTIONS,
+  ...JEE_2022_29JUL_S2_QUESTIONS,
   ...JEE_ADV_2026_P1_QUESTIONS,
   ...JEE_ADV_2026_P2_QUESTIONS,
   ...JEE_ADV_2025_P1_QUESTIONS,
@@ -1292,6 +2057,16 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_ADV_2023_P2_QUESTIONS,
   ...JEE_ADV_2022_P1_QUESTIONS,
   ...JEE_ADV_2022_P2_QUESTIONS,
+  ...JEE_ADV_2021_P1_QUESTIONS,
+  ...JEE_ADV_2021_P2_QUESTIONS,
+  ...JEE_ADV_2020_P1_QUESTIONS,
+  ...JEE_ADV_2020_P2_QUESTIONS,
+  ...JEE_ADV_2019_P1_QUESTIONS,
+  ...JEE_ADV_2019_P2_QUESTIONS,
+  ...JEE_ADV_2018_P1_QUESTIONS,
+  ...JEE_ADV_2018_P2_QUESTIONS,
+  ...JEE_ADV_2017_P1_QUESTIONS,
+  ...JEE_ADV_2017_P2_QUESTIONS,
 ];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -1450,6 +2225,45 @@ export function isAnswerCorrect(q: Question, answer: number | string | undefined
 }
 
 export function getQuestionsForTest(test: ExamTest, allQuestions: Question[]): Question[] {
+  if (test.questionIds && test.questionIds.length > 0) {
+    const byId = new Map<string, Question>();
+    for (const q of allQuestions) {
+      if (!byId.has(q.id)) byId.set(q.id, q);
+    }
+    const secBNeg = typeof test.sectionBNegativeMarks === 'number' ? test.sectionBNegativeMarks : 0;
+    const isJeeAdv = test.examId === 'jee-advanced';
+    const resolved: Question[] = [];
+    for (const qid of test.questionIds) {
+      const q = byId.get(qid);
+      if (!q) continue;
+      const isNum = q.questionType === 'numerical';
+      const isMulti = q.questionType === 'multi_mcq';
+      if (isJeeAdv) {
+        resolved.push({
+          ...q,
+          section: q.subject,
+          positiveMarks: isNum || isMulti ? 4 : 3,
+          negativeMarks: isNum ? secBNeg : isMulti ? 2 : 1,
+          questionFormatLabel: isNum
+            ? 'Section 3 · Numerical Value (+4 / 0)'
+            : isMulti
+            ? 'Section 2 · One or More Correct (+4 / -2, Partial +1)'
+            : 'Section 1 · Single-Correct MCQ (+3 / -1)',
+        });
+      } else {
+        resolved.push({
+          ...q,
+          section: q.subject,
+          positiveMarks: test.positiveMarks ?? 4,
+          negativeMarks: isNum ? secBNeg : (test.negativeMarks ?? 1),
+          questionFormatLabel: isNum
+            ? 'Section B · Numerical Value (+4 / 0)'
+            : 'Section A · Single Choice MCQ (+4 / -1)',
+        });
+      }
+    }
+    if (resolved.length > 0) return resolved;
+  }
   const direct = allQuestions
     .filter((q) => q.testId === test.id)
     .sort((a, b) => a.id.localeCompare(b.id));

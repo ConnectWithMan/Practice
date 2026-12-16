@@ -269,6 +269,7 @@ export const JM24_27JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Three voltmeters, all having different internal resistances, are joined between nodes A and B such that V₁ and V₂ are in series along the upper branch and V₃ is connected directly in parallel across A and B along the lower branch. When some potential difference is applied across A and B, their readings are V₁, V₂ and V₃. Choose the correct option:',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q13.png',
     options: ['V₁ = V₂', 'V₁ ≠ V₃ − V₂', 'V₁ + V₂ > V₃', 'V₁ + V₂ = V₃'],
     correctIndex: 3,
     explanation:
@@ -387,6 +388,7 @@ export const JM24_27JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic circuit with inputs A and B: the top AND gate receives A directly and B through an inverter (B̅), the bottom AND gate receives A through an inverter (A̅) and B directly, and the outputs of both AND gates feed an OR gate to give output Y. Which truth table (A, B → Y) corresponds to this circuit?',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q19.png',
     options: [
       '(0,0→1), (0,1→0), (1,0→0), (1,1→1)',
       '(0,0→0), (0,1→1), (1,0→1), (1,1→0)',
@@ -555,6 +557,7 @@ export const JM24_27JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A wire loop is formed by two concentric semicircular arcs of radii R₁ = 2π m (lower semicircle) and R₂ = 4π m (upper semicircle) joined by two radial straight segments along their common diameter, carrying a continuous current I = 4 A in the same rotational sense around the common centre O. The magnetic field at O is α × 10⁻⁷ T. The value of α is ____.',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q27.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',

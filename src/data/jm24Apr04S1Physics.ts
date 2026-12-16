@@ -113,6 +113,12 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
       'A straight line with positive acceleration intercept at t = 0 and positive slope',
       'A straight line passing through the origin (0, 0) with constant positive slope',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q05_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q05_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q05_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q05_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Since the pushing force increases linearly with time (F = kt) on a smooth ground, acceleration a = F/m = (k/m)t increases linearly from the origin (0, 0).',
@@ -169,6 +175,7 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements:\nStatement I: When speed of liquid is zero everywhere, pressure difference at any two points depends on equation P₁ − P₂ = ρg(h₂ − h₁).\nStatement II: In a horizontal ventury tube having wider cross-section (P₁, A₁, v₁) and constricted cross-section (P₂, A₂, v₂) with vertical piezometer height difference h (taller column at section 1), 2gh = v₁² − v₂².\nIn the light of the above statements, choose the most appropriate answer from the options given below.',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q08.png',
     options: [
       'Both Statement I and Statement II are correct.',
       'Statement I is correct but Statement II is incorrect.',
@@ -231,6 +238,7 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'P-T diagram of an ideal gas having three different densities ρ₁, ρ₂, ρ₃ (in three different cases) shows three straight lines passing through the origin with slopes in the order slope(ρ₁) > slope(ρ₂) > slope(ρ₃). Which of the following is correct:',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q11.png',
     options: ['ρ₁ > ρ₂', 'ρ₂ < ρ₃', 'ρ₁ = ρ₂ = ρ₃', 'ρ₁ < ρ₂'],
     correctIndex: 0,
     explanation:
@@ -255,6 +263,12 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
       'A rectangular hyperbola decreasing as r increases (KE ∝ 1/r)',
       'A horizontal straight line parallel to the r-axis (KE = constant)',
       'A concave-upward curve starting from the origin (KE ∝ r²)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q12_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q12_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q12_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q12_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -390,6 +404,12 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
       'Two curves starting from the same stopping potential −V₀, rising linearly with sharp bends to saturation currents where I₂ > I₁',
       'Two curves starting from two different stopping potentials on the negative V-axis, with saturation current of I₂ greater than I₁',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q18_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q18_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q18_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q18_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'For the same wavelength (same frequency), the stopping potential −V₀ is identical for both intensities. Higher intensity I₂ > I₁ produces a proportionally larger saturation current with smooth transition.',
@@ -432,6 +452,7 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A network between a left terminal at −6 V and a right terminal at −8 V consists of three parallel branches: the top branch has a 15 Ω resistor; the middle branch has a 10 Ω resistor in series with an ideal diode pointing from left to right; and the bottom branch has a 5 Ω resistor in series with an ideal diode pointing from right to left. The value of net resistance of the network is:',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q20.png',
     options: ['6 Ω', '(5/2) Ω', '(15/4) Ω', '(30/11) Ω'],
     correctIndex: 0,
     explanation:
@@ -551,6 +572,7 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Twelve wires each having resistance 2 Ω are joined to form a cube with top face vertices a–b–c–d (in cyclic order) and corresponding bottom face vertices directly beneath them as h–e–f–g (h below a, e below b, f below c, g below d). A battery of 6 V emf is joined across face-diagonal vertices a and c. The voltage difference between e and f is ______ V.',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',
@@ -571,6 +593,7 @@ export const JM24_04APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'The magnetic field existing in a region is given by B⃗ = 0.2(1 + 2x)k̂ T. A square loop of edge 50 cm carrying 0.5 A current is placed in x − y plane with its edges parallel to the x − y axes, with its bottom-left corner at (2 m, 2 m) so x spans from 2 m to 2.5 m. The magnitude of the net magnetic force experienced by the loop is _____ mN.',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q27.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '50',

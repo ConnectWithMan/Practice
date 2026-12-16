@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   CreditCard,
@@ -13,18 +13,22 @@ import {
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import type { DifficultyLevel, TestType } from '../types/exam';
+import { QuestionMetadataStrip } from '../components/MetadataBar';
+import { getQuestionsForTest, getSeriesExamBadgeLabel } from '../data/seedCatalog';
+import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
+import type {
+  AdminSection,
+  DifficultyLevel,
+  QuestionType,
+  SyllabusTrack,
+  TestType,
+} from '../types/exam';
 
-type AdminSection =
-  | 'overview'
-  | 'exams'
-  | 'series'
-  | 'tests'
-  | 'questions'
-  | 'users'
-  | 'payments';
+interface AdminPanelPageProps {
+  initialSection?: AdminSection;
+}
 
-export function AdminPanelPage() {
+export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
   const {
     user,
     isAdmin,
@@ -51,8 +55,14 @@ export function AdminPanelPage() {
     navigate,
   } = useApp();
 
-  const [section, setSection] = useState<AdminSection>('overview');
+  const [section, setSection] = useState<AdminSection>(initialSection || 'overview');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (initialSection) {
+      setSection(initialSection);
+    }
+  }, [initialSection]);
 
   // Exam Form State
   const [examForm, setExamForm] = useState({
@@ -72,7 +82,7 @@ export function AdminPanelPage() {
     examId: exams[0]?.id || 'jee-main',
     title: '',
     description: '',
-    price: 799,
+    price: 299,
     isFree: false,
     totalTests: 15,
     highlightsText: 'Full-length CBT mocks\nDetailed solutions\nRank analytics',
@@ -86,14 +96,18 @@ export function AdminPanelPage() {
     examId: exams[0]?.id || 'jee-main',
     type: 'mock_full' as TestType,
     title: '',
-    year: 2025,
-    durationMinutes: 45,
-    totalMarks: 100,
+    chapter: '',
+    topic: '',
+    year: 2026,
+    source: '',
+    syllabusTrack: 'JEE Main' as SyllabusTrack,
+    durationMinutes: 180,
+    totalMarks: 300,
     positiveMarks: 4,
     negativeMarks: 1,
     sectionsText: 'Physics, Chemistry, Mathematics',
     difficulty: 'Moderate' as DifficultyLevel,
-    isFree: true,
+    isFree: false,
     isPopular: false,
     isPublished: true,
   });
@@ -107,6 +121,13 @@ export function AdminPanelPage() {
     chapter: 'Kinematics',
     topic: 'Motion in a Plane',
     section: 'Physics',
+    questionType: 'mcq' as QuestionType,
+    positiveMarks: 4,
+    negativeMarks: 1,
+    source: '',
+    year: 2026,
+    syllabusTrack: 'JEE Main & Advanced' as SyllabusTrack,
+    numericalAnswer: '',
     prompt: '',
     opt0: '',
     opt1: '',
@@ -257,7 +278,11 @@ export function AdminPanelPage() {
           examId: testForm.examId,
           type: testForm.type,
           title: testForm.title,
-          year: testForm.type === 'pyq' ? Number(testForm.year) : undefined,
+          chapter: testForm.chapter.trim() || undefined,
+          topic: testForm.topic.trim() || undefined,
+          year: Number(testForm.year) >= 1990 ? Number(testForm.year) : undefined,
+          source: testForm.source.trim() || undefined,
+          syllabusTrack: testForm.syllabusTrack,
           durationMinutes: Number(testForm.durationMinutes),
           totalMarks: Number(testForm.totalMarks),
           positiveMarks: Number(testForm.positiveMarks),
@@ -270,7 +295,7 @@ export function AdminPanelPage() {
         },
         false
       );
-      setTestForm((prev) => ({ ...prev, id: '', title: '' }));
+      setTestForm((prev) => ({ ...prev, id: '', title: '', source: '', chapter: '', topic: '' }));
     } finally {
       setBusy(false);
     }
@@ -278,13 +303,16 @@ export function AdminPanelPage() {
 
   const handleCreateQuestion = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isNum = questionForm.questionType === 'numerical';
     if (
       !questionForm.prompt.trim() ||
-      !questionForm.opt0.trim() ||
-      !questionForm.opt1.trim() ||
-      !questionForm.opt2.trim() ||
-      !questionForm.opt3.trim() ||
-      !questionForm.explanation.trim()
+      !questionForm.explanation.trim() ||
+      (!isNum &&
+        (!questionForm.opt0.trim() ||
+          !questionForm.opt1.trim() ||
+          !questionForm.opt2.trim() ||
+          !questionForm.opt3.trim())) ||
+      (isNum && !questionForm.numericalAnswer.trim())
     ) {
       return;
     }
@@ -299,13 +327,17 @@ export function AdminPanelPage() {
           chapter: questionForm.chapter,
           topic: questionForm.topic,
           section: questionForm.section || questionForm.subject,
+          questionType: questionForm.questionType,
+          positiveMarks: Number(questionForm.positiveMarks),
+          negativeMarks: Number(questionForm.negativeMarks),
+          source: questionForm.source.trim() || undefined,
+          year: Number(questionForm.year) >= 1990 ? Number(questionForm.year) : undefined,
+          syllabusTrack: questionForm.syllabusTrack,
+          numericalAnswer: isNum ? questionForm.numericalAnswer.trim() : undefined,
           prompt: questionForm.prompt,
-          options: [
-            questionForm.opt0,
-            questionForm.opt1,
-            questionForm.opt2,
-            questionForm.opt3,
-          ],
+          options: isNum
+            ? ['Numerical', 'Numerical', 'Numerical', 'Numerical']
+            : [questionForm.opt0, questionForm.opt1, questionForm.opt2, questionForm.opt3],
           correctIndex: Number(questionForm.correctIndex),
           explanation: questionForm.explanation,
           difficulty: questionForm.difficulty,
@@ -320,6 +352,7 @@ export function AdminPanelPage() {
         opt1: '',
         opt2: '',
         opt3: '',
+        numericalAnswer: '',
         explanation: '',
       }));
     } finally {
@@ -517,7 +550,7 @@ export function AdminPanelPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <input
                 required
-                placeholder="Exam Name (e.g., CLAT 2026)"
+                placeholder="Exam Name (e.g., CLAT 2027)"
                 value={examForm.name}
                 onChange={(e) => setExamForm((p) => ({ ...p, name: e.target.value }))}
                 className="fluent-input h-9 px-3 text-[13px]"
@@ -710,7 +743,7 @@ export function AdminPanelPage() {
                       {s.title}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#616161] dark:text-[#ADADAD]">
-                      {s.examId}
+                      {getSeriesExamBadgeLabel(s, exams)}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-[#424242] dark:text-[#D6D6D6]">
                       {s.totalTests}
@@ -850,12 +883,55 @@ export function AdminPanelPage() {
               </div>
             </div>
 
-            <input
-              placeholder="Sections (comma-separated)"
-              value={testForm.sectionsText}
-              onChange={(e) => setTestForm((p) => ({ ...p, sectionsText: e.target.value }))}
-              className="fluent-input w-full h-9 px-3 text-[13px]"
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <input
+                placeholder="Source (e.g., NTA Official PYQ · Shift 1)"
+                value={testForm.source}
+                onChange={(e) => setTestForm((p) => ({ ...p, source: e.target.value }))}
+                className="fluent-input h-9 px-3 text-[13px]"
+              />
+              <input
+                type="number"
+                min={1990}
+                max={2035}
+                placeholder="Year (e.g., 2026)"
+                value={testForm.year}
+                onChange={(e) => setTestForm((p) => ({ ...p, year: Number(e.target.value) }))}
+                className="fluent-input h-9 px-3 text-[13px] font-mono tabular-nums"
+              />
+              <select
+                value={testForm.syllabusTrack}
+                onChange={(e) =>
+                  setTestForm((p) => ({ ...p, syllabusTrack: e.target.value as SyllabusTrack }))
+                }
+                className="fluent-input h-9 px-3 text-[13px]"
+              >
+                <option value="JEE Main">Syllabus: JEE Main</option>
+                <option value="JEE Advanced">Syllabus: JEE Advanced</option>
+                <option value="JEE Main & Advanced">Syllabus: JEE Main &amp; Advanced</option>
+              </select>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <input
+                placeholder="Sections / Subjects (comma-separated)"
+                value={testForm.sectionsText}
+                onChange={(e) => setTestForm((p) => ({ ...p, sectionsText: e.target.value }))}
+                className="fluent-input h-9 px-3 text-[13px]"
+              />
+              <input
+                placeholder="Primary Chapter (optional for full mocks)"
+                value={testForm.chapter}
+                onChange={(e) => setTestForm((p) => ({ ...p, chapter: e.target.value }))}
+                className="fluent-input h-9 px-3 text-[13px]"
+              />
+              <input
+                placeholder="Primary Topic (optional)"
+                value={testForm.topic}
+                onChange={(e) => setTestForm((p) => ({ ...p, topic: e.target.value }))}
+                className="fluent-input h-9 px-3 text-[13px]"
+              />
+            </div>
 
             <button
               type="submit"
@@ -871,43 +947,53 @@ export function AdminPanelPage() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] text-xs text-[#616161] dark:text-[#ADADAD]">
-                  <th className="text-left px-5 py-2.5 font-semibold">Title</th>
-                  <th className="text-left px-4 py-2.5 font-semibold">Type</th>
-                  <th className="text-right px-4 py-2.5 font-semibold">Time</th>
-                  <th className="text-right px-4 py-2.5 font-semibold">Marks</th>
+                  <th className="text-left px-5 py-2.5 font-semibold">Paper &amp; Metadata</th>
+                  <th className="text-left px-4 py-2.5 font-semibold">Source &amp; Syllabus</th>
+                  <th className="text-right px-4 py-2.5 font-semibold">Marking</th>
+                  <th className="text-right px-4 py-2.5 font-semibold">Time / Marks</th>
                   <th className="text-right px-5 py-2.5 font-semibold">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
-                {tests.map((t) => (
-                  <tr
-                    key={t.id}
-                    className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E] transition-colors"
-                  >
-                    <td className="px-5 py-3 font-semibold text-[#242424] dark:text-white">
-                      {t.title}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#616161] dark:text-[#ADADAD]">
-                      {t.type === 'pyq' ? `PYQ ${t.year || ''}` : t.type}
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#424242] dark:text-[#D6D6D6]">
-                      {t.durationMinutes}m
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-[#242424] dark:text-white">
-                      {t.totalMarks}
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => void deleteTest(t.id)}
-                        aria-label={`Delete ${t.title}`}
-                        className="p-1.5 rounded text-[#616161] dark:text-[#ADADAD] hover:text-[#C50F1F] dark:hover:text-[#F1707B] hover:bg-[#FDF3F4] dark:hover:bg-[#3D1B1F] cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {tests.map((t) => {
+                  const meta = resolveTestMetadata(t, exams, getQuestionsForTest(t, questions));
+                  return (
+                    <tr
+                      key={t.id}
+                      className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E] transition-colors"
+                    >
+                      <td className="px-5 py-3">
+                        <p className="font-semibold text-[#242424] dark:text-white">{t.title}</p>
+                        <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                          {meta.examName} · {meta.subjectSummary} · {meta.difficulty} ·{' '}
+                          {meta.questionTypeBreakdown}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#616161] dark:text-[#ADADAD]">
+                        <p className="text-[#242424] dark:text-[#E0E0E0]">{meta.sourceAndYear}</p>
+                        <p className="text-[11px] text-[#0F6CBD] dark:text-[#479EF5]">
+                          {meta.syllabusTrack}
+                        </p>
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-xs text-[#424242] dark:text-[#D6D6D6]">
+                        {meta.markingRule}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#242424] dark:text-white">
+                        {t.durationMinutes}m · {t.totalMarks}
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => void deleteTest(t.id)}
+                          aria-label={`Delete ${t.title}`}
+                          className="p-1.5 rounded text-[#616161] dark:text-[#ADADAD] hover:text-[#C50F1F] dark:hover:text-[#F1707B] hover:bg-[#FDF3F4] dark:hover:bg-[#3D1B1F] cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -941,7 +1027,7 @@ export function AdminPanelPage() {
                 onChange={(e) => setQuestionForm((p) => ({ ...p, testId: e.target.value }))}
                 className="fluent-input h-9 px-3 text-[13px]"
               >
-                <option value="">Practice Pool Only</option>
+                <option value="">Question Bank Only</option>
                 {tests
                   .filter((t) => t.examId === questionForm.examId)
                   .map((t) => (
@@ -996,6 +1082,80 @@ export function AdminPanelPage() {
               />
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+              <select
+                value={questionForm.questionType}
+                onChange={(e) =>
+                  setQuestionForm((p) => ({
+                    ...p,
+                    questionType: e.target.value as QuestionType,
+                  }))
+                }
+                className="fluent-input h-9 px-3 text-[13px]"
+              >
+                <option value="mcq">Single Choice MCQ</option>
+                <option value="multi_mcq">One or More Correct</option>
+                <option value="numerical">Numerical Value</option>
+              </select>
+              <input
+                type="number"
+                step="0.5"
+                min={0}
+                max={20}
+                placeholder="+Marks"
+                value={questionForm.positiveMarks}
+                onChange={(e) =>
+                  setQuestionForm((p) => ({ ...p, positiveMarks: Number(e.target.value) }))
+                }
+                className="fluent-input h-9 px-3 text-[13px] font-mono tabular-nums"
+              />
+              <input
+                type="number"
+                step="0.25"
+                min={0}
+                max={20}
+                placeholder="-Marks"
+                value={questionForm.negativeMarks}
+                onChange={(e) =>
+                  setQuestionForm((p) => ({ ...p, negativeMarks: Number(e.target.value) }))
+                }
+                className="fluent-input h-9 px-3 text-[13px] font-mono tabular-nums"
+              />
+              <input
+                placeholder="PYQ Source (e.g., NTA Shift 1)"
+                value={questionForm.source}
+                onChange={(e) => setQuestionForm((p) => ({ ...p, source: e.target.value }))}
+                className="fluent-input h-9 px-3 text-[13px]"
+              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={1990}
+                  max={2035}
+                  placeholder="Year"
+                  value={questionForm.year}
+                  onChange={(e) =>
+                    setQuestionForm((p) => ({ ...p, year: Number(e.target.value) }))
+                  }
+                  className="fluent-input h-9 px-2.5 text-[13px] font-mono tabular-nums"
+                />
+                <select
+                  value={questionForm.syllabusTrack}
+                  onChange={(e) =>
+                    setQuestionForm((p) => ({
+                      ...p,
+                      syllabusTrack: e.target.value as SyllabusTrack,
+                    }))
+                  }
+                  className="fluent-input h-9 px-2 text-xs"
+                >
+                  <option value="JEE Main & Advanced">Main &amp; Adv</option>
+                  <option value="JEE Main">JEE Main</option>
+                  <option value="JEE Advanced">JEE Adv</option>
+                </select>
+              </div>
+            </div>
+
             <textarea
               required
               rows={2}
@@ -1005,50 +1165,64 @@ export function AdminPanelPage() {
               className="fluent-input w-full px-3 py-2 text-[13px]"
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {questionForm.questionType === 'numerical' ? (
               <input
                 required
-                placeholder="Option A"
-                value={questionForm.opt0}
-                onChange={(e) => setQuestionForm((p) => ({ ...p, opt0: e.target.value }))}
-                className="fluent-input h-9 px-3 text-[13px]"
+                placeholder="Official Numerical Answer (e.g., 42 or 3.14)"
+                value={questionForm.numericalAnswer}
+                onChange={(e) =>
+                  setQuestionForm((p) => ({ ...p, numericalAnswer: e.target.value }))
+                }
+                className="fluent-input w-full sm:max-w-xs h-9 px-3 text-[13px] font-mono"
               />
-              <input
-                required
-                placeholder="Option B"
-                value={questionForm.opt1}
-                onChange={(e) => setQuestionForm((p) => ({ ...p, opt1: e.target.value }))}
-                className="fluent-input h-9 px-3 text-[13px]"
-              />
-              <input
-                required
-                placeholder="Option C"
-                value={questionForm.opt2}
-                onChange={(e) => setQuestionForm((p) => ({ ...p, opt2: e.target.value }))}
-                className="fluent-input h-9 px-3 text-[13px]"
-              />
-              <input
-                required
-                placeholder="Option D"
-                value={questionForm.opt3}
-                onChange={(e) => setQuestionForm((p) => ({ ...p, opt3: e.target.value }))}
-                className="fluent-input h-9 px-3 text-[13px]"
-              />
-            </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <input
+                  required
+                  placeholder="Option A"
+                  value={questionForm.opt0}
+                  onChange={(e) => setQuestionForm((p) => ({ ...p, opt0: e.target.value }))}
+                  className="fluent-input h-9 px-3 text-[13px]"
+                />
+                <input
+                  required
+                  placeholder="Option B"
+                  value={questionForm.opt1}
+                  onChange={(e) => setQuestionForm((p) => ({ ...p, opt1: e.target.value }))}
+                  className="fluent-input h-9 px-3 text-[13px]"
+                />
+                <input
+                  required
+                  placeholder="Option C"
+                  value={questionForm.opt2}
+                  onChange={(e) => setQuestionForm((p) => ({ ...p, opt2: e.target.value }))}
+                  className="fluent-input h-9 px-3 text-[13px]"
+                />
+                <input
+                  required
+                  placeholder="Option D"
+                  value={questionForm.opt3}
+                  onChange={(e) => setQuestionForm((p) => ({ ...p, opt3: e.target.value }))}
+                  className="fluent-input h-9 px-3 text-[13px]"
+                />
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <select
-                value={questionForm.correctIndex}
-                onChange={(e) =>
-                  setQuestionForm((p) => ({ ...p, correctIndex: Number(e.target.value) }))
-                }
-                className="fluent-input h-9 px-3 text-[13px]"
-              >
-                <option value={0}>Correct Answer: Option A</option>
-                <option value={1}>Correct Answer: Option B</option>
-                <option value={2}>Correct Answer: Option C</option>
-                <option value={3}>Correct Answer: Option D</option>
-              </select>
+              {questionForm.questionType !== 'numerical' && (
+                <select
+                  value={questionForm.correctIndex}
+                  onChange={(e) =>
+                    setQuestionForm((p) => ({ ...p, correctIndex: Number(e.target.value) }))
+                  }
+                  className="fluent-input h-9 px-3 text-[13px]"
+                >
+                  <option value={0}>Correct Answer: Option A</option>
+                  <option value={1}>Correct Answer: Option B</option>
+                  <option value={2}>Correct Answer: Option C</option>
+                  <option value={3}>Correct Answer: Option D</option>
+                </select>
+              )}
               <input
                 required
                 placeholder="Step-by-step explanation..."
@@ -1056,7 +1230,9 @@ export function AdminPanelPage() {
                 onChange={(e) =>
                   setQuestionForm((p) => ({ ...p, explanation: e.target.value }))
                 }
-                className="fluent-input sm:col-span-2 h-9 px-3 text-[13px]"
+                className={`fluent-input h-9 px-3 text-[13px] ${
+                  questionForm.questionType === 'numerical' ? 'sm:col-span-3' : 'sm:col-span-2'
+                }`}
               />
             </div>
 
@@ -1073,7 +1249,8 @@ export function AdminPanelPage() {
           <div className="fluent-card overflow-hidden">
             <div className="px-5 py-3.5 bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] flex items-center justify-between gap-4">
               <p className="text-xs font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                {filteredQuestions.length} questions
+                Showing {Math.min(60, filteredQuestions.length)} of {filteredQuestions.length}{' '}
+                questions
               </p>
               <select
                 value={qFilterExam}
@@ -1090,16 +1267,17 @@ export function AdminPanelPage() {
             </div>
 
             <div className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
-              {filteredQuestions.map((q) => (
+              {filteredQuestions.slice(0, 60).map((q) => (
                 <div
                   key={q.id}
                   className="px-5 py-3.5 flex items-start justify-between gap-4 hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E] transition-colors"
                 >
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      {q.examId} · {q.subject} · {q.chapter} · {q.difficulty}
-                    </p>
-                    <p className="mt-1 text-[13px] text-[#242424] dark:text-white line-clamp-2">
+                  <div className="min-w-0 space-y-1">
+                    <QuestionMetadataStrip
+                      meta={resolveQuestionMetadata(q, exams, tests)}
+                      compact
+                    />
+                    <p className="text-[13px] text-[#242424] dark:text-white line-clamp-2">
                       {q.prompt}
                     </p>
                   </div>
@@ -1157,12 +1335,12 @@ export function AdminPanelPage() {
                     </td>
                     <td className="px-4 py-3">
                       <select
-                        value={u.role}
+                        value={u.role || 'student'}
                         onChange={(e) =>
                           void updateUserAdminFields(
                             u.uid,
                             e.target.value as 'student' | 'admin',
-                            u.status
+                            u.status || 'active'
                           )
                         }
                         className="fluent-input h-8 px-2.5 text-xs"
@@ -1173,11 +1351,11 @@ export function AdminPanelPage() {
                     </td>
                     <td className="px-5 py-3">
                       <select
-                        value={u.status}
+                        value={u.status || 'active'}
                         onChange={(e) =>
                           void updateUserAdminFields(
                             u.uid,
-                            u.role,
+                            u.role || 'student',
                             e.target.value as 'active' | 'suspended'
                           )
                         }
@@ -1267,6 +1445,7 @@ export function AdminPanelPage() {
           )}
         </div>
       )}
+
     </div>
   );
 }

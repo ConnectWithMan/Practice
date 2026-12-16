@@ -225,6 +225,7 @@ export const JM24_09APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A capacitor is made of a flat horizontal lower plate of area A and an upper plate having a three-step stair-like structure directly above it. Each stair has area A/3, and the vertical separations of the three stairs from the flat plate are d, 2d, and 3d respectively. The capacitance of the arrangement is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q11.png',
     options: [
       '13 ε₀ A / (17 d)',
       '11 ε₀ A / (18 d)',
@@ -268,6 +269,7 @@ export const JM24_09APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a rectangular resistor network between terminals A and B, going clockwise around the perimeter from A: a 6 Ω resistor leads to the top midpoint P, then 10 Ω to the top-right corner, 5 Ω down to the right midpoint Q, 7 Ω down to the bottom-right corner, 8 Ω left to the bottom midpoint R, 11 Ω left to the bottom-left corner, 4 Ω up to the left midpoint S, and 8 Ω up to terminal B. A zero-resistance vertical wire connects P directly to R, and a separate zero-resistance horizontal wire (passing without contact over the vertical wire) connects S directly to Q. The equivalent resistance between A and B is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q13.png',
     options: ['18 Ω', '19 Ω', '25 Ω', '27 Ω'],
     correctIndex: 1,
     explanation:
@@ -549,6 +551,7 @@ export const JM24_09APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a symmetric bridge circuit ABCD, branch AB has 4 Ω, branch BC has 2 Ω, branch AD has 4 Ω, and branch DC has 2 Ω. Between nodes A and C is a branch containing a 10 V battery in series with a 1 Ω resistor (carrying current I₁). Between nodes B and D lies an outer loop through node E containing a 5 V battery. The current I₁ flowing through the 1 Ω resistor is n/10 A. The value of n is _________.',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '25',

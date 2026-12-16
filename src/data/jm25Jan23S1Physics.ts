@@ -15,6 +15,7 @@ export const JM25_23JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A point charge Q sits at P at distance r to the left of the center of horizontal Dipole 1 (+q on left, −q on right, separation 2a) along its axis, and also at distance r directly above the center of horizontal Dipole 2 (+q on left, −q on right, separation 2a) on its equatorial plane. For Q to experience zero net force, which ratio a/r approximately holds?',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q26.png',
     options: ['a/r ~ 10', 'a/r ~ 20', 'a/r ~ 0.5', 'a/r ~ 3'],
     correctIndex: 3,
     explanation:
@@ -96,6 +97,7 @@ export const JM25_23JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A 6 V battery connects via an ammeter to node C, then through a 4 Ω resistor to node D. From D, one 4 Ω resistor connects directly to the negative rail B, while a parallel branch runs from D through a forward-biased ideal diode to node A and then through another 4 Ω resistor to B. Which observations are correct?\nA. Total resistance is 6 Ω   B. Ammeter current is 1 A   C. Potential across AB is 4 V   D. Potential across CD is 4 V   E. Total resistance is 8 Ω',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q30.png',
     options: ['A, B and D Only', 'A, B and C Only', 'A, C and D Only', 'B, C and E Only'],
     correctIndex: 0,
     explanation:
@@ -358,6 +360,7 @@ export const JM25_23JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An airplane’s velocity–time graph starts at v = 200 m/s at t = 0, rises linearly to v = 400 m/s at t = 2 s, and remains constant at v = 400 m/s for t ≥ 2 s. Find the total distance covered by the airplane in the first 30.5 seconds (in km).',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q43.png',
     options: ['12', '3', '6', '9'],
     correctIndex: 0,
     explanation:
@@ -377,6 +380,7 @@ export const JM25_23JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An initially uncharged air-filled capacitor (plates A and B) is connected in series with a resistor R, an open key, and a 5 V DC battery. At the instant the key is closed, which statements are valid?\nA. No current flows through resistor R.\nB. Current in the connecting wires is maximum.\nC. Potential difference between plates A and B is minimum.\nD. Charge on the capacitor plates is minimum.',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q44.png',
     options: ['A, C Only', 'A, B, D Only', 'C, D Only', 'B, C, D Only'],
     correctIndex: 3,
     explanation:
@@ -435,6 +439,7 @@ export const JM25_23JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A series circuit contains a 12 V battery, a 3 H inductor, and a rheostat R. The sliding contact is pulled outwards so that the current decreases at 8 A/s. At the instant when R = 12 Ω, find the current in the circuit (in A).',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q47.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',

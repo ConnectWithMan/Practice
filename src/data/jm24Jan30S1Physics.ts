@@ -59,6 +59,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'All surfaces shown in the system are assumed to be frictionless and the pulleys and string are light. A 2 kg block lies on a 30° inclined plane and is tied to a light string that runs up the incline over a fixed pulley at the top, goes vertically down around a movable pulley carrying a hanging 4 kg block, and attaches vertically to a fixed ceiling support. The acceleration of the block of mass 2 kg is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q03.png',
     options: ['g', 'g / 3', 'g / 2', 'g / 4'],
     correctIndex: 1,
     explanation:
@@ -78,6 +79,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A particle is placed at point A (height 1 m above the ground) of a frictionless curved track ABC that descends through point B (height 0.5 m above the ground) to the ground and rises to C. It is gently pushed towards the right. The speed of the particle when it reaches point B is: (Take g = 10 m s⁻²)',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q04.png',
     options: ['20 m s⁻¹', '√10 m s⁻¹', '2√10 m s⁻¹', '10 m s⁻¹'],
     correctIndex: 1,
     explanation:
@@ -173,6 +175,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two thermodynamical processes A and B are represented as straight lines passing through the origin on a log P (vertical axis) versus log V (horizontal axis) graph. Line A makes an angle tan⁻¹(γ) with the log V axis, while line B makes an angle of 45° with the log V axis. The molar heat capacities for process A and B are C_A and C_B. The molar heat capacities at constant pressure and constant volume are C_P and C_V, respectively. Choose the correct statement:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q09.png',
     options: [
       'C_P > C_B > C_V',
       'C_A = 0 and C_B = ∞',
@@ -215,6 +218,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A potential divider circuit consists of a 4 V battery connected across a series combination of one 3.3 kΩ resistor followed by seven identical 100 Ω resistors. The output voltage V₀ is measured across the last five 100 Ω resistors in series. The output voltage V₀ is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q11.png',
     options: ['4 V', '2 mV', '0.5 V', '12 mV'],
     correctIndex: 2,
     explanation:
@@ -253,6 +257,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two insulated circular loops A and B of radius a, placed with their planes perpendicular to each other and sharing a common centre O, each carry a current I in the anticlockwise direction. The magnitude of the magnetic induction at the centre O will be:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q13.png',
     options: ['√2 μ₀I / a', 'μ₀I / (2a)', 'μ₀I / (√2 a)', '2μ₀I / a'],
     correctIndex: 2,
     explanation:
@@ -291,6 +296,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Primary coil of a transformer is connected to 220 V AC. Primary and secondary turns of the transformer are 100 and 10 respectively. The secondary coil of the transformer is connected to two series resistances of 15 kΩ and 7 kΩ. The output voltage (V₀) measured across the 7 kΩ resistor is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q15.png',
     options: ['7 V', '15 V', '44 V', '22 V'],
     correctIndex: 0,
     explanation:
@@ -391,6 +397,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A Zener diode of breakdown voltage 10 V is used as a voltage regulator. A 20 V DC supply is connected in series with a 200 Ω resistor to the parallel combination of the reverse-biased Zener diode and a 500 Ω load resistor. The current through the Zener diode is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q20.png',
     options: ['50 mA', '0', '30 mA', '20 mA'],
     correctIndex: 2,
     explanation:
@@ -430,6 +437,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Consider a disc of mass 5 kg, radius 2 m, rotating with angular velocity of 10 rad s⁻¹ about an axis perpendicular to the plane of rotation. An identical disc is kept gently over the rotating disc along the same axis. The energy dissipated so that both the discs continue to rotate together without slipping is _____ J.',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q22.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '250',
@@ -450,6 +458,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       "Three blocks P, Q, and R each have a mass of 3 kg. Blocks P and Q rest on a frictionless horizontal table and are connected by wire A; block Q is connected via wire B passing over a frictionless pulley at the table edge to hanging block R. Each of the wires A and B has cross-sectional area 0.005 cm² and Young's modulus 2 × 10¹¹ N m⁻². Neglecting friction, the longitudinal strain on wire B is _____ × 10⁻⁴. (Take g = 10 m s⁻²)",
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q23.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2',
@@ -510,6 +519,7 @@ export const JM24_30JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two cells are connected in opposition in a single closed loop. Cell E₁ is of 8 V emf and 2 Ω internal resistance; cell E₂ is of 2 V emf and 4 Ω internal resistance. The terminal potential difference of cell E₂ is _____ V.',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '6',

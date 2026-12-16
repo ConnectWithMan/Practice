@@ -283,6 +283,7 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the following aromatic compounds:\n(I) Toluene (C₆H₅−CH₃)\n(II) Benzene (C₆H₆)\n(III) Anisole (C₆H₅−OCH₃)\n(IV) Benzotrifluoride (C₆H₅−CF₃)\nThe correct arrangement for decreasing order of electrophilic substitution for above compounds is:',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q43.png',
     options: [
       '(III) > (I) > (II) > (IV)',
       '(IV) > (I) > (II) > (III)',
@@ -313,6 +314,12 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
       'CH₃−CH(OH)−COOH',
       'CH₃−CO−CH₂CH₃',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s2/q44_opt1.png',
+      undefined,
+      '/assets/jee-main-2024-06apr-s2/q44_opt3.png',
+      '/assets/jee-main-2024-06apr-s2/q44_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'CH₃COOH →(LiAlH₄) CH₃CH₂OH →(PCC) CH₃CHO →(HCN/OH⁻) CH₃CH(OH)CN →(hydrolysis) CH₃CH(OH)COOH (lactic acid).',
@@ -331,11 +338,18 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '1-Chloro-1-cyclohexylpropane (C₆H₁₁−CH(Cl)−CH₂CH₃) is treated with NaOH in H₂O to form major product "A". Product "A" is:',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q45.png',
     options: [
       '1-Propylcyclohexan-1-ol (tertiary alcohol formed via 1,2-hydride shift)',
       '1-Cyclohexylpropan-2-ol',
       '1-Cyclohexylpropan-1-ol',
       '2-Propylcyclohexan-1-ol',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s2/q45_opt1.png',
+      '/assets/jee-main-2024-06apr-s2/q45_opt2.png',
+      '/assets/jee-main-2024-06apr-s2/q45_opt3.png',
+      '/assets/jee-main-2024-06apr-s2/q45_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -355,11 +369,18 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Anisole (C₆H₅−OCH₃) is treated with HNO₃, H₂SO₄ to give major product "A", which is then treated with Br₂ (excess)/Fe to give major product "B". The major products A and B respectively are:',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q46.png',
     options: [
       '4-Nitroanisole and 2,6-dibromo-4-nitroanisole',
       '2-Nitroanisole and 4-bromo-2-nitroanisole',
       '4-Nitroanisole and 2-bromo-4-nitroanisole',
       '2-Nitroanisole and 4,6-dibromo-2-nitroanisole',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s2/q46_opt1.png',
+      '/assets/jee-main-2024-06apr-s2/q46_opt2.png',
+      '/assets/jee-main-2024-06apr-s2/q46_opt3.png',
+      '/assets/jee-main-2024-06apr-s2/q46_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -379,7 +400,14 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the product (A) in the following reaction:\nAniline (C₆H₅NH₂) —[(i) NaNO₂ + HCl, (ii) Cu₂Cl₂, (iii) NaOH, 623 K, 300 atm, (iv) H⁺]→ A',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q47.png',
     options: ['4-Chlorophenol', '4-Chloroaniline', '4-Aminophenol', 'Phenol (C₆H₅OH)'],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s2/q47_opt1.png',
+      '/assets/jee-main-2024-06apr-s2/q47_opt2.png',
+      '/assets/jee-main-2024-06apr-s2/q47_opt3.png',
+      '/assets/jee-main-2024-06apr-s2/q47_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Diazotisation followed by Sandmeyer reaction (Cu₂Cl₂) converts aniline into chlorobenzene. Subsequent Dow process (NaOH at 623 K, 300 atm, then H⁺) yields phenol.',
@@ -441,6 +469,7 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The incorrect statements regarding enzymes are:\n(A) Enzymes are biocatalysts.\n(B) Enzymes are non-specific and can catalyse different kinds of reactions.\n(C) Most enzymes are globular proteins.\n(D) Enzyme - oxidase catalyses the hydrolysis of maltose into glucose.\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q50.png',
     options: ['(B), (C) and (D)', '(B) and (D)', '(A), (B) and (C)', '(B) and (C)'],
     correctIndex: 1,
     explanation:
@@ -580,6 +609,7 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Number of carbocations from the following seven species that are NOT stabilized by hyperconjugation is _______:\n(1) 3-methylpentan-3-yl cation [(C₂H₅)₂C⁺(CH₃)]\n(2) di(tert-butyl)methyl cation [(t-Bu)₂CH⁺]\n(3) methyl cation [CH₃⁺]\n(4) phenyl cation [C₆H₅⁺]\n(5) methoxymethyl cation [⁺CH₂−OCH₃]\n(6) tert-butyl cation [(CH₃)₃C⁺]\n(7) (diethylamino)methyl cation [(C₂H₅)₂N−CH₂⁺]',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q57.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -600,6 +630,7 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       "When 'x' × 10⁻² mL methanol (molar mass = 32 g; density = 0.792 g/cm³) is added to 100 mL water (density = 1 g/cm³), the vapour pressure vs temperature diagram shows pure water freezing at 273.15 K and the methanolic solution freezing at 270.65 K. Then x = ______ (nearest integer). [Given: Molal freezing point depression constant of water at 273.15 K is 1.86 K kg mol⁻¹]",
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q58.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '543',
@@ -640,6 +671,7 @@ export const JM24_06APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Phenetole (C₆H₅−OC₂H₅) is treated with HNO₃, H₂SO₄ to give major product P, which is then treated with 2Br₂, Fe to give major product Q. The ratio of number of oxygen atoms to bromine atoms in the product Q is ______ × 10⁻¹.',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q60.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '15',

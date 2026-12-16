@@ -1,14 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { ASSET_IMAGES } from '../data/seedCatalog';
-import { ResilientImage } from '../components/ResilientImage';
-
-function getExamImage(imageKey?: string): string {
-  if (imageKey === 'medical') return ASSET_IMAGES.medical;
-  if (imageKey === 'aptitude') return ASSET_IMAGES.aptitude;
-  return ASSET_IMAGES.stem;
-}
+import { getSeriesCoveredExamIds } from '../data/seedCatalog';
+import { ExamCardGraphic } from '../components/FeatureGraphics';
 
 export function ExamsPage() {
   const { exams, tests, testSeries, questions, navigate } = useApp();
@@ -43,7 +37,7 @@ export function ExamsPage() {
             Exam Directory
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Select JEE Main or JEE Advanced for full-length mocks, test series, solved PYQ papers, and chapter drills.
+            Select JEE Main 2027 or JEE Advanced 2027 for full-length mocks, test series, solved PYQ papers, and chapter drills.
           </p>
         </div>
 
@@ -111,7 +105,9 @@ export function ExamsPage() {
           {filtered.map((exam) => {
             const mockCount = tests.filter((t) => t.examId === exam.id && t.type !== 'pyq').length;
             const pyqCount = tests.filter((t) => t.examId === exam.id && t.type === 'pyq').length;
-            const seriesCount = testSeries.filter((s) => s.examId === exam.id).length;
+            const seriesCount = testSeries.filter((s) =>
+              getSeriesCoveredExamIds(s).includes(exam.id)
+            ).length;
             const qCount = questions.filter((q) => q.examId === exam.id).length;
 
             return (
@@ -120,12 +116,11 @@ export function ExamsPage() {
                 onClick={() => navigate({ view: 'exam-detail', examId: exam.id })}
                 className="fluent-card-interactive overflow-hidden cursor-pointer flex flex-col group"
               >
-                <div className="aspect-[16/9] bg-[#F0F0F0] dark:bg-[#1F1F1F] overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
-                  <ResilientImage
-                    src={getExamImage(exam.imageKey)}
-                    alt={`${exam.name} overview`}
-                    fallbackTitle={exam.shortName}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                <div className="aspect-[16/9] overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
+                  <ExamCardGraphic
+                    examId={exam.id}
+                    examName={exam.name}
+                    className="w-full h-full group-hover:scale-[1.02] transition-transform duration-200"
                   />
                 </div>
                 <div className="p-5 flex-1 flex flex-col justify-between">

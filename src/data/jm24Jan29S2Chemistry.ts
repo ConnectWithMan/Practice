@@ -15,6 +15,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List I (Spectral Series for Hydrogen) with List II (Spectral Region):\nList I:\nA. Lyman\nB. Balmer\nC. Paschen\nD. Pfund\n\nList II:\nI. Infrared region\nII. UV region\nIII. Infrared region\nIV. Visible region\n\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q31.png',
     options: [
       'A-II, B-III, C-I, D-IV',
       'A-I, B-III, C-II, D-IV',
@@ -81,6 +82,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'According to the IUPAC system, the compound consisting of a cyclohexene ring with an –OH group attached to the carbon adjacent to the double bond (allylic position) is named as:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q34.png',
     options: [
       'Cyclohex-1-en-2-ol',
       '1-Hydroxyhex-2-ene',
@@ -105,6 +107,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The ascending acidity order of the highlighted H atoms in:\nA: HC≡C–H\nB: H₂C=CH–H\nC: (H₃C)₃C–H\nD: H₃C–CH₂–H\nis:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q35.png',
     options: ['C < D < B < A', 'A < B < C < D', 'A < B < D < C', 'D < C < B < A'],
     correctIndex: 0,
     explanation:
@@ -124,6 +127,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List I (Compound) with List II (pK_a value):\nList I:\nA. Ethanol\nB. Phenol\nC. m-Nitrophenol\nD. p-Nitrophenol\n\nList II:\nI. 10.0\nII. 15.9\nIII. 7.1\nIV. 8.3\n\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q36.png',
     options: [
       'A-I, B-II, C-III, D-IV',
       'A-IV, B-I, C-II, D-III',
@@ -153,6 +157,12 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
       '1-(Bromomethylene)-3-bromocyclohexane',
       '1-Methylene-3-bromocyclohexane',
       '1-Methylene-4-bromocyclohexane',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s2/q37_opt1.png',
+      '/assets/jee-main-2024-29jan-s2/q37_opt2.png',
+      '/assets/jee-main-2024-29jan-s2/q37_opt3.png',
+      '/assets/jee-main-2024-29jan-s2/q37_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -317,6 +327,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the sequence of reagents A, B, and C for the multi-step conversion:\nA substituted hydroxy-cyclohexane bearing both a methyl ester (–COOCH₃) and an aldehyde/acetaldehyde side chain is:\n(A) selectively reduced at the ester to give a dialdehyde without affecting the existing –CHO;\n(B) cyclised via intramolecular aldol condensation to form a fused α,β-unsaturated aldehyde ring;\n(C) reduced at the –CHO group (along with acidic dehydration/reduction of the –OH group) to yield the bicyclic hydrocarbon derivative.\nThe reagents A, B, and C are:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q45.png',
     options: [
       'A = LiAlH₄, B = NaOH(aq), C = NH₂–NH₂ / KOH, ethylene glycol',
       'A = LiAlH₄, B = NaOH(alc), C = Zn / HCl',
@@ -346,6 +357,12 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
       'Cyclohexene + Br₂ →(Δ, UV light) 1,2-Dibromocyclohexane (shown as 3,6-dibromo with 1 eq Br₂)',
       'C₂H₅CONH₂ + Br₂ + NaOH → C₂H₅CH₂NH₂ + Na₂CO₃ + NaBr + H₂O',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s2/q46_opt1.png',
+      '/assets/jee-main-2024-29jan-s2/q46_opt2.png',
+      '/assets/jee-main-2024-29jan-s2/q46_opt3.png',
+      undefined,
+    ],
     correctIndex: 1,
     explanation:
       'Option (2) is the standard Markovnikov electrophilic addition of HI to 1-methylcyclohexene via the tertiary carbocation to form 1-iodo-1-methylcyclohexane. Option (1) has wrong carbon count, option (3) shows incorrect allylic dibromination stoichiometry, and option (4) gives an extra carbon instead of Hofmann degradation product C₂H₅NH₂.',
@@ -364,11 +381,18 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Aniline (C₆H₅NH₂) is treated with NaNO₂ and HCl at 0°C, followed by treatment with Cu₂Cl₂ to give product A. Product A is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q47.png',
     options: [
       '2-Chloroaniline',
       'Anilinium chloride (C₆H₅NH₃⁺Cl⁻)',
       'Chlorobenzene (C₆H₅Cl)',
       '1,2-Dichlorobenzene',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s2/q47_opt1.png',
+      '/assets/jee-main-2024-29jan-s2/q47_opt2.png',
+      '/assets/jee-main-2024-29jan-s2/q47_opt3.png',
+      '/assets/jee-main-2024-29jan-s2/q47_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -431,6 +455,7 @@ export const JM24_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List I (Bio Polymer) with List II (Monomer):\nList I:\nA. Starch\nB. Cellulose\nC. Nucleic acid\nD. Protein\n\nList II:\nI. nucleotide\nII. α-glucose\nIII. β-glucose\nIV. α-amino acid\n\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-29jan-s2/q50.png',
     options: [
       'A-II, B-I, C-III, D-IV',
       'A-IV, B-II, C-I, D-III',

@@ -63,6 +63,7 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider four representative elements arranged in a 2×2 block of the periodic table: A′ and B′ lie left-to-right in the upper period, while C′ and D′ lie directly below A′ and B′ respectively in the next period down the group. Which of the following is/are true about A′, B′, C′ and D′?\nA. Order of atomic radii: B′ < A′ < D′ < C′\nB. Order of metallic character: B′ < A′ < D′ < C′\nC. Size of the element: D′ < C′ < B′ < A′\nD. Order of ionic radii: B′⁺ < A′⁺ < D′⁺ < C′⁺\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q33.png',
     options: ['A only', 'A, B and D only', 'A and B only', 'B, C and D only'],
     correctIndex: 1,
     explanation:
@@ -177,6 +178,12 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
       'Ph−CH₂−CH(Br)−CH(Br)−CH₂−CH₃',
       'Ph−CH(Br)−CH(Br)−CH₂−CH₂−CH₃',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q38_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q38_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q38_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q38_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'Numbering a 5-carbon pentane chain from the phenyl-bearing terminal carbon C-1 gives Ph−C(1)H₂−C(2)H(Br)−C(3)H(Br)−C(4)H₂−C(5)H₃, which is 2,3-dibromo-1-phenylpentane.',
@@ -219,11 +226,18 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The major product of the electrophilic addition reaction of 1-methylcyclopentene with D−Cl is:',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q40.png',
     options: [
       '2-chloro-1-deuterio-1-methylcyclopentane (Cl on C2, D and CH₃ on C1)',
       '2-chloro-1-deuterio-1-methylcyclopentane (H and Cl on C2, D and CH₃ on C1)',
       '1-chloro-2-deuterio-1-methylcyclopentane (D and H on C2, CH₃ and Cl on C1)',
       '1,2-dideuterio-1-methylcyclopentane',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q40_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q40_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q40_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q40_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -243,11 +257,18 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify A and B in the following reaction sequence:\nBromobenzene —(Conc. HNO₃)→ A —((i) NaOH, (ii) HCl)→ B',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q41.png',
     options: [
       'A = 1-bromo-2,4,6-trinitrobenzene, B = 2,4,6-trinitrophenol (picric acid)',
       'A = 4-bromonitrobenzene, B = 2-bromo-5-nitrophenol',
       'A = 1-bromo-2,4-dinitrobenzene, B = 4-bromo-3-hydroxyphenol',
       'A = nitrobenzene, B = 3-nitrophenol',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q41_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q41_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q41_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q41_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -352,6 +373,7 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The correct order of reactivity in electrophilic substitution reaction of the following compounds is:\nA = Benzene, B = Toluene (C₆H₅CH₃), C = Chlorobenzene (C₆H₅Cl), D = Nitrobenzene (C₆H₅NO₂)',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q46.png',
     options: ['B > C > A > D', 'D > C > B > A', 'A > B > C > D', 'B > A > C > D'],
     correctIndex: 3,
     explanation:
@@ -371,6 +393,7 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the name reaction:\nBenzene —(CO, HCl / Anhyd. AlCl₃, CuCl)→ Benzaldehyde (C₆H₅CHO)',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q47.png',
     options: [
       'Stephen reaction',
       'Etard reaction',
@@ -395,11 +418,18 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify major product ‘P’ formed in the reaction of benzene with benzoyl chloride (C₆H₅COCl) in the presence of anhydrous AlCl₃:',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q48.png',
     options: [
       '4-phenoxybenzoyl chloride (C₆H₅−O−C₆H₄−COCl)',
       'Acetophenone (C₆H₅−COCH₃)',
       'Benzaldehyde (C₆H₅−CHO)',
       'Benzophenone (C₆H₅−CO−C₆H₅)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q48_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q48_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q48_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q48_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -419,11 +449,18 @@ export const JM24_31JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Sulphanilic acid (p-HO₃S−C₆H₄−NH₂) + NaNO₂ + CH₃COOH → X. Then X reacts with 1-naphthylamine (α-naphthylamine) to form azo-dye Y. The structure of Y is:',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q49.png',
     options: [
       'Bis-azo coupled product with two diazonium units on the naphthalene ring',
       'Bis-azo coupled product with two HO₃S−C₆H₄−N=N− groups on the same ring of 1-naphthylamine',
       'Mono-azo dye coupled at the C-2 (ortho) position of 1-naphthylamine',
       'Mono-azo dye coupled at the C-4 (para) position of 1-naphthylamine: p-HO₃S−C₆H₄−N=N−(4-amino-1-naphthyl)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q49_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q49_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q49_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q49_opt4.png',
     ],
     correctIndex: 3,
     explanation:

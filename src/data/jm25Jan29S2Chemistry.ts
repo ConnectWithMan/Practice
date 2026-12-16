@@ -112,6 +112,12 @@ export const JM25_29JAN_S2_CHEMISTRY: Question[] = [
       'C₆H₅–O–CH₃ (anisole / methoxybenzene)',
       'C₆H₅–CH₂–O–CH₃ (benzyl methyl ether)',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s2/q55_opt1.png',
+      '/assets/jee-main-2025-29jan-s2/q55_opt2.png',
+      '/assets/jee-main-2025-29jan-s2/q55_opt3.png',
+      '/assets/jee-main-2025-29jan-s2/q55_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'In anisole (C₆H₅–O–CH₃), the C(sp²)–O bond between the benzene ring and oxygen has partial double-bond character due to resonance and is not cleaved by HBr. Cleavage occurs at the O–CH₃ bond via SN2 to give phenol (C₆H₅OH) and CH₃Br. The other three ethers/acetals have no oxygen directly attached to the benzene ring.',
@@ -154,6 +160,7 @@ export const JM25_29JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Applications) with List-II (Batteries/Cell):\n(A) Transistors — (I) Anode - Zn/Hg; Cathode - HgO + C\n(B) Hearing aids — (II) Hydrogen fuel cell\n(C) Inverters — (III) Anode - Zn; Cathode - Carbon\n(D) Apollo space ship — (IV) Anode - Pb; Cathode - Pb|PbO₂\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q57.png',
     options: [
       '(A)-(III), (B)-(II), (C)-(IV), (D)-(I)',
       '(A)-(II), (B)-(III), (C)-(IV), (D)-(I)',
@@ -184,6 +191,12 @@ export const JM25_29JAN_S2_CHEMISTRY: Question[] = [
       'A straight line with positive slope starting from the origin into the positive E quadrant (E ∝ +Z)',
       'A concave-up parabola starting from the origin and curving upward in the positive E quadrant (E ∝ +Z²)',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s2/q58_opt1.png',
+      '/assets/jee-main-2025-29jan-s2/q58_opt2.png',
+      '/assets/jee-main-2025-29jan-s2/q58_opt3.png',
+      '/assets/jee-main-2025-29jan-s2/q58_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'For a hydrogen-like species, E_n = −13.6 (Z² / n²) eV. For constant n, E = −k Z² (k > 0), which is a downward-opening parabola in the fourth quadrant (E ≤ 0, Z ≥ 0).',
@@ -207,6 +220,12 @@ export const JM25_29JAN_S2_CHEMISTRY: Question[] = [
       'Benzonitrile → (i) 70% H₂SO₄ → (ii) PCl₅ → (iii) Benzylamine',
       'Aniline → (i) HCl/NaNO₂ → (ii) Toluene',
       'Benzenesulfonic acid → (i) SOCl₂ → (ii) NH₃ → (iii) Benzyl chloride',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s2/q59_opt1.png',
+      '/assets/jee-main-2025-29jan-s2/q59_opt2.png',
+      '/assets/jee-main-2025-29jan-s2/q59_opt3.png',
+      '/assets/jee-main-2025-29jan-s2/q59_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -360,6 +379,12 @@ export const JM25_29JAN_S2_CHEMISTRY: Question[] = [
       'Benzyl bromide (C₆H₅–CH₂–Br)',
       'Triphenylmethyl bromide (Ph₃C–Br)',
       '2-Phenylethyl bromide (C₆H₅–CH₂–CH₂–Br)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s2/q66_opt1.png',
+      '/assets/jee-main-2025-29jan-s2/q66_opt2.png',
+      '/assets/jee-main-2025-29jan-s2/q66_opt3.png',
+      '/assets/jee-main-2025-29jan-s2/q66_opt4.png',
     ],
     correctIndex: 2,
     explanation:

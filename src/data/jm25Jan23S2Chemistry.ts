@@ -15,11 +15,18 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Chlorobenzene reacts with (i) NaOH at 623 K, 300 atm followed by (ii) H⁺ to give [A]. Treating [A] with Na₂Cr₂O₇ / H₂SO₄ produces [B]. Identify [A] and [B] respectively.',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q51.png',
     options: [
       '[A] Benzene, [B] Phenol',
       '[A] Phenol, [B] p-Benzoquinone',
       '[A] Phenol, [B] Sodium phenoxide',
       '[A] Benzene, [B] Cyclohexa-2,4-dien-1-one',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-23jan-s2/q51_opt1.png',
+      '/assets/jee-main-2025-23jan-s2/q51_opt2.png',
+      '/assets/jee-main-2025-23jan-s2/q51_opt3.png',
+      '/assets/jee-main-2025-23jan-s2/q51_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -63,6 +70,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider four rows describing the spontaneity of a reaction:\n(A) ΔH = +, ΔS = −, any T → Non-spontaneous\n(B) ΔH = +, ΔS = +, low T → Spontaneous\n(C) ΔH = −, ΔS = −, low T → Non-spontaneous\n(D) ΔH = −, ΔS = +, any T → Spontaneous\nWhich rows are INCORRECTLY represented?',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q53.png',
     options: ['(B) and (C) only', '(B) and (D) only', '(A) and (D) only', '(A) and (C) only'],
     correctIndex: 0,
     explanation:
@@ -86,6 +94,12 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
       'Rate vs. Time: straight line sloping linearly downward to zero',
       'Reactant Concentration vs. Time: horizontal line parallel to the time axis',
       'Rate vs. Time: exponentially decaying curve approaching zero',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-23jan-s2/q54_opt1.png',
+      '/assets/jee-main-2025-23jan-s2/q54_opt2.png',
+      '/assets/jee-main-2025-23jan-s2/q54_opt3.png',
+      '/assets/jee-main-2025-23jan-s2/q54_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -129,6 +143,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'For carbonyl hydration R₂C=O + H₂O ⇌ R₂C(OH)₂ with equilibrium constant K:\nStatement (I): For formaldehyde (HCHO), K ≈ 2280 because small H substituents facilitate hydration.\nStatement (II): For trichloroacetaldehyde (CCl₃CHO), K ≈ 2000 due to the strong −I effect of the three −Cl atoms.\nChoose the correct option:',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q56.png',
     options: [
       'Both Statement I and Statement II are false',
       'Statement I is true but Statement II is false',
@@ -335,6 +350,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Arrange the following bromides in ascending order of their SN1 solvolysis rate:\n(A) 1-Bromo-1-methylcyclohexane (3° alkyl)\n(B) 1-Bromo-1-phenylcyclohexane (3° monobenzylic)\n(C) Bromodiphenylmethane, Ph₂CHBr (2° dibenzylic)\n(D) 2-Bromo-3-methylbutane (2° alkyl)',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q65.png',
     options: [
       '(C) < (B) < (A) < (D)',
       '(D) < (A) < (B) < (C)',
@@ -383,6 +399,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match each bicyclic diene isomer of C₁₀H₁₄ (List-I) with its reductive ozonolysis product (List-II):\n(A) Bridgehead C=C + C=C in 6-ring + −CH₃ on 5-ring\n(B) Bridgehead C=C + C=C in 5-ring (unsubstituted vinyl) + −CH₃ adjacent on 5-ring\n(C) Bridgehead C=C + C=C in 5-ring + −CH₃ on 6-ring (giving a dialdehyde with −(CH₂)₃− chain)\n(D) Bridgehead C=C + C=C in 5-ring bearing −CH₃ on the alkene carbon\nList-II: (I) Dialdehyde-diketone with −(CH₂)₃− bridge   (II) Keto-aldehyde with terminal −COCH₃ and −(CH₂)₄− bridge   (III) Dialdehyde-diketone with branched −CH₂−CH(CH₃)−CH₂− bridge   (IV) Aldehyde-triketone with −(CH₂)₄− bridge and terminal −CHO',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q67.png',
     options: [
       '(A)-(I), (B)-(IV), (C)-(III), (D)-(II)',
       '(A)-(III), (B)-(II), (C)-(I), (D)-(IV)',
@@ -431,6 +448,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the coordination complexes in which the central metal ion possesses a d⁴ configuration:\n(A) [FeO₄]²⁻   (B) [Mn(CN)₆]³⁻   (C) [Fe(CN)₆]³⁻   (D) Cr₂(O₂CMe)₄(H₂O)₂   (E) [NiF₆]²⁻',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q69.png',
     options: [
       '(B), (C) and (D) only',
       '(C) and (E) only',
@@ -494,6 +512,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'An acyclic hydrocarbon X absorbs 2 moles of H₂ on hydrogenation and upon hot acidic KMnO₄ oxidation yields CH₃COCH₃, CH₃COOH, and CH₃COCH₂CH₂COOH. Find the total number of σ-bonds present in X.',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q72.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '27',
@@ -554,6 +573,7 @@ export const JM25_23JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'p-Ethoxyaniline undergoes (i) NaNO₂/HCl (0–5°C) → (A), followed by coupling with phenol in NaOH and dilute HCl → (B, C₁₄H₁₄N₂O₂), and finally (i) NaOH, (ii) CH₃CH₂Br → major product (C, C₁₆H₁₈N₂O₂). How many sp³ hybridized carbon atoms are present in (C)?',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q75.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '4',

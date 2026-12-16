@@ -87,6 +87,7 @@ export const JM25_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Bob A of a pendulum having massless string of length R is released from 60° to the vertical. At the lowest point it hits another bob B of half the mass (m/2) that is at rest on a frictionless table. Assuming elastic collision, the magnitude of the velocity of bob A after the collision will be (take g as acceleration due to gravity):',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q29.png',
     options: ['(4/3) √(Rg)', '(2/3) √(Rg)', '√(Rg)', '(1/3) √(Rg)'],
     correctIndex: 3,
     explanation:
@@ -159,6 +160,12 @@ export const JM25_29JAN_S1_PHYSICS: Question[] = [
       'A concave-up parabola increasing from the origin (1/K ∝ λ²)',
       'A straight line passing through the origin with positive slope (1/K ∝ λ)',
       'A rectangular hyperbola decreasing asymptotically toward the λ-axis (1/K ∝ 1/λ)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s1/q32_opt1.png',
+      '/assets/jee-main-2025-29jan-s1/q32_opt2.png',
+      '/assets/jee-main-2025-29jan-s1/q32_opt3.png',
+      '/assets/jee-main-2025-29jan-s1/q32_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -246,6 +253,12 @@ export const JM25_29JAN_S1_PHYSICS: Question[] = [
       'A rectangular hyperbola approaching v → +∞ as |u| → f⁺ and approaching v → f asymptotically as |u| → ∞',
       'A concave-down curve decreasing to v = 0 as |u| approaches f',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s1/q36_opt1.png',
+      '/assets/jee-main-2025-29jan-s1/q36_opt2.png',
+      '/assets/jee-main-2025-29jan-s1/q36_opt3.png',
+      '/assets/jee-main-2025-29jan-s1/q36_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'From the lens formula 1/v − 1/u = 1/f with u < 0 and |u| > f, we have v = |u|f / (|u| − f) > 0. As |u| → f⁺, v → +∞ (vertical asymptote at u = −f); as |u| → ∞, v → f⁺ (horizontal asymptote at v = f). This is a rectangular hyperbola in the second quadrant.',
@@ -288,6 +301,7 @@ export const JM25_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic circuit, two inputs A and B are fed simultaneously into both a NAND gate and a NOR gate. The outputs of the NAND gate and the NOR gate are then fed as the two inputs to a final NAND gate producing output Y. The equivalent gate for this circuit is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q38.png',
     options: ['OR gate', 'NAND gate', 'NOT gate', 'AND gate'],
     correctIndex: 0,
     explanation:
@@ -505,6 +519,7 @@ export const JM25_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two light beams fall symmetrically on a transparent material block at points 1 and 2 (separated by d = 4√3 cm) making angles θ₁ and θ₂ with the surface interface respectively, where θ₁ = θ₂ = cos⁻¹(n₂ / 2n₁) and refractive index of the block n₂ > refractive index of the outside medium n₁. After refraction, the two beams intersect at point 3 which lies exactly on the opposite interface of the block. The thickness of the block is ________ cm.',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q48.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '6',

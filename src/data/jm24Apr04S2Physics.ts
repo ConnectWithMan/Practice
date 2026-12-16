@@ -40,6 +40,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A cyclist starts from the point P (top) of a circular ground of radius 2 km and travels clockwise along its circumference through Q (right) and R (bottom) to the point S (left), where P, Q, R, S are the four compass endpoints of two perpendicular diameters. The displacement of the cyclist is:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q02.png',
     options: ['√8 km', '8 km', '6 km', '4 km'],
     correctIndex: 0,
     explanation:
@@ -78,6 +79,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A body of m kg slides from rest along the curve of a vertical circle of radius R from point A (located at 45° above the horizontal diameter) to the lowest point B in a frictionless path. The velocity of the body at B is: (given, R = 14 m, g = 10 m/s² and √2 = 1.4)',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q04.png',
     options: ['16.7 m/s', '19.8 m/s', '10.6 m/s', '21.9 m/s'],
     correctIndex: 3,
     explanation:
@@ -211,6 +213,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In simple harmonic motion of a vertical spring-mass system (spring constant k, block of mass m), the total mechanical energy of given system is E. If mass of oscillating particle P is doubled then the new energy of the system for same amplitude is:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q10.png',
     options: ['E', 'E/√2', '2E', 'E√2'],
     correctIndex: 0,
     explanation:
@@ -287,6 +290,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List I (AC circuits) with List II (Phasor diagrams):\nA. Purely capacitive circuit\nB. Purely inductive circuit\nC. LCR series at resonance\nD. LCR series circuit\nList II:\nI. Current I leads voltage V by 90°\nII. Voltage V and current I are in the same phase\nIII. Voltage V leads current I by phase angle θ (0 < θ < 90°)\nIV. Voltage V leads current I by 90°\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q14.png',
     options: [
       'A-I, B-IV, C-II, D-III',
       'A-IV, B-I, C-II, D-III',
@@ -397,6 +401,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic circuit, inputs A and B are each passed through separate NOT gates, and the outputs of the two NOT gates are fed as inputs to a NAND gate to produce final output Y. Identify the logic gate equivalent to the circuit:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q19.png',
     options: ['NAND-gate', 'AND gate', 'NOR gate', 'OR-gate'],
     correctIndex: 3,
     explanation:
@@ -421,6 +426,12 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
       'A 5 V DC supply with its negative terminal connected through resistor R to the p-side of diode D₁ and n-side grounded (reverse-biased)',
       'A 5 V DC supply with its positive terminal connected through resistor R to the p-side of diode D₂ and n-side grounded (forward-biased)',
       'A diode D₄ and resistor R connected in series across a battery with both ends short-circuited to ground without proper forward-bias return',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s2/q20_opt1.png',
+      '/assets/jee-main-2024-04apr-s2/q20_opt2.png',
+      '/assets/jee-main-2024-04apr-s2/q20_opt3.png',
+      '/assets/jee-main-2024-04apr-s2/q20_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -560,6 +571,7 @@ export const JM24_04APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two parallel long wires carrying upward currents I (left wire) and 2I (right wire) are separated by a distance 2r. Point A lies in the same plane at distance r to the left of the first wire, and point C lies at distance r to the right of the second wire. The ratio of magnetic field at A to the magnetic field produced at C is x/7. The value of x is _____.',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q27.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',

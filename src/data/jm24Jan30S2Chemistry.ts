@@ -86,6 +86,7 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
     section: 'Chemistry',
     questionType: 'mcq',
     prompt: 'IUPAC name of the compound CH₃−CH(NH₂)−CH₂−CN is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q34.png',
     options: [
       '2-Aminopentanenitrile',
       '2-Aminobutanenitrile',
@@ -157,11 +158,18 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '1-Methylcyclohexene undergoes two reactions:\n(i) Treatment with H⁺/H₂O gives product A.\n(ii) Treatment with B₂H₆ followed by H₂O₂, NaOH(aq.) gives product B.\nProducts A and B formed in the above reactions are:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q37.png',
     options: [
       'A = Cyclohexylmethanol, B = 2-(Hydroxymethyl)cyclohexanol',
       'A = 1-Methylcyclohexanol, B = 2-Methylcyclohexanol',
       'A = Cyclohexylmethanol, B = 2-Methylcyclohexanol',
       'A = 2-Methylcyclohexanol, B = 1-Methylcyclohexanol',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s2/q37_opt1.png',
+      '/assets/jee-main-2024-30jan-s2/q37_opt2.png',
+      '/assets/jee-main-2024-30jan-s2/q37_opt3.png',
+      '/assets/jee-main-2024-30jan-s2/q37_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -405,6 +413,7 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt: 'Salicylaldehyde is synthesized from phenol when reacted with:',
     options: ['HCOCl, NaOH', 'CO₂, NaOH', 'CCl₄, NaOH', 'HCCl₃, NaOH'],
+    optionImages: ['/assets/jee-main-2024-30jan-s2/q48_opt1.png', undefined, undefined, undefined],
     correctIndex: 3,
     explanation:
       'In the Reimer-Tiemann reaction, phenol reacts with chloroform (CHCl₃ / HCCl₃) and aqueous NaOH followed by acidification to yield salicylaldehyde (2-hydroxybenzaldehyde).',
@@ -428,6 +437,12 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
       'm-Hydroxybenzaldehyde + m-Hydroxybenzaldehyde',
       'm-Hydroxybenzoate ion + m-Hydroxybenzyl alcohol',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s2/q49_opt1.png',
+      '/assets/jee-main-2024-30jan-s2/q49_opt2.png',
+      '/assets/jee-main-2024-30jan-s2/q49_opt3.png',
+      '/assets/jee-main-2024-30jan-s2/q49_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'm-Chlorobenzaldehyde lacks α-H and undergoes Cannizzaro disproportionation in 50% KOH. Note: According to the official NTA JEE Main 2024 (30 Jan Shift 2) answer key, option (4) (m-hydroxybenzoate + m-hydroxybenzyl alcohol, assuming accompanying substitution of −Cl by −OH) is the designated key.',
@@ -446,11 +461,18 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The products A and B formed in the following reaction scheme are respectively:\nBenzene —(i) conc. HNO₃/conc. H₂SO₄, 323–333 K; (ii) Sn/HCl→ A —(i) NaNO₂, HCl, 273–278 K; (ii) Phenol→ B',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q50.png',
     options: [
       'A = m-Chloronitrobenzene, B = 4-Hydroxy-3′-nitrobiphenyl',
       'A = Aniline, B = 2-Amino-4′-hydroxybiphenyl',
       'A = Aniline, B = p-Hydroxyazobenzene (HO−C₆H₄−N=N−C₆H₅)',
       'A = Aniline, B = o-Hydroxyazobenzene',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s2/q50_opt1.png',
+      '/assets/jee-main-2024-30jan-s2/q50_opt2.png',
+      '/assets/jee-main-2024-30jan-s2/q50_opt3.png',
+      '/assets/jee-main-2024-30jan-s2/q50_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -550,6 +572,7 @@ export const JM24_30JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'The number of geometrical isomers possible for the unsymmetrical diene CHD=CH−CH₂−CH(C₂H₅)−CH=CHD (having two stereogenic C=C double bonds, each bearing H and D at the terminal carbon) is _____.',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q55.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '4',

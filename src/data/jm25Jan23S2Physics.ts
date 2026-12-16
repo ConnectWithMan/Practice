@@ -167,6 +167,7 @@ export const JM25_23JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A 5 V ideal DC battery feeds two parallel branches: each branch contains an ideal forward-biased diode in series with a 20 Ω resistor. Find the total current supplied by the battery.',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q34.png',
     options: ['1.5 A', '0.5 A', '0.25 A', '1.0 A'],
     correctIndex: 1,
     explanation:
@@ -224,6 +225,7 @@ export const JM25_23JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An ideal gas moves along straight segments on a P–V diagram through states A(2V₀, P₀) → B(3V₀, P₀) → C(3V₀, 2P₀) → D(V₀, 2P₀). Calculate the net work done by the gas along path ABCD.',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q37.png',
     options: ['3 P₀V₀', '−4 P₀V₀', '−3 P₀V₀', '4 P₀V₀'],
     correctIndex: 2,
     explanation:
@@ -490,6 +492,7 @@ export const JM25_23JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A 5 V ideal battery is connected across a series combination of a 10 Ω resistor and a 15 Ω resistor, with an 8 µF capacitor connected in parallel across the 10 Ω resistor. Calculate the steady-state charge on the capacitor (in µC).',
+    imageUrl: '/assets/jee-main-2025-23jan-s2/q50.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '16',

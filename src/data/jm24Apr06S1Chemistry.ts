@@ -162,6 +162,7 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt: 'Functional group present in sulphonic acids is:',
     options: ['−SO₄H', '−SO₃H', '−S(=O)−OH', '−SO₂'],
+    optionImages: [undefined, undefined, '/assets/jee-main-2024-06apr-s1/q38_opt3.png', undefined],
     correctIndex: 1,
     explanation: 'Sulphonic acids have the general formula R−SO₃H, so the functional group is −SO₃H.',
     difficulty: 'Easy',
@@ -198,11 +199,18 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given compound (X) is N-phenylcyclohexanecarboxamide (C₆H₅−NH−C(=O)−C₆H₁₁). Which of the following is a metamer of the given compound (X)?',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q40.png',
     options: [
       'N-cyclohexylbenzamide (C₆H₁₁−NH−C(=O)−C₆H₅)',
       'N-phenylbenzamide (C₆H₅−NH−C(=O)−C₆H₅)',
       'N-cyclohexylcyclohexanecarboxamide (C₆H₁₁−NH−C(=O)−C₆H₁₁)',
       '4-(cyclohexylamino)benzaldehyde (OHC−C₆H₄−NH−C₆H₁₁)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s1/q40_opt1.png',
+      '/assets/jee-main-2024-06apr-s1/q40_opt2.png',
+      '/assets/jee-main-2024-06apr-s1/q40_opt3.png',
+      '/assets/jee-main-2024-06apr-s1/q40_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -246,6 +254,7 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'A conductivity cell with two parallel electrodes (1 cm × 1 cm plates separated by 1 cm) is half filled with an infinitely dilute aqueous solution of a weak electrolyte. If volume is doubled by adding more water at constant temperature, the molar conductivity of the cell will:',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q42.png',
     options: [
       'decrease sharply',
       'increase sharply',
@@ -362,6 +371,12 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
       'Sodium 2-methylphenoxide (o-CH₃-C₆H₄-O⁻Na⁺)',
       '2-(dichloromethyl)phenol (o-CHCl₂-C₆H₄-OH)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s1/q47_opt1.png',
+      '/assets/jee-main-2024-06apr-s1/q47_opt2.png',
+      '/assets/jee-main-2024-06apr-s1/q47_opt3.png',
+      '/assets/jee-main-2024-06apr-s1/q47_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'In the Reimer-Tiemann reaction (CHCl₃ + aq. NaOH), electrophilic attack of :CCl₂ on phenoxide ion forms the benzal chloride intermediate o-CHCl₂-C₆H₄-O⁻Na⁺, which hydrolyses in alkali and acidifies to salicylaldehyde.',
@@ -380,6 +395,12 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt: 'Which among the following aldehydes is most reactive towards nucleophilic addition reactions?',
     options: ['C₃H₇−CHO', 'C₂H₅−CHO', 'CH₃−CHO', 'H−CHO'],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s1/q48_opt1.png',
+      '/assets/jee-main-2024-06apr-s1/q48_opt2.png',
+      '/assets/jee-main-2024-06apr-s1/q48_opt3.png',
+      '/assets/jee-main-2024-06apr-s1/q48_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Formaldehyde (H−CHO) has no electron-donating (+I) alkyl groups and minimal steric hindrance at the carbonyl carbon, making it the most reactive towards nucleophilic addition.',
@@ -428,6 +449,12 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
       'Cytosine (4-aminopyrimidin-2(1H)-one)',
       'Adenine (6-aminopurine)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-06apr-s1/q50_opt1.png',
+      '/assets/jee-main-2024-06apr-s1/q50_opt2.png',
+      '/assets/jee-main-2024-06apr-s1/q50_opt3.png',
+      '/assets/jee-main-2024-06apr-s1/q50_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'The four DNA bases are adenine, guanine, cytosine, and thymine. Option (2) incorrectly shows an extra methyl group attached to the C8 carbon of the guanine purine ring.',
@@ -466,6 +493,7 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Number of molecules from the following which can exhibit hydrogen bonding is _______ (nearest integer): CH₃OH, H₂O, C₂H₆, C₆H₆, o-nitrophenol, HF, NH₃.',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q52.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -606,6 +634,7 @@ export const JM24_06APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       '1,4-Cyclohexadiene is subjected to two parallel sequences:\n(Left) (i) Br₂, (ii) alc. KOH (3 eq.) → major product B.\n(Right) (i) Br₂, (ii) EtO⁻Na⁺ (1.0 eq.) → major product A.\nThe total sum of π electrons in product A and product B is _______ (nearest integer).',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q59.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '8',

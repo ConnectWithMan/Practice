@@ -3,9 +3,9 @@ import { useApp } from '../context/AppContext';
 
 const SITE_NAME = 'Famral Practice';
 const LOGO_PATH = '/assets/aistudio/famral_b297effa.webp';
-const DEFAULT_TITLE = 'Famral Practice — JEE Mock Tests, Test Series & PYQs';
+const DEFAULT_TITLE = 'Famral Practice — JEE 2027 Mock Tests, Test Series & PYQs';
 const DEFAULT_DESCRIPTION =
-  'Attempt timed JEE Main & Advanced mock tests, 2025 previous-year papers with official answer keys, topic practice, and score analytics on Famral Practice.';
+  'Attempt timed JEE Main & Advanced 2027 mock tests, official 2017–2026 previous-year papers with answer keys, question bank, and score analytics on Famral Practice.';
 
 function upsertMetaTag(
   attribute: 'name' | 'property',
@@ -71,9 +71,9 @@ export function useDocumentSeo() {
         break;
       }
       case 'exams': {
-        title = 'JEE Main & Advanced Exam Tracks — Famral Practice';
+        title = 'JEE Main & Advanced 2027 Exam Tracks — Famral Practice';
         description =
-          'Explore JEE Main 2026 and JEE Advanced 2026 exam tracks with full-length CBT mocks, official 2025 previous-year papers, and topic-wise practice.';
+          'Explore JEE Main 2027 and JEE Advanced 2027 exam tracks with full-length CBT mocks, official 2017–2026 previous-year papers, and chapter-wise question bank.';
         breadcrumbs.push({ name: 'Exams', item: `${baseUrl}#/exams` });
         pageEntity = {
           '@type': 'ItemList',
@@ -119,10 +119,29 @@ export function useDocumentSeo() {
         }
         break;
       }
-      case 'test-series': {
-        title = 'JEE Main & Advanced Test Series — Famral Practice';
+      case 'mock-tests': {
+        const mockTests = tests.filter((t) => t.type !== 'pyq');
+        title = 'JEE Main & Advanced 2027 Mock Tests — Famral Practice';
         description =
-          'Enroll in curated JEE Main & JEE Advanced CBT mock test series with NTA pattern scoring, percentile benchmarking, and chapter-wise drills.';
+          'Attempt full-syllabus and subject-wise JEE Main 2027 & JEE Advanced 2027 CBT mock tests with NTA marking rules, question papers, and instant score analytics.';
+        breadcrumbs.push({ name: 'Mock Tests', item: `${baseUrl}#/mock-tests` });
+        pageEntity = {
+          '@type': 'ItemList',
+          name: 'JEE Main & Advanced 2027 Mock Tests',
+          numberOfItems: mockTests.length,
+          itemListElement: mockTests.map((mock, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            name: mock.title,
+            url: `${baseUrl}#/test/${mock.id}`,
+          })),
+        };
+        break;
+      }
+      case 'test-series': {
+        title = 'JEE Main & Advanced 2027 Test Series — Famral Practice';
+        description =
+          'Enroll in curated JEE Main & JEE Advanced 2027 CBT mock test series with NTA pattern scoring, percentile benchmarking, and chapter-wise drills.';
         breadcrumbs.push({ name: 'Test Series', item: `${baseUrl}#/test-series` });
         pageEntity = {
           '@type': 'ItemList',
@@ -139,9 +158,9 @@ export function useDocumentSeo() {
       }
       case 'pyqs': {
         const pyqTests = tests.filter((t) => t.type === 'pyq');
-        title = 'JEE Main 2025 Previous Year Papers (PYQs) — Famral Practice';
+        title = 'JEE Main & Advanced Previous Year Papers (2017–2026 PYQs) — Famral Practice';
         description =
-          'Solve official JEE Main 2025 January shift previous-year papers (75 questions each) with NTA CBT interface, verified answer keys, and PDFs.';
+          'Solve official JEE previous-year papers with NTA CBT interface, verified answer keys, and step-by-step solutions.';
         breadcrumbs.push({ name: 'PYQ Archive', item: `${baseUrl}#/pyqs` });
         pageEntity = {
           '@type': 'ItemList',
@@ -157,10 +176,10 @@ export function useDocumentSeo() {
         break;
       }
       case 'practice': {
-        title = 'Chapter-Wise JEE Topic Practice — Famral Practice';
+        title = 'Chapter-Wise JEE Question Bank — Famral Practice';
         description =
-          'Master Physics, Chemistry, and Mathematics with chapter-wise JEE practice questions, instant official solutions, and difficulty filters.';
-        breadcrumbs.push({ name: 'Practice', item: `${baseUrl}#/practice` });
+          'Master Physics, Chemistry, and Mathematics with a chapter-wise JEE question bank, instant official solutions, and difficulty filters.';
+        breadcrumbs.push({ name: 'Question Bank', item: `${baseUrl}#/practice` });
         break;
       }
       case 'test-runner': {
@@ -172,11 +191,11 @@ export function useDocumentSeo() {
             160
           );
           breadcrumbs.push({
-            name: activeTest.type === 'pyq' ? 'PYQ Archive' : 'Exams',
+            name: activeTest.type === 'pyq' ? 'PYQ Archive' : 'Mock Tests',
             item:
               activeTest.type === 'pyq'
                 ? `${baseUrl}#/pyqs`
-                : `${baseUrl}#/exams`,
+                : `${baseUrl}#/mock-tests`,
           });
           breadcrumbs.push({
             name: activeTest.title,
@@ -194,6 +213,19 @@ export function useDocumentSeo() {
             isAccessibleForFree: activeTest.isFree,
             inLanguage: 'en-IN',
           };
+        }
+        break;
+      }
+      case 'mock-paper': {
+        const mockTest = tests.find((t) => t.id === route.testId);
+        if (mockTest) {
+          title = `${mockTest.title} Question Paper & Solutions — ${SITE_NAME}`;
+          description = `View and print ${mockTest.title} (${mockTest.durationMinutes} min, ${mockTest.totalMarks} marks) in official NTA pattern with verified answers and solutions.`.slice(
+            0,
+            160
+          );
+          breadcrumbs.push({ name: 'Mock Tests', item: `${baseUrl}#/mock-tests` });
+          breadcrumbs.push({ name: mockTest.title, item: `${baseUrl}#/paper/${mockTest.id}` });
         }
         break;
       }

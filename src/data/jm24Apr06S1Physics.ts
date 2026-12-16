@@ -235,6 +235,7 @@ export const JM24_06APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'The value of unknown resistance (x) for which the potential difference between B and D will be zero in the Wheatstone bridge arrangement ABCD powered by 14.5 V across A and C is: (Branch AB has 24 Ω in parallel with two 12 Ω resistors in series; branch BC has two 1 Ω resistors in parallel; branch DC has 0.5 Ω; branch AD has x Ω in series with two 12 Ω resistors in parallel)',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q12.png',
     options: ['3 Ω', '42 Ω', '9 Ω', '6 Ω'],
     correctIndex: 3,
     explanation:
@@ -254,6 +255,7 @@ export const JM24_06APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An element Δl = Δx î is placed at the origin and carries a large current I = 10 A. The magnetic field at point P on the y-axis at a distance of 0.5 m from the element Δx of 1 cm length is:',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q13.png',
     options: ['4 × 10⁻⁸ T', '10 × 10⁻⁸ T', '8 × 10⁻⁸ T', '12 × 10⁻⁸ T'],
     correctIndex: 0,
     explanation:
@@ -373,6 +375,7 @@ export const JM24_06APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A logic circuit takes inputs A and B: input A passes through a NOT gate to produce Ā, while A and B enter an AND gate to produce A·B; both outputs Ā and A·B then feed into an OR gate to give output Y. The correct truth table (A, B → Y) for this logic circuit is:',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q19.png',
     options: [
       '(0,0)→1, (0,1)→1, (1,0)→0, (1,1)→1',
       '(0,0)→0, (0,1)→1, (1,0)→0, (1,1)→1',
@@ -496,6 +499,7 @@ export const JM24_06APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Three infinitely long charged thin sheets are placed parallel to the y-z plane at x = −a (surface charge density −σ), x = a (surface charge density −2σ), and x = 3a (surface charge density +σ). Point P lies in the region between x = a and x = 3a. The magnitude of electric field at point P is xσ/ε₀. The value of x is _______ (all quantities are measured in SI units).',
+    imageUrl: '/assets/jee-main-2024-06apr-s1/q25.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2',

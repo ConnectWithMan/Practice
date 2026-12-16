@@ -1,16 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Clock,
+  Download,
+  Lock,
   MinusCircle,
+  Printer,
   RotateCcw,
+  TrendingUp,
   XCircle,
 } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -29,6 +37,17 @@ import {
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
+import { QuestionMetadataStrip, TestMetadataStrip } from '../components/MetadataBar';
+import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
+import {
+  analyzeAttemptPerformance,
+  ChapterMasteryStatus,
+  formatSecondsShort,
+  QuestionTimingPoint,
+} from '../utils/performanceAnalytics';
+import { downloadScorecardPdf } from '../utils/scorecardPdf';
+import { EnrollModal } from '../components/EnrollModal';
+import type { TestSeries } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -42,11 +61,101 @@ function formatDuration(seconds: number): string {
   return `${m}m ${String(s).padStart(2, '0')}s`;
 }
 
+function renderStatusBadge(status: ChapterMasteryStatus) {
+  if (status === 'Strong') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+        <span>Strong</span>
+      </span>
+    );
+  }
+  if (status === 'Developing') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#BC4B09] dark:text-[#F4A261]">
+        <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+        <span>Developing</span>
+      </span>
+    );
+  }
+  if (status === 'Weak') {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C50F1F] dark:text-[#F1707B]">
+        <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+        <span>Weak</span>
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
+      <MinusCircle className="w-3.5 h-3.5 shrink-0" />
+      <span>Unattempted</span>
+    </span>
+  );
+}
+
+interface CustomTimingTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: QuestionTimingPoint }>;
+}
+
+function TimingTooltip({ active, payload }: CustomTimingTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+  const pt = payload[0].payload;
+  const outcomeLabel =
+    pt.outcome === 'correct'
+      ? 'Correct'
+      : pt.outcome === 'incorrect'
+      ? 'Incorrect'
+      : 'Skipped';
+  const outcomeColor =
+    pt.outcome === 'correct'
+      ? 'text-[#107C10] dark:text-[#54B054]'
+      : pt.outcome === 'incorrect'
+      ? 'text-[#C50F1F] dark:text-[#F1707B]'
+      : 'text-[#616161] dark:text-[#ADADAD]';
+
+  return (
+    <div className="rounded border border-[#D1D1D1] dark:border-[#424242] bg-white dark:bg-[#242424] px-3 py-2 shadow-md text-xs space-y-0.5 max-w-[240px]">
+      <p className="font-semibold text-[#242424] dark:text-white">
+        {pt.label} · {pt.subject}
+      </p>
+      <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] truncate">
+        {pt.chapter}
+      </p>
+      <div className="pt-1 flex items-center justify-between gap-3 font-mono tabular-nums">
+        <span className={`font-sans font-semibold ${outcomeColor}`}>{outcomeLabel}</span>
+        <span className="font-semibold text-[#242424] dark:text-white">
+          {formatSecondsShort(pt.seconds)}
+        </span>
+      </div>
+      <p className="font-mono text-[11px] text-[#616161] dark:text-[#ADADAD]">
+        Marks: {pt.marksAwarded > 0 ? `+${pt.marksAwarded}` : pt.marksAwarded} · {pt.difficulty}
+      </p>
+    </div>
+  );
+}
+
 export function ResultsPage({ attemptId }: ResultsPageProps) {
-  const { attempts, tests, questions, user, signInWithGoogle, navigate } = useApp();
+  const {
+    attempts,
+    exams,
+    tests,
+    questions,
+    user,
+    profile,
+    signInWithGoogle,
+    navigate,
+    hasTestAccess,
+    getSeriesForTest,
+    showToast,
+  } = useApp();
   const [reviewFilter, setReviewFilter] = useState<
     'all' | 'correct' | 'incorrect' | 'unanswered' | 'marked'
   >('all');
+  const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const attempt = attempts.find((a) => a.id === attemptId);
   const test = attempt ? tests.find((t) => t.id === attempt.testId) : undefined;
@@ -55,45 +164,15 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     [test, questions]
   );
 
-  const sectionAnalytics = useMemo(() => {
-    if (!attempt) return [];
-    const map = new Map<
-      string,
-      { section: string; correct: number; incorrect: number; unanswered: number; timeSec: number }
-    >();
+  const testMeta = useMemo(
+    () => (test ? resolveTestMetadata(test, exams, testQuestions) : null),
+    [test, exams, testQuestions]
+  );
 
-    for (const q of testQuestions) {
-      const entry = map.get(q.section) || {
-        section: q.section,
-        correct: 0,
-        incorrect: 0,
-        unanswered: 0,
-        timeSec: 0,
-      };
-      const chosen = attempt.answers[q.id];
-      if (!isQuestionAnswered(chosen)) entry.unanswered += 1;
-      else if (isAnswerCorrect(q, chosen)) entry.correct += 1;
-      else entry.incorrect += 1;
-      entry.timeSec += attempt.questionTimes[q.id] || 0;
-      map.set(q.section, entry);
-    }
-
-    return Array.from(map.values()).map((row) => {
-      const attempted = row.correct + row.incorrect;
-      return {
-        ...row,
-        accuracy: attempted > 0 ? Math.round((row.correct / attempted) * 100) : 0,
-      };
-    });
-  }, [attempt, testQuestions]);
-
-  const timeChartData = useMemo(() => {
-    if (!attempt) return [];
-    return testQuestions.map((q, idx) => ({
-      label: `Q${idx + 1}`,
-      seconds: attempt.questionTimes[q.id] || 0,
-    }));
-  }, [attempt, testQuestions]);
+  const analysis = useMemo(
+    () => (attempt ? analyzeAttemptPerformance(attempt, test, testQuestions) : null),
+    [attempt, test, testQuestions]
+  );
 
   const filteredQuestions = useMemo(() => {
     if (!attempt) return [];
@@ -102,13 +181,24 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
       if (reviewFilter === 'correct') return isAnswerCorrect(q, chosen);
       if (reviewFilter === 'incorrect')
         return isQuestionAnswered(chosen) && !isAnswerCorrect(q, chosen);
-      if (reviewFilter === 'unanswered') return !isQuestionAnswered(chosen);
+      if (reviewFilter === 'unanswered') return !isQuestionAnswered(chosen) && !q.isDropped;
       if (reviewFilter === 'marked') return attempt.markedIds.includes(q.id);
       return true;
     });
   }, [attempt, testQuestions, reviewFilter]);
 
-  if (!attempt) {
+  const chapterSubjects = useMemo(() => {
+    if (!analysis) return ['All'];
+    return ['All', ...Array.from(new Set(analysis.chapters.map((c) => c.subject)))];
+  }, [analysis]);
+
+  const visibleChapters = useMemo(() => {
+    if (!analysis) return [];
+    if (chapterSubjectFilter === 'All') return analysis.chapters;
+    return analysis.chapters.filter((c) => c.subject === chapterSubjectFilter);
+  }, [analysis, chapterSubjectFilter]);
+
+  if (!attempt || !analysis) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-12 text-center">
         <div className="fluent-card p-8">
@@ -130,139 +220,268 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     );
   }
 
+  const { summary, subjects, weakChapters, strongChapters, questionTimings } = analysis;
+
+  const candidateName = profile?.displayName || user?.displayName || undefined;
+  const candidateEmail = user?.email || undefined;
+
+  const handleDownloadPdf = () => {
+    if (isExportingPdf) return;
+    setIsExportingPdf(true);
+    try {
+      downloadScorecardPdf({
+        attempt,
+        test,
+        testMeta,
+        testQuestions,
+        analysis,
+        candidateName,
+        candidateEmail,
+      });
+      showToast('Formatted scorecard PDF downloaded.', 'success');
+    } catch {
+      showToast('Could not generate PDF. Try Print Scorecard instead.', 'error');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  const handlePrintScorecard = () => {
+    window.print();
+  };
+
   return (
     <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'dashboard' })}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to My Dashboard</span>
-          </button>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
-            {attempt.testTitle}
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Score report, section breakdown, time per question audit, and complete solutions.
-          </p>
+      {/* Header + Test Metadata */}
+      <div className="fluent-card p-5 space-y-4 print-avoid-break">
+        <div className="hidden print:flex items-center justify-between pb-2.5 border-b border-[#E0E0E0] text-xs">
+          <span className="font-bold text-[#0F6CBD]">
+            Famral Practice · Official Exam Scorecard
+          </span>
+          <span className="font-mono text-[#616161]">
+            {candidateName ? `${candidateName} · ` : ''}
+            {new Date().toLocaleDateString('en-IN', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            })}
+          </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate({ view: 'test-runner', testId: attempt.testId })}
-          className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Re-attempt Test</span>
-        </button>
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'dashboard', tab: 'analysis' })}
+              className="print:hidden inline-flex items-center gap-1.5 text-xs font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Performance Dashboard</span>
+            </button>
+            <h1 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
+              {attempt.testTitle}
+            </h1>
+            <p className="mt-0.5 text-xs text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+              Completed in {formatDuration(attempt.elapsedSeconds)}
+              {test ? ` of ${test.durationMinutes}m` : ''} · {summary.totalQuestions} questions ·{' '}
+              {summary.attemptRate}% attempted
+            </p>
+          </div>
+
+          <div className="print:hidden flex flex-wrap items-center gap-2 shrink-0">
+            {!user && (
+              <button
+                type="button"
+                onClick={() => void signInWithGoogle()}
+                className="fluent-btn-secondary px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Sign In to Save Report
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={isExportingPdf}
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>{isExportingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePrintScorecard}
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Scorecard</span>
+            </button>
+            {!test || hasTestAccess(test) ? (
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'test-runner', testId: attempt.testId })}
+                className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Re-attempt Test</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  const req = getSeriesForTest(test);
+                  if (req) setEnrollingSeries(req);
+                  else navigate({ view: 'test-series' });
+                }}
+                className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>
+                  Unlock · ₹{(getSeriesForTest(test)?.price ?? 299).toLocaleString()}
+                </span>
+              </button>
+            )}
+          </div>
+          <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
+        </div>
+
+        {test && testMeta && (
+          <TestMetadataStrip meta={testMeta} durationMinutes={test.durationMinutes} />
+        )}
       </div>
 
-      {!user && (
-        <div className="p-4 rounded-lg bg-[#EBF3FC] dark:bg-[#0E2A47] border border-[#B4D6FA] dark:border-[#1E4E79] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs sm:text-sm text-[#0F548C] dark:text-[#CFE4FA]">
-            You completed this test in a guest session. Sign in with Google to save future performance reports permanently.
-          </p>
-          <button
-            type="button"
-            onClick={() => void signInWithGoogle()}
-            className="fluent-btn-primary px-3.5 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Sign In with Google
-          </button>
-        </div>
-      )}
-
-      {/* KPI Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* 1. Test Scores & Accuracy KPI Strip */}
+      <section className="grid grid-cols-2 lg:grid-cols-5 gap-3 print-avoid-break" aria-label="Score and accuracy metrics">
         <div className="fluent-card p-4">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Total Score</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {attempt.score}
-            <span className="text-sm font-normal text-[#8A8A8A]">/{attempt.maxScore}</span>
+          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Net Score</p>
+          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
+            {summary.netScore}
+            <span className="text-xs font-normal text-[#616161] dark:text-[#ADADAD]">
+              {' '}
+              / {summary.maxScore}
+            </span>
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+            {summary.scorePercent}% · <span className="text-[#107C10] dark:text-[#54B054]">+{summary.grossPositiveMarks}</span>
+            {' / '}
+            <span className="text-[#C50F1F] dark:text-[#F1707B]">-{summary.negativeMarksLost}</span>
           </p>
         </div>
+
         <div className="fluent-card p-4">
           <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Accuracy</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#107C10] dark:text-[#54B054]">
-            {attempt.accuracy}%
+            {summary.accuracy}%
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+            {summary.correctCount} right of {summary.correctCount + summary.incorrectCount} attempted
           </p>
         </div>
+
         <div className="fluent-card p-4">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Estimated Percentile</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
-            {attempt.percentile}%
+          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Response Split</p>
+          <p className="mt-1 font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white">
+            <span className="text-[#107C10] dark:text-[#54B054]">{summary.correctCount}✓</span>
+            {' · '}
+            <span className="text-[#C50F1F] dark:text-[#F1707B]">{summary.incorrectCount}✗</span>
+            {' · '}
+            <span className="text-[#616161] dark:text-[#ADADAD]">{summary.unansweredCount}–</span>
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+            {summary.attemptRate}% attempt rate
           </p>
         </div>
+
         <div className="fluent-card p-4">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Projected Rank</p>
+          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Avg Time / Question</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            #{attempt.rank.toLocaleString()}
+            {formatSecondsShort(summary.avgTimePerQuestion)}
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+            Total {formatDuration(summary.elapsedSeconds)}
           </p>
         </div>
+
         <div className="fluent-card p-4 col-span-2 lg:col-span-1">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Time Taken</p>
+          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Est. Percentile &amp; Rank</p>
           <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {formatDuration(attempt.elapsedSeconds)}
+            {attempt.percentile}%ile
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+            AIR #{attempt.rank.toLocaleString()} (est.)
           </p>
         </div>
       </section>
 
-      {/* Analytics Charts */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div className="fluent-card p-5">
-          <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-            Section-Wise Performance
-          </h2>
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-            Correct, incorrect, and skipped counts across exam sections
-          </p>
+      {/* 2. Subject-Wise Performance & 3. Time Spent per Question */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Subject-Wise Performance */}
+        <div className="lg:col-span-6 fluent-card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Subject-Wise Performance
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Correct, incorrect, and skipped counts alongside net score and average time per subject.
+            </p>
+          </div>
 
-          <div className="mt-4 h-56 w-full">
+          <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={sectionAnalytics} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#D1D1D1" opacity={0.35} />
-                <XAxis dataKey="section" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
+              <BarChart data={subjects} barGap={4}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
+                <XAxis dataKey="subject" tick={{ fontSize: 11, fill: '#616161' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#616161' }} />
+                <Tooltip
+                  contentStyle={{
+                    borderRadius: 6,
+                    border: '1px solid #D1D1D1',
+                    fontSize: 12,
+                  }}
+                />
                 <Bar dataKey="correct" name="Correct" fill="#107C10" radius={[3, 3, 0, 0]} />
                 <Bar dataKey="incorrect" name="Incorrect" fill="#C50F1F" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="unanswered" name="Skipped" fill="#8A8A8A" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="unanswered" name="Skipped" fill="#A0A0A0" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-xs">
+          <div className="overflow-x-auto border-t border-[#EBEBEB] dark:border-[#333333] pt-3">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E0E0E0] dark:border-[#383838] text-[#616161] dark:text-[#ADADAD]">
-                  <th className="text-left py-2 font-medium">Section</th>
-                  <th className="text-right py-2 font-medium">Correct</th>
-                  <th className="text-right py-2 font-medium">Wrong</th>
-                  <th className="text-right py-2 font-medium">Accuracy</th>
-                  <th className="text-right py-2 font-medium">Time</th>
+                <tr className="text-[#616161] dark:text-[#ADADAD] border-b border-[#EBEBEB] dark:border-[#333333]">
+                  <th className="py-2 pr-2 font-semibold">Subject</th>
+                  <th className="py-2 px-2 font-semibold text-right">Score</th>
+                  <th className="py-2 px-2 font-semibold text-right">Accuracy</th>
+                  <th className="py-2 px-2 font-semibold text-right">Neg. Lost</th>
+                  <th className="py-2 pl-2 font-semibold text-right">Avg / Q</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
-                {sectionAnalytics.map((row) => (
-                  <tr key={row.section}>
-                    <td className="py-2 font-medium text-[#242424] dark:text-white">
-                      {row.section}
+              <tbody className="divide-y divide-[#F0F0F0] dark:divide-[#2E2E2E] font-mono tabular-nums">
+                {subjects.map((row) => (
+                  <tr key={row.subject}>
+                    <td className="py-2 pr-2 font-sans font-semibold text-[#242424] dark:text-white">
+                      {row.subject}
+                      <span className="block font-mono text-[10px] font-normal text-[#616161] dark:text-[#ADADAD]">
+                        {row.correct}✓ · {row.incorrect}✗ · {row.unanswered}–
+                      </span>
                     </td>
-                    <td className="py-2 text-right font-mono tabular-nums text-[#107C10] dark:text-[#54B054]">
-                      {row.correct}
+                    <td className="py-2 px-2 text-right font-semibold text-[#242424] dark:text-white">
+                      {row.score}/{row.maxScore}
+                      <span className="block text-[10px] font-normal text-[#616161] dark:text-[#ADADAD]">
+                        {row.scorePercent}%
+                      </span>
                     </td>
-                    <td className="py-2 text-right font-mono tabular-nums text-[#C50F1F] dark:text-[#F1707B]">
-                      {row.incorrect}
-                    </td>
-                    <td className="py-2 text-right font-mono tabular-nums text-[#242424] dark:text-[#D6D6D6]">
+                    <td className="py-2 px-2 text-right font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
                       {row.accuracy}%
                     </td>
-                    <td className="py-2 text-right font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                      {formatDuration(row.timeSec)}
+                    <td className="py-2 px-2 text-right text-[#C50F1F] dark:text-[#F1707B]">
+                      {row.negativeMarksLost > 0 ? `-${row.negativeMarksLost}` : '0'}
+                    </td>
+                    <td className="py-2 pl-2 text-right text-[#424242] dark:text-[#D6D6D6]">
+                      {formatSecondsShort(row.avgTimeSec)}
+                      <span className="block text-[10px] text-[#616161] dark:text-[#ADADAD]">
+                        {formatSecondsShort(row.totalTimeSec)} tot
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -271,63 +490,333 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           </div>
         </div>
 
-        <div className="fluent-card p-5 flex flex-col justify-between">
-          <div>
-            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Time Spent by Question
-            </h2>
-            <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-              Seconds spent per question to diagnose pacing bottlenecks
-            </p>
-            <div className="mt-4 h-56 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={timeChartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#D1D1D1" opacity={0.35} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                  <Tooltip formatter={(val: unknown) => [`${val}s`, 'Time Spent']} />
-                  <Bar dataKey="seconds" name="Seconds" fill="#0F6CBD" radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+        {/* Time Spent per Question + Pacing Audit */}
+        <div className="lg:col-span-6 fluent-card p-5 flex flex-col justify-between space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                Time Spent per Question
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Color-coded by outcome (Green = Correct, Red = Wrong, Gray = Skipped) with avg line.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-[#616161] dark:text-[#ADADAD]">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#107C10]" />
+                Correct
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#C50F1F]" />
+                Wrong
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-xs bg-[#A0A0A0]" />
+                Skipped
+              </span>
             </div>
           </div>
 
-          <div className="mt-5 pt-3.5 border-t border-[#E0E0E0] dark:border-[#383838] grid grid-cols-3 gap-3 text-xs">
-            <div className="flex items-center gap-1.5 text-[#107C10] dark:text-[#54B054] font-medium">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span className="font-mono tabular-nums">{attempt.correctCount} Correct</span>
+          <div className="h-56">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={questionTimings}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 10, fill: '#616161' }}
+                  interval={questionTimings.length > 30 ? 4 : 'preserveStartEnd'}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: '#616161' }}
+                  unit="s"
+                />
+                <Tooltip content={<TimingTooltip />} />
+                {summary.avgTimePerQuestion > 0 && (
+                  <ReferenceLine
+                    y={summary.avgTimePerQuestion}
+                    stroke="#0F6CBD"
+                    strokeDasharray="4 4"
+                    label={{
+                      value: `Avg ${summary.avgTimePerQuestion}s`,
+                      position: 'insideTopRight',
+                      fill: '#0F6CBD',
+                      fontSize: 10,
+                    }}
+                  />
+                )}
+                <Bar dataKey="seconds" name="Time (s)" radius={[2, 2, 0, 0]}>
+                  {questionTimings.map((entry) => (
+                    <Cell
+                      key={entry.questionId}
+                      fill={
+                        entry.outcome === 'correct'
+                          ? '#107C10'
+                          : entry.outcome === 'incorrect'
+                          ? '#C50F1F'
+                          : '#A0A0A0'
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Pacing Efficiency Audit */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[#EBEBEB] dark:border-[#333333] tabular-nums">
+            <div>
+              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Avg on Correct</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#107C10] dark:text-[#54B054]">
+                {formatSecondsShort(summary.avgTimeCorrect)}
+              </p>
             </div>
-            <div className="flex items-center gap-1.5 text-[#C50F1F] dark:text-[#F1707B] font-medium">
-              <XCircle className="w-4 h-4 shrink-0" />
-              <span className="font-mono tabular-nums">{attempt.incorrectCount} Wrong</span>
+            <div>
+              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Avg on Wrong</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#C50F1F] dark:text-[#F1707B]">
+                {formatSecondsShort(summary.avgTimeWrong)}
+              </p>
             </div>
-            <div className="flex items-center gap-1.5 text-[#616161] dark:text-[#ADADAD] font-medium">
-              <MinusCircle className="w-4 h-4 shrink-0" />
-              <span className="font-mono tabular-nums">{attempt.unansweredCount} Skipped</span>
+            <div>
+              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Wasted Time</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#BC4B09] dark:text-[#F4A261]">
+                {formatSecondsShort(summary.wastedTimeSeconds)}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Slowest Q</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#242424] dark:text-white">
+                {summary.slowestQuestion
+                  ? `${summary.slowestQuestion.label} (${formatSecondsShort(summary.slowestQuestion.seconds)})`
+                  : '—'}
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Solutions Review with Fluent 2 Pivot Filter */}
+      {/* 4. Weak & Strong Chapters Diagnostic */}
       <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E0E0E0] dark:border-[#383838] pb-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Weak / Priority Revision Chapters */}
+          <div className="fluent-card p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                  Weak Chapters &amp; Priority Revision
+                </h2>
+                <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                  Chapters below 75% accuracy where targeted practice recovers the most marks.
+                </p>
+              </div>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#C50F1F] dark:text-[#F1707B]">
+                {weakChapters.length} chapters
+              </span>
+            </div>
+
+            {weakChapters.length === 0 ? (
+              <p className="py-6 text-center text-xs text-[#616161] dark:text-[#ADADAD]">
+                No weak chapters detected in this attempt — every attempted chapter scored 75% or higher.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                {weakChapters.slice(0, 6).map((ch) => (
+                  <div
+                    key={ch.key}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs sm:text-sm font-semibold text-[#242424] dark:text-white truncate">
+                          {ch.chapter}
+                        </p>
+                        {renderStatusBadge(ch.status)}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                        {ch.subject} · {ch.syllabusTrack} ({ch.classLevel}) · {ch.correct}/{ch.attempted}{' '}
+                        right ({ch.accuracy}%) · Avg {formatSecondsShort(ch.avgTimeSec)}/Q
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate({
+                          view: 'practice',
+                          examId: attempt.examId,
+                          subject: ch.subject,
+                          chapter: ch.chapter,
+                        })
+                      }
+                      className="print:hidden inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      <span>Drill Chapter</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Strong Chapters */}
+          <div className="fluent-card p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                  Strong Chapters
+                </h2>
+                <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                  Chapters with 75%+ accuracy — reliable scoring pillars for exam day.
+                </p>
+              </div>
+              <span className="font-mono tabular-nums text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+                {strongChapters.length} chapters
+              </span>
+            </div>
+
+            {strongChapters.length === 0 ? (
+              <p className="py-6 text-center text-xs text-[#616161] dark:text-[#ADADAD]">
+                Complete and master chapters at 75%+ accuracy to build your strong-chapter base.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                {strongChapters.slice(0, 6).map((ch) => (
+                  <div
+                    key={ch.key}
+                    className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs sm:text-sm font-semibold text-[#242424] dark:text-white truncate">
+                          {ch.chapter}
+                        </p>
+                        {renderStatusBadge(ch.status)}
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                        {ch.subject} · {ch.syllabusTrack} ({ch.classLevel}) · {ch.correct}/{ch.attempted}{' '}
+                        right ({ch.accuracy}%) · Avg {formatSecondsShort(ch.avgTimeSec)}/Q
+                      </p>
+                    </div>
+                    <span className="font-mono tabular-nums text-xs font-bold text-[#107C10] dark:text-[#54B054] shrink-0">
+                      {ch.score > 0 ? `+${ch.score}` : ch.score} / {ch.maxScore}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Complete Chapter-Wise Performance Table */}
+        {analysis.chapters.length > 0 && (
+          <div className="fluent-card overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#EBEBEB] dark:border-[#333333] flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                  Chapter-Wise Mastery Breakdown
+                </h2>
+                <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                  Every chapter in this paper mapped to its official JEE syllabus unit.
+                </p>
+              </div>
+              <div className="print:hidden flex items-center gap-1.5">
+                {chapterSubjects.map((sub) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => setChapterSubjectFilter(sub)}
+                    className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors ${
+                      chapterSubjectFilter === sub
+                        ? 'bg-[#0F6CBD] text-white'
+                        : 'bg-[#F5F5F5] dark:bg-[#292929] text-[#424242] dark:text-[#D6D6D6] hover:bg-[#EBEBEB] dark:hover:bg-[#333333]'
+                    }`}
+                  >
+                    {sub}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] border-b border-[#EBEBEB] dark:border-[#333333]">
+                    <th className="px-4 py-2.5 font-semibold">Chapter &amp; Syllabus Unit</th>
+                    <th className="px-3 py-2.5 font-semibold">Subject</th>
+                    <th className="px-3 py-2.5 font-semibold text-right">Questions</th>
+                    <th className="px-3 py-2.5 font-semibold text-right">Score</th>
+                    <th className="px-3 py-2.5 font-semibold text-right">Accuracy</th>
+                    <th className="px-3 py-2.5 font-semibold text-right">Avg Time</th>
+                    <th className="px-3 py-2.5 font-semibold">Mastery</th>
+                    <th className="print:hidden px-4 py-2.5 font-semibold text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                  {visibleChapters.map((ch) => (
+                    <tr key={ch.key} className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40">
+                      <td className="px-4 py-2.5">
+                        <p className="font-semibold text-[#242424] dark:text-white">{ch.chapter}</p>
+                        <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                          {ch.syllabusTrack} · {ch.syllabusUnit}
+                        </p>
+                      </td>
+                      <td className="px-3 py-2.5 text-[#424242] dark:text-[#D6D6D6]">{ch.subject}</td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#424242] dark:text-[#D6D6D6]">
+                        {ch.correct}✓ · {ch.incorrect}✗ · {ch.unanswered}–
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
+                        {ch.score}/{ch.maxScore}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                        {ch.attempted > 0 ? `${ch.accuracy}%` : '—'}
+                      </td>
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                        {formatSecondsShort(ch.avgTimeSec)}
+                      </td>
+                      <td className="px-3 py-2.5">{renderStatusBadge(ch.status)}</td>
+                      <td className="print:hidden px-4 py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigate({
+                              view: 'practice',
+                              examId: attempt.examId,
+                              subject: ch.subject,
+                              chapter: ch.chapter,
+                            })
+                          }
+                          className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                        >
+                          Practice
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* 5. Question-by-Question Review & Solutions */}
+      <section className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E0E0E0] dark:border-[#383838] pb-2.5">
           <div>
-            <h2 className="text-lg font-semibold text-[#242424] dark:text-white">
-              Question-by-Question Solutions
+            <h2 className="text-base font-semibold text-[#242424] dark:text-white">
+              Question-by-Question Review &amp; Solutions
             </h2>
-            <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-              Compare your selections against the verified answer key.
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Full question metadata, syllabus mapping, time spent, and verified explanations.
             </p>
           </div>
 
-          <div className="flex items-center gap-5 overflow-x-auto -mb-[13px]">
+          <div className="print:hidden flex items-center gap-5 overflow-x-auto -mb-[11px]">
             {(
               [
                 { id: 'all', label: `All (${testQuestions.length})` },
-                { id: 'correct', label: `Correct (${attempt.correctCount})` },
-                { id: 'incorrect', label: `Wrong (${attempt.incorrectCount})` },
-                { id: 'unanswered', label: `Skipped (${attempt.unansweredCount})` },
+                { id: 'correct', label: `Correct (${summary.correctCount})` },
+                { id: 'incorrect', label: `Incorrect (${summary.incorrectCount})` },
+                { id: 'unanswered', label: `Skipped (${summary.unansweredCount})` },
                 { id: 'marked', label: `Marked (${attempt.markedIds.length})` },
               ] as const
             ).map((tab) => {
@@ -337,7 +826,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                   key={tab.id}
                   type="button"
                   onClick={() => setReviewFilter(tab.id)}
-                  className={`relative pb-3 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative pb-2.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'text-[#0F6CBD] dark:text-[#479EF5] font-semibold'
                       : 'text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white'
@@ -357,152 +846,155 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
         </div>
 
         <div className="space-y-4">
-          {filteredQuestions.length === 0 ? (
-            <div className="fluent-card p-8 text-center text-xs text-[#616161]">
-              No questions in this filter bucket.
-            </div>
-          ) : (
-            filteredQuestions.map((q) => {
-              const originalIndex = testQuestions.findIndex((item) => item.id === q.id);
-              const chosen = attempt.answers[q.id];
-              const isCorrect = isAnswerCorrect(q, chosen);
-              const isUnanswered = !isQuestionAnswered(chosen);
-              const isNumerical = q.questionType === 'numerical';
-              const isMulti = q.questionType === 'multi_mcq';
-              const spentSec = attempt.questionTimes[q.id] || 0;
-              const qPos = getQuestionPositiveMarks(q, test);
-              const qNeg = getQuestionNegativeMarks(q, test);
+          {filteredQuestions.map((q) => {
+            const origIndex = testQuestions.findIndex((item) => item.id === q.id);
+            const chosen = attempt.answers[q.id];
+            const answered = isQuestionAnswered(chosen);
+            const isCorrect = isAnswerCorrect(q, chosen);
+            const timeSpent = attempt.questionTimes[q.id] || 0;
+            const isNumerical = q.questionType === 'numerical';
+            const qPos = getQuestionPositiveMarks(q, test);
+            const qNeg = getQuestionNegativeMarks(q, test);
+            const marksAwarded = q.isDropped
+              ? qPos
+              : !answered
+              ? 0
+              : isCorrect
+              ? qPos
+              : -qNeg;
+            const qMeta = resolveQuestionMetadata(q, exams, tests);
 
-              return (
-                <article key={q.id} className="fluent-card p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="text-[#616161] dark:text-[#ADADAD]">
-                      <span className="font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
-                        Q{originalIndex + 1}
-                      </span>{' '}
-                      · {q.section} · {q.chapter} · {q.difficulty}
-                      {isNumerical ? ' · Numerical' : isMulti ? ' · One or More Correct' : ''}
-                      {' · '}
-                      <span className="font-mono">
-                        +{qPos}/{qNeg === 0 ? '0' : `-${qNeg}`}
-                      </span>
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                        <Clock className="w-3.5 h-3.5" />
-                        {spentSec}s
-                      </span>
-                      {isUnanswered ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#616161] dark:text-[#ADADAD]">
-                          <MinusCircle className="w-3.5 h-3.5" />
-                          <span>Skipped (0)</span>
+            return (
+              <article key={q.id} className="fluent-card p-5 print-avoid-break">
+                <div className="pb-3 border-b border-[#EBEBEB] dark:border-[#333333]">
+                  <QuestionMetadataStrip
+                    meta={qMeta}
+                    extraRight={
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums">
+                        <span className="font-bold text-[#242424] dark:text-white">
+                          Q{origIndex + 1}
                         </span>
-                      ) : isCorrect ? (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#107C10] dark:text-[#54B054]">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          <span>Correct (+{qPos})</span>
+                        <span className="inline-flex items-center gap-1 text-[#616161] dark:text-[#ADADAD]">
+                          <Clock className="w-3.5 h-3.5" />
+                          {formatSecondsShort(timeSpent)}
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 font-medium text-[#C50F1F] dark:text-[#F1707B]">
-                          <XCircle className="w-3.5 h-3.5" />
-                          <span>Incorrect ({qNeg === 0 ? '0' : `-${qNeg}`})</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-2.5 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
-                    <MathText text={q.prompt} />
-                  </div>
-
-                  <QuestionMedia question={q} compact />
-
-                  {isNumerical ? (
-                    <div className="mt-3.5 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-                      <div className="px-3 py-2 rounded border border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-medium">
-                        Official Key:{' '}
-                        <span className="font-mono font-bold">{formatOfficialAnswerKey(q)}</span>
-                      </div>
-                      <div
-                        className={`px-3 py-2 rounded border font-medium ${
-                          isUnanswered
-                            ? 'border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD]'
-                            : isCorrect
-                              ? 'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F]'
-                              : 'border-[#C50F1F] dark:border-[#F1707B] bg-[#FDF3F4] dark:bg-[#3D1B1F] text-[#A40B1A] dark:text-[#F6A5AC]'
-                        }`}
-                      >
-                        Your Answer:{' '}
-                        <span className="font-mono font-bold">
-                          {isUnanswered ? 'Skipped' : String(chosen)}
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {q.options.map((opt, oIdx) => {
-                        const isAnswer = isOptionCorrectKey(q, oIdx);
-                        const isUserPick = isOptionUserSelected(q, chosen, oIdx);
-                        const optImg = q.optionImages?.[oIdx];
-                        let cls =
-                          'border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#424242] dark:text-[#D6D6D6]';
-                        if (isAnswer) {
-                          cls =
-                            'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-medium';
-                        } else if (isUserPick) {
-                          cls =
-                            'border-[#C50F1F] dark:border-[#F1707B] bg-[#FDF3F4] dark:bg-[#3D1B1F] text-[#A40B1A] dark:text-[#F6A5AC] font-medium';
-                        }
-
-                        return (
-                          <div
-                            key={oIdx}
-                            className={`px-3 py-2 rounded border text-xs sm:text-sm flex items-start gap-2 ${cls}`}
-                          >
-                            <span className="font-mono text-xs font-semibold shrink-0 mt-0.5">
-                              {OPTION_LABELS[oIdx]}.
+                        {isCorrect ? (
+                          <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#107C10] dark:text-[#54B054]">
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>
+                              {q.isDropped ? `Dropped (+${qPos})` : `Correct (+${qPos})`}
                             </span>
-                            <div className="flex-1 min-w-0 space-y-1.5">
-                              {opt && <MathText text={opt} />}
-                              {optImg && (
-                                <div className="rounded border border-[#E0E0E0] bg-white p-1.5 flex justify-center">
-                                  <img
-                                    src={optImg}
-                                    alt={`Option ${OPTION_LABELS[oIdx]} graph`}
-                                    loading="lazy"
-                                    className="max-h-[150px] w-auto max-w-full object-contain"
-                                  />
-                                </div>
-                              )}
-                            </div>
-                            {isAnswer && (
-                              <span className="text-[11px] font-semibold text-[#107C10] dark:text-[#54B054] shrink-0">
-                                {isUserPick ? 'Key ✓' : 'Key'}
-                              </span>
-                            )}
-                            {isUserPick && !isAnswer && (
-                              <span className="text-[11px] font-semibold text-[#C50F1F] dark:text-[#F1707B] shrink-0">
-                                Yours
-                              </span>
+                          </span>
+                        ) : answered ? (
+                          <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#C50F1F] dark:text-[#F1707B]">
+                            <XCircle className="w-3.5 h-3.5" />
+                            <span>Incorrect ({marksAwarded})</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-sans font-medium text-[#616161] dark:text-[#ADADAD]">
+                            <MinusCircle className="w-3.5 h-3.5" />
+                            <span>Skipped (0)</span>
+                          </span>
+                        )}
+                      </div>
+                    }
+                  />
+                </div>
+
+                <div className="mt-3 text-sm sm:text-base font-medium text-[#242424] dark:text-white leading-relaxed">
+                  <MathText text={q.prompt} />
+                </div>
+
+                <QuestionMedia question={q} compact />
+
+                {isNumerical ? (
+                  <div className="mt-3.5 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                    <div
+                      className={`px-3 py-2 rounded border font-mono ${
+                        isCorrect
+                          ? 'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F]'
+                          : answered
+                          ? 'border-[#C50F1F] dark:border-[#F1707B] bg-[#FDF3F4] dark:bg-[#3D1B1F] text-[#A40B1A] dark:text-[#F6A5AC]'
+                          : 'border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD]'
+                      }`}
+                    >
+                      Your Answer: <span className="font-bold">{answered ? String(chosen) : 'Not Attempted'}</span>
+                    </div>
+                    <div className="px-3 py-2 rounded border border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-mono">
+                      Official Key: <span className="font-bold">{formatOfficialAnswerKey(q)}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {q.options.map((opt, oIdx) => {
+                      const isAnswer = isOptionCorrectKey(q, oIdx);
+                      const isUserPick = isOptionUserSelected(q, chosen, oIdx);
+                      const optImg = q.optionImages?.[oIdx];
+
+                      let style =
+                        'border-[#E0E0E0] dark:border-[#383838] bg-white dark:bg-[#1F1F1F] text-[#424242] dark:text-[#D6D6D6]';
+                      if (isAnswer) {
+                        style =
+                          'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#0B5A0B] dark:text-[#9FD89F] font-medium';
+                      } else if (isUserPick && !isAnswer) {
+                        style =
+                          'border-[#C50F1F] dark:border-[#F1707B] bg-[#FDF3F4] dark:bg-[#3D1B1F] text-[#A40B1A] dark:text-[#F6A5AC]';
+                      }
+
+                      return (
+                        <div
+                          key={oIdx}
+                          className={`px-3 py-2 rounded border text-xs sm:text-sm flex items-start gap-2 ${style}`}
+                        >
+                          <span className="font-mono text-xs font-semibold shrink-0 mt-0.5">
+                            {OPTION_LABELS[oIdx]}.
+                          </span>
+                          <div className="flex-1 min-w-0 space-y-1.5">
+                            {opt && <MathText text={opt} />}
+                            {optImg && (
+                              <div className="rounded border border-[#E0E0E0] bg-white p-1.5 flex justify-center">
+                                <img
+                                  src={optImg}
+                                  alt={`Option ${OPTION_LABELS[oIdx]} graph`}
+                                  loading="lazy"
+                                  className="max-h-[150px] w-auto max-w-full object-contain"
+                                />
+                              </div>
                             )}
                           </div>
-                        );
-                      })}
+                          {isAnswer && (
+                            <span className="text-[11px] font-semibold shrink-0">Correct</span>
+                          )}
+                          {isUserPick && !isAnswer && (
+                            <span className="text-[11px] font-semibold shrink-0">Your pick</span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="mt-3.5 p-3.5 rounded bg-[#FAFAFA] dark:bg-[#1B1B1B] border border-[#E0E0E0] dark:border-[#383838]">
+                  <p className="text-xs font-semibold text-[#242424] dark:text-white">
+                    Solution · Official Answer Key: {formatOfficialAnswerKey(q)}
+                  </p>
+                  <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
+                    <MathText text={q.explanation} />
+                  </div>
+                  {q.explanationImageUrl && (
+                    <div className="mt-2.5 rounded-lg border border-[#E0E0E0] dark:border-[#383838] bg-white p-2.5 flex justify-center overflow-x-auto">
+                      <img
+                        src={q.explanationImageUrl}
+                        alt={`Solution diagram for ${q.chapter}`}
+                        loading="lazy"
+                        className="max-h-[280px] w-auto max-w-full object-contain"
+                      />
                     </div>
                   )}
-
-                  <div className="mt-3.5 p-3.5 rounded bg-[#FAFAFA] dark:bg-[#1B1B1B] border border-[#E0E0E0] dark:border-[#383838]">
-                    <p className="text-xs font-semibold text-[#242424] dark:text-white">
-                      Explanation · Official Key: {formatOfficialAnswerKey(q)}
-                    </p>
-                    <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
-                      <MathText text={q.explanation} />
-                    </div>
-                  </div>
-                </article>
-              );
-            })
-          )}
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
     </div>

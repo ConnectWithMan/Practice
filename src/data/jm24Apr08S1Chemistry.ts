@@ -221,6 +221,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the four bicyclic/tricyclic hydrocarbons:\nA. 1,4-Dihydronaphthalene (a benzene ring fused to a cyclohexene ring)\nB. Naphthalene (two fused conjugated rings, 10 π electrons)\nC. 1,2,3,4,5,8-Hexahydronaphthalene-type bicyclic system with isolated double bonds\nD. Anthracene (three linearly fused benzene rings, 14 π electrons)\nWhich of the following are aromatic?',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q40.png',
     options: ['A and C only', 'B and D only', 'C and D only', 'A and B only'],
     correctIndex: 1,
     explanation:
@@ -240,6 +241,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements:\nCompound A is a benzene ring with −Cl at C1, −NO₂ at C2, and −NO₂ at C4.\nCompound B is aniline (−NH₂ at C1) with −CH₃ at C2 and −C₂H₅ at C4.\nStatement I: IUPAC name of Compound A is 4-chloro-1,3-dinitrobenzene.\nStatement II: IUPAC name of Compound B is 4-ethyl-2-methylaniline.\nIn the light of the above statements, choose the most appropriate answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q41.png',
     options: [
       'Both Statement I and Statement II are incorrect.',
       'Both Statement I and Statement II are correct.',
@@ -264,6 +266,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the given compound CH₃−CH(CH₃)−CH₂−CH(CH₃)−CH₃ (2,4-dimethylpentane), the number of 2° carbon atom/s is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q42.png',
     options: ['Four', 'Two', 'One', 'Three'],
     correctIndex: 2,
     explanation:
@@ -345,6 +348,12 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
       '1-Bromo-1-methylcyclobutane [3° alkyl bromide]',
       '2-Bromo-2-cyclobutylpropane [3° alkyl bromide]',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-08apr-s1/q46_opt1.png',
+      '/assets/jee-main-2024-08apr-s1/q46_opt2.png',
+      '/assets/jee-main-2024-08apr-s1/q46_opt3.png',
+      '/assets/jee-main-2024-08apr-s1/q46_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'S_N2 rate decreases with steric hindrance (1° > 2° > 3°). (Bromomethyl)cyclobutane is a primary alkyl bromide and therefore undergoes S_N2 fastest.',
@@ -363,11 +372,18 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '1-Methylcyclohexanol is treated separately with (i) Conc. H₂SO₄, Δ to give major product A, and (ii) CH₃COCl / Pyridine to give major product B. Identify the major products A and B respectively:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q47.png',
     options: [
       'A = 1-methylcyclohexene and B = 3-acetyl-1-methylcyclohexanol',
       'A = methylenecyclohexane and B = 1-acetyl-1-methylcyclohexane',
       'A = methylenecyclohexane and B = 2-acetyl-1-methylcyclohexanol',
       'A = 1-methylcyclohexene and B = 1-methylcyclohexyl acetate',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-08apr-s1/q47_opt1.png',
+      '/assets/jee-main-2024-08apr-s1/q47_opt2.png',
+      '/assets/jee-main-2024-08apr-s1/q47_opt3.png',
+      '/assets/jee-main-2024-08apr-s1/q47_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -387,11 +403,18 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the product (P) in the reaction of cyclopentanecarboxylic acid with (i) Br₂ / Red P followed by (ii) H₂O:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q48.png',
     options: [
       '1-Bromocyclopentanecarboxylic acid',
       '1-Bromocyclopentanecarbaldehyde',
       'Cyclopentanecarbonyl bromide',
       '2-Bromocyclopentanecarboxylic acid',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-08apr-s1/q48_opt1.png',
+      '/assets/jee-main-2024-08apr-s1/q48_opt2.png',
+      '/assets/jee-main-2024-08apr-s1/q48_opt3.png',
+      '/assets/jee-main-2024-08apr-s1/q48_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -435,6 +458,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The incorrect statement regarding the open-chain Fischer projection structure of D-(+)-glucose is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q50.png',
     options: [
       'can be oxidized to a dicarboxylic acid with Br₂ water',
       'will coexist in equilibrium with 2 other cyclic structures',
@@ -459,6 +483,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a diagram of a hypothetical electromagnetic wave, the horizontal distance between a crest and the adjacent node is shown as 1.5 pm. The frequency of the wave is x × 10¹⁹ Hz. x = ________ (nearest integer).',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q51.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -499,6 +524,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       '1 mol of an ideal gas is kept in a cylinder fitted with a piston at position A enclosing a volume of 10 L at 18°C. The piston is moved upward to position B, increasing the volume by an additional 90 L (final volume 100 L), keeping the temperature unchanged. If x L atm is the magnitude of work done in this reversible process, then x = ________ L atm (nearest integer). [Given: Absolute temperature = °C + 273.15, R = 0.08206 L atm mol⁻¹ K⁻¹]',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q53.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '55',
@@ -519,6 +545,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Consider a perhydroanthracene skeleton (three linearly fused cyclohexane rings) bearing a −Br substituent on the top bridgehead-adjacent carbon of the left ring junction (C9/ring-1) and a −CH₃ substituent on the top carbon of the right ring (making the molecule unsymmetrical with 5 chiral centres). The number of optical isomers in this compound is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q54.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '32',
@@ -599,6 +626,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Ethylbenzene is heated with KMnO₄−KOH to form major product (A), which on subsequent nitration with HNO₃/H₂SO₄ yields major product (B). Major product B of the reaction has ________ π-bonds.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q58.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -639,6 +667,7 @@ export const JM24_08APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       "Number of amine compounds from the following giving solids which are soluble in NaOH upon reaction with Hinsberg's reagent is ________:\n1. Benzylamine (PhCH₂NH₂)\n2. Benzamide (PhCONH₂)\n3. Semicarbazide (H₂NNHCONH₂)\n4. N-Methylaniline (PhNHCH₃)\n5. N-Phenylbenzene-1,4-diamine (PhNH−C₆H₄−NH₂)\n6. Urea (H₂NCONH₂)\n7. 2-Methoxyaniline (o-anisidine)\n8. Butan-1-amine (CH₃CH₂CH₂CH₂NH₂)\n9. N-Ethyl-N-methylpropan-1-amine (3° amine)\n10. N-Ethyl-N-methylcyclohexanamine (3° amine)\n11. Cyclohexanamine (C₆H₁₁NH₂)",
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q60.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',

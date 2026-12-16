@@ -106,6 +106,7 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In an energy vs. reaction coordinate profile for an endothermic reaction, the product energy level lies above the reactant energy level by E₂, and the activated complex peak lies above the product energy level by E₁. Which statement is correct?',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q55.png',
     options: [
       'Activation energy of both forward and backward reaction is E₁ + E₂ and reactant is more stable than product.',
       'Activation energy of forward reaction is E₁ + E₂ and product is less stable than reactant.',
@@ -130,6 +131,7 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'An alkyl bromide RBr reacts sequentially with (i) Mg in dry ether and (ii) H₂O to yield 2-methylbutane. Considering structural isomers only, what is the maximum number of distinct RBr compounds that give 2-methylbutane via this sequence?',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q56.png',
     options: ['5', '4', '3', '1'],
     correctIndex: 1,
     explanation:
@@ -210,6 +212,7 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Partial Derivatives) with List-II (Thermodynamic Quantities):\n(A) (∂G/∂T)_P   (B) (∂H/∂T)_P   (C) (∂G/∂P)_T   (D) (∂U/∂T)_V\nList-II: (I) C_p   (II) −S   (III) C_v   (IV) V',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q60.png',
     options: [
       '(A)-(II), (B)-(I), (C)-(III), (D)-(IV)',
       '(A)-(I), (B)-(II), (C)-(IV), (D)-(III)',
@@ -234,6 +237,7 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'How many of the following four Fischer projections of aldoses can be correlated to D-glyceraldehyde?\n(A) CHO at top; C2–OH right, C3–OH right, C4–OH right (bottom −CH₂OH).\n(B) CHO at top; C2–OH right, C3–OH left, C4–OH right (bottom −CH₂OH).\n(C) CHO at top; C2–OH right, C3–OH left, C4–OH left (bottom −CH₂OH).\n(D) CHO at bottom and CH₂OH at top; from top to bottom the chiral centers have OH on left, left, right, left.',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q61.png',
     options: ['four', 'one', 'two', 'three'],
     correctIndex: 3,
     explanation:
@@ -301,11 +305,18 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Excess toluene undergoes treatment with (i) CrO₂Cl₂ in CS₂, (ii) H₃O⁺, and (iii) NaHSO₃, followed by filtration to obtain solid Residue (A). Treating Residue (A) with dilute HCl yields Compound (B). Identify [A] and [B] respectively.',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q64.png',
     options: [
       '[A] Ph−CHO, [B] Ph−COONa',
       '[A] Ph−CHO, [B] Ph−COOH',
       '[A] Ph−CH(OCrOHCl₂)₂, [B] Ph−CHO',
       '[A] Ph−CH(OH)(SO₃Na), [B] Ph−CHO',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s2/q64_opt1.png',
+      '/assets/jee-main-2025-22jan-s2/q64_opt2.png',
+      '/assets/jee-main-2025-22jan-s2/q64_opt3.png',
+      '/assets/jee-main-2025-22jan-s2/q64_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -354,6 +365,12 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
       '2-Bromo-2-cyclohexylbutane (bromination at the tertiary carbon of the sec-butyl chain)',
       '1-Bromo-3-cyclohexylbutane (bromination at the terminal methyl of the sec-butyl chain)',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s2/q66_opt1.png',
+      '/assets/jee-main-2025-22jan-s2/q66_opt2.png',
+      '/assets/jee-main-2025-22jan-s2/q66_opt3.png',
+      '/assets/jee-main-2025-22jan-s2/q66_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'Free-radical bromination is highly selective for the most stable tertiary radical. Comparing the two tertiary positions: the tertiary radical on the sec-butyl side chain (Cy−C•(CH₃)(CH₂CH₃)) is stabilized by 6 α-hydrogens (hyperconjugation) and achieves strain-free trigonal planarity, making it more stable than the ring C1 tertiary radical (5 α-hydrogens). Hence 2-bromo-2-cyclohexylbutane is the major product.',
@@ -377,6 +394,12 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
       'para-Methoxybenzyl carbocation (p-MeO−C₆H₄−CH₂⁺)',
       'para-Methylbenzyl carbocation (p-H₃C−C₆H₄−CH₂⁺)',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s2/q67_opt1.png',
+      '/assets/jee-main-2025-22jan-s2/q67_opt2.png',
+      '/assets/jee-main-2025-22jan-s2/q67_opt3.png',
+      '/assets/jee-main-2025-22jan-s2/q67_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'The para-methoxy group stabilizes the benzylic positive charge strongly via +M (+R) lone-pair resonance, which far outweighs the +H hyperconjugation of para-CH₃. By contrast, meta-OCH₃ cannot donate by resonance and destabilizes the carbocation via its −I effect.',
@@ -395,6 +418,7 @@ export const JM25_22JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match each substrate in List-I with the appropriate reagent in List-II for converting it into the corresponding amine:\nList-I: (A) R−CONH₂   (B) C₆H₅−NO₂   (C) R−C≡N   (D) N-alkylphthalimide\nList-II: (I) NaOH (aqueous)   (II) H₂/Ni   (III) LiAlH₄, H₂O   (IV) Sn, HCl',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q68.png',
     options: [
       '(A)-(II), (B)-(I), (C)-(III), (D)-(IV)',
       '(A)-(III), (B)-(II), (C)-(IV), (D)-(I)',

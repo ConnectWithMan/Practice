@@ -154,6 +154,7 @@ export const JM24_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A thermodynamic system is taken from an original state A to an intermediate state B by a linear process as shown in the P-V diagram, where A = (3 m³, 8000 Dyne/cm²) and B = (7 m³, 4000 Dyne/cm²). Its volume is then reduced to the original volume from B to C by an isobaric process at 4000 Dyne/cm². The total work done by the gas from A to B and B to C would be:',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q08.png',
     options: ['33800 J', '2200 J', '600 J', '800 J'],
     correctIndex: 3,
     explanation:
@@ -211,6 +212,7 @@ export const JM24_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       "Match List I with List II:\nList I:\nA. ∮B⃗·dl⃗ = μ₀i_c + μ₀ε₀(dφ_E/dt)\nB. ∮E⃗·dl⃗ = −dφ_B/dt\nC. ∮E⃗·dA⃗ = Q/ε₀\nD. ∮B⃗·dA⃗ = 0\n\nList II:\nI. Gauss' law for electricity\nII. Gauss' law for magnetism\nIII. Faraday law\nIV. Ampere–Maxwell law\n\nChoose the correct answer from the options given below:",
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q11.png',
     options: [
       'A-IV, B-I, C-III, D-II',
       'A-II, B-III, C-I, D-IV',
@@ -387,6 +389,7 @@ export const JM24_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a Zener voltage regulator circuit, a 10 V DC supply is connected through a 1 kΩ series resistor to a Zener diode (V_Z = 3.0 V) placed in parallel with a 2 kΩ load resistor. The value of current I_Z through the Zener diode is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q20.png',
     options: ['3.3 mA', '5.5 mA', '10 mA', '7 mA'],
     correctIndex: 1,
     explanation:
@@ -566,6 +569,7 @@ export const JM24_29JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a double-slit setup, a point source S, lower slit S₂, and screen point P lie on a single horizontal line with S–S₂ = D and S₂–P = D = 0.2 m. The upper slit S₁ is at vertical height d above S₂. Monochromatic light of wavelength λ = 400 nm is used and a dark fringe is formed at P. If the minimum value of d is α mm, then 10α (to the nearest integer) is ___.',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q29.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2',

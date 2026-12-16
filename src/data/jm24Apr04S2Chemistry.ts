@@ -137,6 +137,7 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider four cyclic carbanions: (a) cyclopropenyl anion (4π e⁻), (b) cyclobutyl anion, (c) cyclopropyl anion, and (d) cyclopentadienyl anion (6π e⁻). The correct order of stability of these carbanions is:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q37.png',
     options: [
       'd > a > c > b',
       'a > b > c > d',
@@ -198,11 +199,18 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '2-bromo-3-methyl-1-phenylbutane (Ph–CH₂–CH(Br)–CH(CH₃)₂) is heated with alcoholic KOH (KOH(alc), Δ) to give major product "P". Product P is:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q40.png',
     options: [
       '2-methyl-4-phenylbut-1-ene (Ph–CH₂–CH₂–C(CH₃)=CH₂)',
       '3-methyl-2-phenylbut-1-ene',
       '3-methyl-1-phenylbut-1-ene (Ph–CH=CH–CH(CH₃)₂)',
       '3-methyl-1-phenylbut-2-ene (Ph–CH₂–CH=C(CH₃)₂)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s2/q40_opt1.png',
+      '/assets/jee-main-2024-04apr-s2/q40_opt2.png',
+      '/assets/jee-main-2024-04apr-s2/q40_opt3.png',
+      '/assets/jee-main-2024-04apr-s2/q40_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -222,6 +230,7 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the chemical reaction sequence:\n1-methylcyclohexene —["A"]→ 6-oxoheptanal (OHC–(CH₂)₄–COCH₃) —["B"]→ Sodium 6-oxohexanoate (OHC–(CH₂)₄–COO⁻Na⁺)\nThe reagents "A" and "B" respectively are:',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q41.png',
     options: [
       'H₂O, H⁺ and KMnO₄',
       'O₃, Zn/H₂O and NaOH(alc)/I₂',
@@ -369,6 +378,7 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       "Consider the following reactions:\nCH₃–CH₂–CH₂–Br + NaOH —[C₂H₅OH]→ Product 'A'\nProduct 'A' —[H₂O / H⁺]→ Product 'B'\nProduct 'A' —[(i) Diborane, (ii) H₂O/H₂O₂/⁻OH]→ Product 'C'\nIdentify product B and product C.",
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q48.png',
     options: [
       'B = 1-Propanol, C = 2-Propanol',
       'B = C = 2-Propanol',
@@ -393,11 +403,18 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Find out the major product formed from the following reaction [Me = –CH₃]:\n3,5-dibromocyclopent-1-ene —[Me₂NH (2 equiv)]→ Major Product',
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q49.png',
     options: [
       '3,4-bis(dimethylamino)cyclopent-1-ene (with C=C at C1–C2 and –NMe₂ at C2 and C3)',
       '3,5-bis(dimethylamino)cyclopent-1-ene (direct substitution at C3 and C5)',
       '3,4-bis(dimethylamino)cyclopent-1-ene (via SN2′ allylic substitution, C=C shifted adjacent to the two –NMe₂ groups)',
       'cis-3,5-bis(dimethylamino)cyclopent-1-ene',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s2/q49_opt1.png',
+      '/assets/jee-main-2024-04apr-s2/q49_opt2.png',
+      '/assets/jee-main-2024-04apr-s2/q49_opt3.png',
+      '/assets/jee-main-2024-04apr-s2/q49_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -581,6 +598,7 @@ export const JM24_04APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       "Phthalimide is made to undergo the following sequence of reactions:\nPhthalimide —[(i) KOH, (ii) Benzyl chloride]→ 'P'\nTotal number of π bonds present in product 'P' is/are ______.",
+    imageUrl: '/assets/jee-main-2024-04apr-s2/q58.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '8',

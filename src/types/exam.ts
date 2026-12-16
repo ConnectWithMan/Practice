@@ -4,6 +4,8 @@ export type AttemptStatus = 'in_progress' | 'completed';
 export type UserRole = 'student' | 'admin';
 export type UserStatus = 'active' | 'suspended';
 export type PaymentStatus = 'completed' | 'refunded';
+export type SyllabusTrack = 'JEE Main' | 'JEE Advanced' | 'JEE Main & Advanced';
+export type ClassLevel = 'Class 11' | 'Class 12' | 'Class 11 & 12';
 
 export interface Exam {
   id: string;
@@ -22,6 +24,7 @@ export interface Exam {
 export interface TestSeries {
   id: string;
   examId: string;
+  coveredExamIds?: string[];
   title: string;
   description: string;
   price: number;
@@ -63,12 +66,20 @@ export interface ExamTest {
   type: TestType;
   title: string;
   subject?: string;
+  chapter?: string;
+  topic?: string;
   year?: number;
+  source?: string;
+  syllabusTrack?: SyllabusTrack;
+  syllabusUnit?: string;
   pdfUrl?: string;
   durationMinutes: number;
   totalMarks: number;
   positiveMarks: number;
   negativeMarks: number;
+  sectionBNegativeMarks?: number;
+  mockPaperNumber?: number;
+  questionIds?: string[];
   markingSummary?: string;
   sections: string[];
   difficulty: DifficultyLevel;
@@ -91,6 +102,10 @@ export interface Question {
   questionFormatLabel?: string;
   positiveMarks?: number;
   negativeMarks?: number;
+  source?: string;
+  syllabusTrack?: SyllabusTrack;
+  syllabusUnit?: string;
+  classLevel?: ClassLevel;
   prompt: string;
   imageUrl?: string;
   matchTable?: MatchTableData;
@@ -106,6 +121,7 @@ export interface Question {
   numericalRanges?: [number, number][];
   isDropped?: boolean;
   explanation: string;
+  explanationImageUrl?: string;
   difficulty: DifficultyLevel;
   year?: number;
   isPublished: boolean;
@@ -174,14 +190,25 @@ export interface UserProfile {
   updatedAt?: unknown;
 }
 
+export type AdminSection =
+  | 'overview'
+  | 'exams'
+  | 'series'
+  | 'tests'
+  | 'questions'
+  | 'users'
+  | 'payments';
+
 export type AppRoute =
   | { view: 'home' }
   | { view: 'exams' }
   | { view: 'exam-detail'; examId: string; tab?: 'mocks' | 'series' | 'pyqs' | 'practice' }
+  | { view: 'mock-tests'; examId?: string }
   | { view: 'test-series' }
   | { view: 'pyqs' }
-  | { view: 'practice'; examId?: string }
+  | { view: 'practice'; examId?: string; subject?: string; chapter?: string; topic?: string }
   | { view: 'test-runner'; testId: string; resumeAttemptId?: string }
+  | { view: 'mock-paper'; testId: string }
   | { view: 'results'; attemptId: string }
-  | { view: 'dashboard' }
-  | { view: 'admin' };
+  | { view: 'dashboard'; tab?: 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled' }
+  | { view: 'admin'; section?: AdminSection };

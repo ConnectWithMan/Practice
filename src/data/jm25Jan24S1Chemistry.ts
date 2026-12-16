@@ -34,6 +34,7 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements:\nStatement I: The conversion CH₃CH₂CH₂CH₂Cl + HO⁻ → CH₃CH₂CH₂CH₂OH + Cl⁻ proceeds well in a less polar medium.\nStatement II: The conversion CH₃CH₂CH₂CH₂Cl + R₃N → [CH₃CH₂CH₂CH₂NR₃]⁺Cl⁻ proceeds well in a more polar medium.\nChoose the correct option:',
+    imageUrl: '/assets/jee-main-2025-24jan-s1/q52.png',
     options: [
       'Both Statement I and Statement II are true',
       'Statement I is true but Statement II is false',
@@ -58,11 +59,18 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The product (A) formed in the reaction sequence: CH₃−C≡CH —(i) Hg²⁺, H₂SO₄; (ii) HCN; (iii) H₂/Ni→ (A) is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s1/q53.png',
     options: [
       'CH₃−C(NH₂)(CH₃)−CH₂−OH',
       'CH₃−C(OH)(CH₃)−CH₂−NH₂',
       'CH₃−CH₂−CH(OH)−CH₂−NH₂',
       'CH₃−CH₂−CH(NH₂)−CH₂−OH',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s1/q53_opt1.png',
+      '/assets/jee-main-2025-24jan-s1/q53_opt2.png',
+      '/assets/jee-main-2025-24jan-s1/q53_opt3.png',
+      '/assets/jee-main-2025-24jan-s1/q53_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -82,11 +90,18 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Aman wants to synthesise 1-acetylcyclopentene (molecule x) by performing reductive ozonolysis on a cyclic alkene to obtain a dicarbonyl compound, followed by intramolecular aldol condensation. Which cyclic alkene is suitable?',
+    imageUrl: '/assets/jee-main-2025-24jan-s1/q54.png',
     options: [
       '3-methylcyclohex-1-ene',
       'Methylenecyclohexane',
       '1-methylcyclohex-1-ene',
       '4-methylcyclohex-1-ene',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s1/q54_opt1.png',
+      '/assets/jee-main-2025-24jan-s1/q54_opt2.png',
+      '/assets/jee-main-2025-24jan-s1/q54_opt3.png',
+      '/assets/jee-main-2025-24jan-s1/q54_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -332,6 +347,12 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
       '⁺CH₂−CH₂−CH₂−F',
       '⁺CH₂−CH=CH−O−C(=O)−CH₃',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s1/q65_opt1.png',
+      '/assets/jee-main-2025-24jan-s1/q65_opt2.png',
+      '/assets/jee-main-2025-24jan-s1/q65_opt3.png',
+      '/assets/jee-main-2025-24jan-s1/q65_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'In ⁺CH₂−CH=CH−O−CH₃, the positive charge is delocalised by conjugation with the C=C π-bond and strongly stabilised by +M lone-pair donation from the methoxy oxygen (completing all octets). In option (4), the oxygen lone pair is cross-conjugated with the carbonyl group, reducing donation.',
@@ -350,6 +371,7 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider four cyclic alkenes: P = 3,6-dihydro-2H-pyran (6-membered ring with O and non-conjugated C=C), Q = 3,4-dihydro-2H-pyran (6-membered enol ether with O directly attached to C=C), R = 1-methylcyclohexene, and S = 1,2-dimethylcyclohexene. Which molecule reacts with HBr(aq) at the fastest rate?',
+    imageUrl: '/assets/jee-main-2025-24jan-s1/q66.png',
     options: ['R', 'P', 'Q', 'S'],
     correctIndex: 2,
     explanation:
@@ -412,6 +434,12 @@ export const JM25_24JAN_S1_CHEMISTRY: Question[] = [
       'Solution curve lies above Frozen Solvent curve, intersecting at T_f and T_f° with steeper Solution curve',
       'Solution curve lies above Liquid Solvent curve with both intersecting vertical lines at T_f and T_f°',
       'Solution curve is horizontal above Liquid Solvent curve between T_f and T_f°',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s1/q69_opt1.png',
+      '/assets/jee-main-2025-24jan-s1/q69_opt2.png',
+      '/assets/jee-main-2025-24jan-s1/q69_opt3.png',
+      '/assets/jee-main-2025-24jan-s1/q69_opt4.png',
     ],
     correctIndex: 0,
     explanation:

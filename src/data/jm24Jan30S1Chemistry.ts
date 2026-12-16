@@ -92,6 +92,12 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
       'CH₃−CH₂−CH=C(CH₃)−CHO',
       'CH₃−CH(CH₃)−CH=CH−CHO',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s1/q34_opt1.png',
+      '/assets/jee-main-2024-30jan-s1/q34_opt2.png',
+      '/assets/jee-main-2024-30jan-s1/q34_opt3.png',
+      '/assets/jee-main-2024-30jan-s1/q34_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Numbering from the aldehyde carbon (C-1): C1(=O)H − C2H=C3H − C4H(CH₃) − C5H₃ gives 4-methylpent-2-enal.',
@@ -114,6 +120,12 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
       'Cyclohexene ring with −CH₂X substituent on a double-bonded carbon (allylic halide)',
       '3-Halocyclohex-1-ene (halogen on sp³ allylic ring carbon)',
       '4-Halocyclohex-1-ene (halogen on sp³ non-allylic ring carbon)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s1/q35_opt1.png',
+      '/assets/jee-main-2024-30jan-s1/q35_opt2.png',
+      '/assets/jee-main-2024-30jan-s1/q35_opt3.png',
+      '/assets/jee-main-2024-30jan-s1/q35_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -162,6 +174,12 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
       'Cyclopropenyl anion (C₃H₃⁻)',
       'Cyclohexa-1,3-diene',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s1/q37_opt1.png',
+      '/assets/jee-main-2024-30jan-s1/q37_opt2.png',
+      '/assets/jee-main-2024-30jan-s1/q37_opt3.png',
+      '/assets/jee-main-2024-30jan-s1/q37_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'The cyclopropenyl cation (C₃H₃⁺) is cyclic, planar, completely conjugated, and has 2 π-electrons (4n + 2 with n = 0), making it aromatic and highly stable. C₅H₅⁺ and C₃H₃⁻ have 4 π-electrons (antiaromatic), while cyclohexa-1,3-diene is non-aromatic.',
@@ -180,6 +198,7 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Compound A formed in the reaction CH₃−C≡CH + Na → A reacts with B to give the product C: CH₃−C≡C−CH₂−CH₂−CH₃ + NaBr. Find out A and B:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q38.png',
     options: [
       'A = CH₃−C≡C⁻Na⁺, B = CH₃−CH₂−CH₂−Br',
       'A = CH₃−CH=CH₂, B = CH₃−CH₂−CH₂−Br',
@@ -204,6 +223,7 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Toluene is converted to benzaldehyde by two pathways:\nPathway 1: Toluene + Reagent A + (CH₃CO)₂O at 273–283 K → [Intermediate] —(H₃O⁺, Δ)→ Benzaldehyde.\nPathway 2: Toluene + Reagent B + CS₂ → [Intermediate] —(H₃O⁺)→ Benzaldehyde.\nIdentify reagent A and reagent B:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q39.png',
     options: [
       'A − CrO₃, B − CrO₃',
       'A − CrO₃, B − CrO₂Cl₂',
@@ -337,6 +357,7 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The reduction of benzoyl chloride (C₆H₅COCl) with H₂ over Pd–BaSO₄ to yield benzaldehyde (C₆H₅CHO) is known as:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q45.png',
     options: [
       'Rosenmund reduction',
       'Wolff-Kishner reduction',
@@ -361,11 +382,18 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a confirmatory test for aromatic primary amines: Aniline (C₆H₅NH₂) —(A)→ Benzenediazonium chloride (C₆H₅N₂⁺Cl⁻) —(B, NaOH)→ Scarlet red dye. Identify reagent (A) and reagent (B):',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q46.png',
     options: [
       'A = HNO₃/H₂SO₄; B = Phenol',
       'A = NaNO₂ + HCl (0–5 °C); B = Aniline',
       'A = NaNO₂ + HCl (0–5 °C); B = 1-Naphthol (α-naphthol)',
       'A = NaNO₂ + HCl (0–5 °C); B = 2-Naphthol (β-naphthol)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s1/q46_opt1.png',
+      '/assets/jee-main-2024-30jan-s1/q46_opt2.png',
+      '/assets/jee-main-2024-30jan-s1/q46_opt3.png',
+      '/assets/jee-main-2024-30jan-s1/q46_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -385,11 +413,18 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The final product A formed in the multistep reaction sequence: Bromobenzene —(i) Mg, ether then CO₂, H⁺; (ii) NH₃, Δ; (iii) Br₂, NaOH→ A is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q47.png',
     options: [
       'Benzamide (C₆H₅CONH₂)',
       'Aniline (C₆H₅NH₂)',
       'Benzoyl bromide (C₆H₅COBr)',
       'Benzoic acid (C₆H₅COOH)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s1/q47_opt1.png',
+      '/assets/jee-main-2024-30jan-s1/q47_opt2.png',
+      '/assets/jee-main-2024-30jan-s1/q47_opt3.png',
+      '/assets/jee-main-2024-30jan-s1/q47_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -535,6 +570,7 @@ export const JM24_30JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'An ideal gas undergoes a cyclic transformation starting from point A and coming back to the same point by tracing the triangular path A → B → C → A on a V (dm³) vs P (kPa) diagram, with vertices A(P = 10 kPa, V = 10 dm³), B(P = 10 kPa, V = 30 dm³), and C(P = 30 kPa, V = 10 dm³). The total work done in the process is _____ J.',
+    imageUrl: '/assets/jee-main-2024-30jan-s1/q54.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '200',

@@ -430,6 +430,7 @@ export const JM25_24JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A square loop of side a = 1 m is held normally at a perpendicular distance a/2 in front of a point charge q = 1 C located opposite the centre of the square. In the figure, the square is divided into four equal quadrants by its horizontal and vertical midlines, and the shaded region comprises the entire lower half (two quadrants) plus the lower-left triangular half of the upper-left quadrant (total 5/8 of the square by symmetry about the centre). If the electric flux through the shaded region is (5/p) × (1/ε₀) N·m²/C, then the value of p is ______.',
+    imageUrl: '/assets/jee-main-2025-24jan-s1/q47.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '48',

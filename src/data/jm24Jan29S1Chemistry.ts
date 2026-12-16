@@ -205,11 +205,18 @@ export const JM24_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Cyclohexene reacts with Cl₂ under UV light (hν) to form product A, and reacts with Cl₂ in CCl₄ (dark) to form product B. Products A and B are respectively:',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q40.png',
     options: [
       'A = 1,2-dichlorocyclohexane, B = 3,6-dichlorocyclohex-1-ene',
       'A = 3,6-dichlorocyclohex-1-ene, B = 3,6-dichlorocyclohex-1-ene',
       'A = 1,2-dichlorocyclohexane, B = 1,2-dichlorocyclohexane',
       'A = 3,6-dichlorocyclohex-1-ene, B = 1,2-dichlorocyclohexane',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s1/q40_opt1.png',
+      '/assets/jee-main-2024-29jan-s1/q40_opt2.png',
+      '/assets/jee-main-2024-29jan-s1/q40_opt3.png',
+      '/assets/jee-main-2024-29jan-s1/q40_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -229,11 +236,18 @@ export const JM24_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '3-Ethoxystyrene (meta-C₂H₅O–C₆H₄–CH=CH₂) is heated with excess concentrated HBr. The major product (P) formed is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q41.png',
     options: [
       '3-(2-bromoethyl)phenol',
       '1-bromo-3-(2-bromoethyl)benzene',
       '1-bromo-3-(1-bromoethyl)benzene',
       '3-(1-bromoethyl)phenol',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s1/q41_opt1.png',
+      '/assets/jee-main-2024-29jan-s1/q41_opt2.png',
+      '/assets/jee-main-2024-29jan-s1/q41_opt3.png',
+      '/assets/jee-main-2024-29jan-s1/q41_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -259,6 +273,12 @@ export const JM24_29JAN_S1_CHEMISTRY: Question[] = [
       'Meta-attack σ-complex with Br attached at the meta position',
       'Ortho-attack iminium resonance contributor (=NH₂⁺)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s1/q42_opt1.png',
+      '/assets/jee-main-2024-29jan-s1/q42_opt2.png',
+      '/assets/jee-main-2024-29jan-s1/q42_opt3.png',
+      '/assets/jee-main-2024-29jan-s1/q42_opt4.png',
+    ],
     correctIndex: 2,
     explanation:
       'The –NH₂ group is strongly activating and ortho/para-directing because its lone pair directly stabilises the ortho- and para-attack arenium ions via =NH₂⁺ resonance structures. A meta-attack σ-complex is not formed in bromination of aniline.',
@@ -277,11 +297,18 @@ export const JM24_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Styrene (Ph–CH=CH₂) undergoes the following sequence of reactions:\n(i) H₂O, H⁺ → (ii) CrO₃ → (iii) H₂N–NH₂, KOH, Heating → Product A.\nThe major product A is:',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q43.png',
     options: [
       'Ethylbenzene (Ph–CH₂–CH₃)',
       'Acetophenone hydrazone (Ph–C(=N–NH₂)–CH₃)',
       'Phenylacetic acid (Ph–CH₂–COOH)',
       'Phenylacetaldehyde hydrazone (Ph–CH₂–CH=N–NH₂)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-29jan-s1/q43_opt1.png',
+      '/assets/jee-main-2024-29jan-s1/q43_opt2.png',
+      '/assets/jee-main-2024-29jan-s1/q43_opt3.png',
+      '/assets/jee-main-2024-29jan-s1/q43_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -526,6 +553,7 @@ export const JM24_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'trans-But-2-ene on treatment with (i) O₃ and (ii) Zn/H₂O gives a single organic product (P). The total number of oxygen atoms present in one molecule of P is ___.',
+    imageUrl: '/assets/jee-main-2024-29jan-s1/q55.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',

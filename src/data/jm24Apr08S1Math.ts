@@ -440,6 +440,7 @@ export const JM24_08APR_S1_MATH: Question[] = [
     questionType: 'numerical',
     prompt:
       'Let the positive integers be written in a triangular array where row 1 has (1), row 2 has (2, 3), row 3 has (4, 5, 6), row 4 has (7, 8, 9, 10), and so on. If the kth row contains exactly k numbers for every natural number k, then the row in which the number 5310 will be, is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q82.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '103',

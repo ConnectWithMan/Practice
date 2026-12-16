@@ -152,6 +152,7 @@ export const JM24_08APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'IUPAC name of the hydrocarbon CH₃−CH(CH₃)−CH₂−CH₂−CH(CH₃)−CH(CH₃)−CH₂−CH₃ is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q37.png',
     options: [
       '2-Ethyl-3,6-dimethylheptane',
       '2,5,6-Trimethyloctane',
@@ -435,6 +436,7 @@ export const JM24_08APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Reactions) with List-II (Products):\n(A) Aniline —[(i) NaNO₂ + HCl, (ii) H₂O, warm]→  |  (I) Salicylaldehyde (2-hydroxybenzaldehyde)\n(B) Phenol —[Na₂Cr₂O₇ / H₂SO₄]→  |  (II) Phenol\n(C) Phenol —[(i) CHCl₃ + aq NaOH, (ii) H⁺]→  |  (III) Salicylic acid (2-hydroxybenzoic acid)\n(D) Phenol —[(i) NaOH, (ii) CO₂, (iii) H⁺]→  |  (IV) p-Benzoquinone\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q49.png',
     options: [
       '(A)-(IV), (B)-(II), (C)-(III), (D)-(I)',
       '(A)-(I), (B)-(IV), (C)-(II), (D)-(III)',
@@ -543,6 +545,7 @@ export const JM24_08APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Total number of optically active compounds from the following is ________:\n1. meso-Butane-2,3-diol (Fischer projection with both −OH on the right)\n2. Pentane-2,3,4-triol (meso / achiral form)\n3. CH₃−CH₂−CH₂−CH₂−OH\n4. CH₃−CH₂−CH(Cl)−CH₃\n5. CH₃−CH₂−CH₂−CH₂−Cl\n6. (CH₃)₂CH−CH₂−CH₂−Cl',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q54.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',
@@ -563,6 +566,7 @@ export const JM24_08APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Total number of aromatic compounds among the following six cyclic compounds is ________:\n1. Non-conjugated bicyclic diene (two fused 6-membered rings with 2 isolated double bonds)\n2. Bicyclic alkene with a single double bond and saturated fused ring\n3. Cyclopentadienyl cation (4 π electrons)\n4. Cyclohexa-1,4-diene\n5. Pyridine (6-membered ring with N lone pair and 3 alternating double bonds)\n6. Cyclohexa-1,3-diene',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q55.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',

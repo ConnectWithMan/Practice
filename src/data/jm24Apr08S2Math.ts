@@ -440,6 +440,7 @@ export const JM24_08APR_S2_MATH: Question[] = [
     questionType: 'numerical',
     prompt:
       'An arithmetic progression is written in a triangular array as follows: row 1 has (2); row 2 has (5, 8); row 3 has (11, 14, 17); row 4 has (20, 23, 26, 29); and so on. The sum of all the terms of the 10th row is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q82.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1505',

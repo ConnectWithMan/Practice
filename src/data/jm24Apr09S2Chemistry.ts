@@ -183,6 +183,7 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The correct stability order of the following resonance structures of CH₃−CH=CH−CHO is:\n(I) CH₃−⁻CH−CH=CH−O⁺\n(II) CH₃−⁺CH−CH=CH−O⁻\n(III) CH₃−CH=CH−CH=O',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q38.png',
     options: [
       'I > II > III',
       'II > III > I',
@@ -207,6 +208,7 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Total number of stereoisomers possible for the unsymmetrical compound CH₃−C(Br)=CH−CH₂−CH(Br)−C(CH₃)=C(Br)−CH₃ is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q39.png',
     options: ['2', '4', '3', '8'],
     correctIndex: 3,
     explanation:
@@ -341,11 +343,18 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the reaction:\nC₆H₅−CH(CH₃)−CH(Br)(OCH₃) —[KCN (alc), Δ]→ Major Product "P"\nThe major product "P" is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q45.png',
     options: [
       'C₆H₅−C(CN)(CH₃)−CH₂(OCH₃)',
       'C₆H₅−CH(OCH₃)−CH(CH₃)(CN)',
       'C₆H₅−CH(CH₂CN)−CH₂(OCH₃)',
       'C₆H₅−CH(CH₃)−CH(CN)(OCH₃)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s2/q45_opt1.png',
+      '/assets/jee-main-2024-09apr-s2/q45_opt2.png',
+      '/assets/jee-main-2024-09apr-s2/q45_opt3.png',
+      '/assets/jee-main-2024-09apr-s2/q45_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -395,6 +404,12 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
       'CH₃−CH₂−CO−CH₂−CH₃',
       'CH₃CH₂CH₂CHO',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s2/q47_opt1.png',
+      '/assets/jee-main-2024-09apr-s2/q47_opt2.png',
+      '/assets/jee-main-2024-09apr-s2/q47_opt3.png',
+      undefined,
+    ],
     correctIndex: 0,
     explanation:
       'Aqueous KOH hydrolyzes the geminal dichloride CH₃−CH₂−C(Cl)₂−CH₃ to butan-2-one (CH₃−CH₂−CO−CH₃), which contains the CH₃CO− group and gives a positive iodoform test with KOI.',
@@ -437,11 +452,18 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Major product of the following reaction is:\nMethyl 4-cyanobenzoate (4-NC−C₆H₄−CO₂CH₃) —[(i) CH₃MgBr (excess), (ii) H₃O⁺]→ Major Product',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q49.png',
     options: [
       '4-(2-Hydroxypropan-2-yl)benzonitrile (4-NC−C₆H₄−C(OH)(CH₃)₂)',
       'Methyl 4-acetylbenzoate (4-CH₃CO−C₆H₄−CO₂CH₃)',
       '4-Acetylbenzonitrile (4-NC−C₆H₄−COCH₃)',
       '4-(2-Hydroxypropan-2-yl)acetophenone (4-CH₃CO−C₆H₄−C(OH)(CH₃)₂)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s2/q49_opt1.png',
+      '/assets/jee-main-2024-09apr-s2/q49_opt2.png',
+      '/assets/jee-main-2024-09apr-s2/q49_opt3.png',
+      '/assets/jee-main-2024-09apr-s2/q49_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -544,6 +566,7 @@ export const JM24_09APR_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'A TLC plate has a total height of 10 cm. The baseline (origin) is marked 1 cm above the bottom edge, and the solvent front reaches 1 cm below the top edge. The distances of spots A and B from the bottom edge of the TLC plate are 5 cm and 7 cm, respectively. The R_f value of B is x × 10⁻¹ times that of A. The value of x is ______.',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q54.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '15',

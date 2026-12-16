@@ -102,6 +102,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A block of mass 5 kg is simply released from the top of a smooth (μ = 0) inclined plane of length 10 m inclined at 30° to the horizontal. At the bottom, the block slides across a 2 m long rough horizontal segment (μ = 0.5) and then hits a horizontal spring of spring constant k = 100 N/m mounted on a smooth track. The maximum compression in the spring when the block hits the spring is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q05.png',
     options: ['√6 m', '√5 m', '1 m', '2 m'],
     correctIndex: 3,
     explanation:
@@ -140,6 +141,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A cube of ice floats partly in water (lower layer) and partly in kerosene oil (upper layer). The ratio of volume of ice immersed in water to that in kerosene oil (specific gravity of kerosene oil = 0.8, specific gravity of ice = 0.9) is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q07.png',
     options: ['1 : 1', '5 : 4', '8 : 9', '9 : 10'],
     correctIndex: 0,
     explanation:
@@ -302,6 +304,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Three coaxial thin lenses are arranged in sequence: a convex lens of focal length f₁ = 10 cm, followed 5 cm to its right by a concave lens of focal length f₂ = −10 cm, followed 10 cm further right by a convex lens of focal length f₃ = 30 cm. An object is placed 30 cm to the left of the first lens. The position of the image formed by the combination of lenses is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q15.png',
     options: [
       '15 cm (right of second lens)',
       '30 cm (left of third lens)',
@@ -446,6 +449,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A circular table is rotating with an angular velocity of ω rad/s about its axis. There is a smooth groove along a radial direction on the table. A steel ball is gently placed at a distance of 1 m on the groove. All the surfaces are smooth. If the radius of the table is 3 m, the radial velocity of the ball w.r.t. the table at the time the ball leaves the table is x√2 ω m/s, where the value of x is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q22.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2',
@@ -506,6 +510,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A point P lies on the positive y-axis at a height of 4 cm above the origin. A positive charge +q₂ is placed on the negative x-axis at (−2 cm, 0) and a negative charge −q₃ is placed on the positive x-axis at (+3 cm, 0). If the net electric field at point P along the Y-axis is zero, then the ratio |q₂ / q₃| is 8 / (5√x), where x = ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q25.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -526,6 +531,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A heater is designed to operate with a power of 1000 W in a 100 V line. It is connected in parallel with a resistance R, and this parallel combination is connected in series with a 10 Ω resistance to a 100 V mains. For the heater to operate at 62.5 W, the value of R should be ________ Ω.',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',
@@ -606,6 +612,7 @@ export const JM24_08APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A potential divider circuit is connected with a dc source of 20 V across a uniform resistive wire PR of length 20 cm. Between end P and a sliding tap Q is connected a series combination of a forward-biased light emitting diode (LED) of glow-in voltage 1.8 V and a reverse-biased Zener diode of breakdown voltage 3.2 V. The minimum length of PQ to just glow the LED is ________ cm.',
+    imageUrl: '/assets/jee-main-2024-08apr-s2/q30.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',

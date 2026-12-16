@@ -383,6 +383,12 @@ export const JM24_27JAN_S1_PHYSICS: Question[] = [
       'A +2 V source connected to the p-side of a diode, with the n-side connected through a resistor R to −10 V',
       'A +2 V source connected to the p-side of a diode, with the n-side connected through a resistor to +4 V',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s1/q19_opt1.png',
+      '/assets/jee-main-2024-27jan-s1/q19_opt2.png',
+      '/assets/jee-main-2024-27jan-s1/q19_opt3.png',
+      '/assets/jee-main-2024-27jan-s1/q19_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'A p-n junction diode is reverse-biased when V_p < V_n. Comparing the options: (1) 2 V > 0 V (forward), (2) 0 V > −5 V (forward), (3) 2 V > −10 V (forward), and (4) 2 V < 4 V (reverse-biased).',
@@ -525,6 +531,7 @@ export const JM24_27JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a DC circuit connected across a 10 V battery, two parallel branches lie between the positive and negative terminals: the left branch has R₁ = 1 Ω (top) and R₂ = 2 Ω (bottom) meeting at node A, while the right branch has R₃ = 6 Ω (top) and R₄ = 4 Ω (bottom) meeting at node B. A capacitor C = 150 μF is connected directly between nodes A and B. In steady state, the charge accumulated on the capacitor is ____ μC.',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '400',
@@ -545,6 +552,7 @@ export const JM24_27JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two long, straight wires carry equal currents in opposite directions. The separation between the wires is 5.0 cm. The magnitude of the magnetic field at a point P midway between the wires is ____ μT. (Given: I = 10 A, μ₀ = 4π × 10⁻⁷ T m A⁻¹)',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q27.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '160',
@@ -585,6 +593,7 @@ export const JM24_27JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two immiscible liquids of refractive indices 8/5 (bottom layer) and 3/2 (top layer) respectively are put in a beaker, each having a height of 6 cm. A coin is placed at the bottom of the beaker. For near normal vision, the apparent depth of the coin is α/4 cm. The value of α is ____.',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q29.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '31',

@@ -130,6 +130,7 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The steam volatile compounds among the following are:\n(A) 2-Nitrophenol (o-nitrophenol)\n(B) 2-Nitroaniline (o-nitroaniline)\n(C) 3-Aminophenol (m-aminophenol)\n(D) 4-Aminophenol (p-aminophenol)\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q56.png',
     options: [
       '(B) and (D) Only',
       '(A) and (C) Only',
@@ -250,11 +251,18 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Ethyl 2-acetyl-5-formylbenzoate (a benzene ring bearing an acetyl group −COCH₃, an ethyl ester group −COOCH₂CH₃, and a formyl group −CHO) is treated with Zn–Hg / HCl (Clemmensen reduction). The major product (P) formed is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q61.png',
     options: [
       'Ethyl 2-ethyl-5-methylbenzoate (both −COCH₃ and −CHO reduced to −CH₂CH₃ and −CH₃; ester −COOCH₂CH₃ intact)',
       'Ethyl 2-(1-hydroxyethyl)-5-(hydroxymethyl)benzoate (ketone and aldehyde reduced to alcohols; ester intact)',
       '1-[2,4-bis(hydroxymethyl)phenyl]ethanol (ketone, aldehyde, and ester all reduced to alcohols)',
       'Ethyl 2-acetyl-5-(hydroxymethyl)benzoate (only aldehyde reduced to alcohol)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s1/q61_opt1.png',
+      '/assets/jee-main-2025-29jan-s1/q61_opt2.png',
+      '/assets/jee-main-2025-29jan-s1/q61_opt3.png',
+      '/assets/jee-main-2025-29jan-s1/q61_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -293,6 +301,7 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Structure) with List-II (IUPAC Name):\n(A) H₃C–CH₂–CH(C₂H₅)–CH₂–CH(CH₃)–C₂H₅ — (I) 4-Methylpent-1-ene\n(B) (CH₃)₂C(C₃H₇)₂ — (II) 3-Ethyl-5-methylheptane\n(C) CH₂=C(CH₃)–CH=CH–CH₃ — (III) 4,4-Dimethylheptane\n(D) CH₂=CH–CH₂–CH(CH₃)₂ — (IV) 2-Methyl-1,3-pentadiene\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q63.png',
     options: [
       '(A)-(II), (B)-(III), (C)-(IV), (D)-(I)',
       '(A)-(II), (B)-(III), (C)-(I), (D)-(IV)',
@@ -432,11 +441,18 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '1,2-Dibromo-4-nitrobenzene (with Br atoms at C1 para to NO₂ and C2 meta to NO₂) undergoes substitution upon heating with C₂H₅ONa in C₂H₅OH. The major product P formed is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q69.png',
     options: [
       '1,2-Dibromo-4-ethoxybenzene (−NO₂ replaced by −OC₂H₅)',
       '1-Bromo-2-ethoxy-4-nitrobenzene (meta-Br replaced by −OC₂H₅)',
       '1,2-Diethoxy-4-nitrobenzene (both Br atoms replaced by −OC₂H₅)',
       '2-Bromo-1-ethoxy-4-nitrobenzene (para-Br replaced by −OC₂H₅)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s1/q69_opt1.png',
+      '/assets/jee-main-2025-29jan-s1/q69_opt2.png',
+      '/assets/jee-main-2025-29jan-s1/q69_opt3.png',
+      '/assets/jee-main-2025-29jan-s1/q69_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -500,6 +516,7 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Given below are four nitrogen-containing compounds: 4-nitroaniline, benzylamine (C₆H₅–CH₂–NH₂), acetanilide (C₆H₅–NH–COCH₃), and aniline (C₆H₅–NH₂). Each of them is treated with HCl separately. 1.0 g of the most basic compound will consume _______ mg of HCl. (Given molar mass in g mol⁻¹: C = 12, H = 1, N = 14, O = 16, Cl = 35.5)',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q72.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '341',
@@ -540,6 +557,7 @@ export const JM25_29JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       '2-(Hydroxymethyl)cyclopentan-1-ol is oxidized with excess CrO₃ to give P, which is treated with one mole of ethylene glycol (HO–CH₂–CH₂–OH) in presence of H⁺ to give Q. Q reacts with (1) CH₃MgI in ether followed by (2) H₃O⁺ to yield R, and R undergoes reduction with (1) NaBH₄ followed by (2) H₂O to form S. 0.1 mole of compound S will weigh _______ g. (Given molar mass in g mol⁻¹: C = 12, H = 1, O = 16)',
+    imageUrl: '/assets/jee-main-2025-29jan-s1/q74.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '13',

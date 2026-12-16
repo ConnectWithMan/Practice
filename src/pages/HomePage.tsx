@@ -1,16 +1,10 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, Check, Clock, Play } from 'lucide-react';
+import { ArrowRight, Bookmark, Check, Clock, Lock, Play } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { ASSET_IMAGES } from '../data/seedCatalog';
-import { ResilientImage } from '../components/ResilientImage';
+import { getSeriesCoveredExamIds, getSeriesExamBadgeLabel } from '../data/seedCatalog';
+import { ExamCardGraphic, HomeHeroGraphic } from '../components/FeatureGraphics';
 import { EnrollModal } from '../components/EnrollModal';
 import type { TestSeries } from '../types/exam';
-
-function getExamImage(imageKey?: string): string {
-  if (imageKey === 'medical') return ASSET_IMAGES.medical;
-  if (imageKey === 'aptitude') return ASSET_IMAGES.aptitude;
-  return ASSET_IMAGES.stem;
-}
 
 export function HomePage() {
   const {
@@ -25,6 +19,8 @@ export function HomePage() {
     isTestSaved,
     toggleSaveTest,
     isSeriesEnrolled,
+    getSeriesForTest,
+    hasTestAccess,
   } = useApp();
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -66,45 +62,65 @@ export function HomePage() {
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
-                Practice. Prepare. Perform.
+                Practice. Prepare. Perform. · JEE 2027
               </p>
               <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#242424] dark:text-white leading-tight max-w-xl">
                 {user
-                  ? `${profile?.displayName || user.displayName || 'Student'}’s JEE Preparation Hub`
-                  : 'Structured mock tests, official PYQs, and precision score analytics.'}
+                  ? `${profile?.displayName || user.displayName || 'Student'}’s JEE 2027 Preparation Hub`
+                  : 'Structured JEE 2027 mock tests, official PYQs, and precision score analytics.'}
               </h1>
               <p className="mt-3 text-sm text-[#616161] dark:text-[#ADADAD] leading-relaxed max-w-xl">
-                Launch timed CBT exams for JEE Main and JEE Advanced, review step-by-step official solutions, and monitor your accuracy and pacing in one place.
+                Built for JEE 2027 aspirants — launch timed CBT exams for JEE Main and JEE Advanced, practice official 2017–2026 PYQs with step-by-step solutions, and monitor your accuracy and pacing in one place.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 {ongoingAttempt ? (
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
+                      const ongoingTest = tests.find((t) => t.id === ongoingAttempt.testId);
+                      if (ongoingTest && !hasTestAccess(ongoingTest)) {
+                        const req = getSeriesForTest(ongoingTest);
+                        if (req) {
+                          setEnrollingSeries(req);
+                          return;
+                        }
+                      }
                       navigate({
                         view: 'test-runner',
                         testId: ongoingAttempt.testId,
                         resumeAttemptId: ongoingAttempt.id,
-                      })
-                    }
+                      });
+                    }}
                     className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>Resume: {ongoingAttempt.testTitle.slice(0, 28)}</span>
                   </button>
-                ) : (
+                ) : starterTest && hasTestAccess(starterTest) ? (
                   <button
                     type="button"
-                    onClick={() =>
-                      starterTest
-                        ? navigate({ view: 'test-runner', testId: starterTest.id })
-                        : navigate({ view: 'exams' })
-                    }
+                    onClick={() => navigate({ view: 'test-runner', testId: starterTest.id })}
                     className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Start Free Mock Test</span>
+                    <span>Start Mock Test</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const req = starterTest ? getSeriesForTest(starterTest) : testSeries[0];
+                      if (req) setEnrollingSeries(req);
+                      else navigate({ view: 'test-series' });
+                    }}
+                    className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>
+                      Unlock Mock Series · ₹
+                      {((starterTest ? getSeriesForTest(starterTest)?.price : testSeries[0]?.price) ?? 299).toLocaleString()}
+                    </span>
                   </button>
                 )}
 
@@ -113,28 +129,23 @@ export function HomePage() {
                   onClick={() => navigate({ view: 'practice' })}
                   className="fluent-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <span>Topic Practice</span>
+                  <span>Question Bank</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
             <div className="mt-6 pt-4 border-t border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#616161] dark:text-[#ADADAD]">
-              <span>JEE Main</span>
-              <span>JEE Advanced</span>
+              <span>JEE Main 2027</span>
+              <span>JEE Advanced 2027</span>
               <span>Physics</span>
               <span>Chemistry</span>
               <span>Mathematics</span>
             </div>
           </div>
 
-          <div className="lg:col-span-5 min-h-[220px] lg:min-h-0 bg-[#F0F0F0] dark:bg-[#1F1F1F] border-t lg:border-t-0 lg:border-l border-[#E0E0E0] dark:border-[#383838]">
-            <ResilientImage
-              src={ASSET_IMAGES.hero}
-              alt="Focused student studying for JEE Main and JEE Advanced"
-              fallbackTitle="Famral Practice"
-              className="w-full h-full object-cover"
-            />
+          <div className="lg:col-span-5 min-h-[240px] lg:min-h-0 bg-[#F3F7FC] dark:bg-[#161D26] border-t lg:border-t-0 lg:border-l border-[#E0E0E0] dark:border-[#383838]">
+            <HomeHeroGraphic className="w-full h-full" />
           </div>
         </div>
       </section>
@@ -181,7 +192,7 @@ export function HomePage() {
           <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
             {avgAccuracy !== null
               ? `${completedAttempts.length} completed ${completedAttempts.length === 1 ? 'test' : 'tests'}`
-              : 'Free & structured bundles'}
+              : 'Structured exam bundles'}
           </p>
         </div>
       </section>
@@ -234,19 +245,20 @@ export function HomePage() {
         <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredExams.map((exam) => {
             const examTestsCount = tests.filter((t) => t.examId === exam.id).length;
-            const examSeriesCount = testSeries.filter((s) => s.examId === exam.id).length;
+            const examSeriesCount = testSeries.filter((s) =>
+              getSeriesCoveredExamIds(s).includes(exam.id)
+            ).length;
             return (
               <article
                 key={exam.id}
                 onClick={() => navigate({ view: 'exam-detail', examId: exam.id })}
                 className="fluent-card-interactive overflow-hidden cursor-pointer flex flex-col group"
               >
-                <div className="aspect-[16/9] bg-[#F0F0F0] dark:bg-[#1F1F1F] overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
-                  <ResilientImage
-                    src={getExamImage(exam.imageKey)}
-                    alt={`${exam.name} preparation materials`}
-                    fallbackTitle={exam.shortName}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-200"
+                <div className="aspect-[16/9] overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
+                  <ExamCardGraphic
+                    examId={exam.id}
+                    examName={exam.name}
+                    className="w-full h-full group-hover:scale-[1.02] transition-transform duration-200"
                   />
                 </div>
                 <div className="p-4 flex-1 flex flex-col justify-between">
@@ -290,13 +302,25 @@ export function HomePage() {
               High-frequency timed tests ready for immediate CBT launch.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'pyqs' })}
-            className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            View all PYQ papers
-          </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'mock-tests' })}
+              className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              All mock tests
+            </button>
+            <span className="text-xs text-[#D1D1D1] dark:text-[#474747]" aria-hidden="true">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'pyqs' })}
+              className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              All PYQ papers
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -314,6 +338,8 @@ export function HomePage() {
               {popularTests.map((test) => {
                 const exam = exams.find((e) => e.id === test.examId);
                 const saved = isTestSaved(test.id);
+                const canAttempt = hasTestAccess(test);
+                const requiredSeries = getSeriesForTest(test);
                 const typeLabel =
                   test.type === 'pyq'
                     ? `PYQ ${test.year || ''}`.trim()
@@ -360,13 +386,28 @@ export function HomePage() {
                         >
                           <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => navigate({ view: 'test-runner', testId: test.id })}
-                          className="fluent-btn-primary px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer"
-                        >
-                          Start Test
-                        </button>
+                        {canAttempt ? (
+                          <button
+                            type="button"
+                            onClick={() => navigate({ view: 'test-runner', testId: test.id })}
+                            className="fluent-btn-primary px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer"
+                          >
+                            Start Test
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              requiredSeries
+                                ? setEnrollingSeries(requiredSeries)
+                                : navigate({ view: 'test-series' })
+                            }
+                            className="fluent-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs whitespace-nowrap cursor-pointer"
+                          >
+                            <Lock className="w-3 h-3" />
+                            <span>Unlock · ₹{(requiredSeries?.price ?? 299).toLocaleString()}</span>
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -397,9 +438,15 @@ export function HomePage() {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 ${
+            featuredSeries.length >= 3 ? 'lg:grid-cols-3' : ''
+          } gap-4`}
+        >
           {featuredSeries.map((series) => {
-            const exam = exams.find((e) => e.id === series.examId);
+            const coveredExams = getSeriesCoveredExamIds(series);
+            const examBadge = getSeriesExamBadgeLabel(series, exams);
+            const isCombo = coveredExams.length > 1;
             const enrolled = isSeriesEnrolled(series.id);
             return (
               <div
@@ -408,9 +455,9 @@ export function HomePage() {
               >
                 <div>
                   <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                    {exam?.shortName || series.examId} ·{' '}
+                    {examBadge} ·{' '}
                     <span className="font-mono tabular-nums">{series.totalTests} tests</span> ·{' '}
-                    {series.isFree ? 'Free Plan' : 'Season Pass'}
+                    {series.isFree ? 'Free Plan' : isCombo ? 'Combined Pass' : 'Season Pass'}
                   </p>
                   <h3 className="mt-1.5 text-base font-semibold text-[#242424] dark:text-white">
                     {series.title}
@@ -441,7 +488,9 @@ export function HomePage() {
                     <button
                       type="button"
                       onClick={() =>
-                        navigate({ view: 'exam-detail', examId: series.examId, tab: 'mocks' })
+                        isCombo
+                          ? navigate({ view: 'mock-tests' })
+                          : navigate({ view: 'exam-detail', examId: series.examId, tab: 'mocks' })
                       }
                       className="px-3.5 py-1.5 text-xs font-semibold text-[#107C10] dark:text-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] border border-[#9FD89F] dark:border-[#245A24] rounded cursor-pointer whitespace-nowrap"
                     >

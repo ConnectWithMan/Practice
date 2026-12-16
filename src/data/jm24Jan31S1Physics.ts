@@ -78,6 +78,12 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
       'Velocity increases linearly with constant positive slope indefinitely',
       'Velocity stays constant initially and then decreases linearly with time',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s1/q04_opt1.png',
+      '/assets/jee-main-2024-31jan-s1/q04_opt2.png',
+      '/assets/jee-main-2024-31jan-s1/q04_opt3.png',
+      '/assets/jee-main-2024-31jan-s1/q04_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'As the ball falls through viscous glycerine, viscous drag increases with speed until net force becomes zero, so velocity increases with decreasing acceleration and asymptotically reaches terminal velocity.',
@@ -96,6 +102,7 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a doubly inclined plane arrangement (left incline at 53° with block M and right incline at 37° with block m), two blocks of masses M and m are connected by a light string passing over an ideal pulley at the apex. The coefficient of friction between the surface of the plane and the blocks is 0.25. The value of m, for which M = 10 kg will move down with an acceleration of 2 m s⁻², is: (take g = 10 m s⁻² and tan 37° = 3/4)',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q05.png',
     options: ['9 kg', '4.5 kg', '6.5 kg', '2.25 kg'],
     correctIndex: 1,
     explanation:
@@ -196,6 +203,7 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two isobaric processes for the same mass of an ideal gas are shown on a V–T graph (V on vertical axis, T on horizontal axis) as two straight lines through the origin, with line P₂ having a greater slope than line P₁. Then:',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q10.png',
     options: ['P₂ ≥ P₁', 'P₂ > P₁', 'P₁ = P₂', 'P₁ > P₂'],
     correctIndex: 3,
     explanation:
@@ -272,6 +280,7 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A rigid wire consists of a semicircular portion of radius R and two parallel vertical straight sections. The wire is partially immersed in a uniform perpendicular magnetic field of magnitude B directed out of the page (+z axis, x to the right, y upward), with current i flowing up the left straight section, clockwise around the semicircular arc, and down the right straight section. The magnetic force on the wire is:',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q14.png',
     options: ['−iBR ĵ', '2iBR ĵ', 'iBR ĵ', '−2iBR ĵ'],
     correctIndex: 3,
     explanation:
@@ -391,6 +400,7 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the logic operation performed by a circuit in which inputs A and B each pass through an individual NOT gate, and the outputs of both NOT gates are fed into a two-input NAND gate to give output Y.',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q20.png',
     options: ['NAND', 'NOR', 'OR', 'AND'],
     correctIndex: 2,
     explanation:
@@ -510,6 +520,7 @@ export const JM24_31JAN_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Find the equivalent resistance (in Ω) between terminals A and B of a ladder network having a common bottom rail connected to B: at the left end, a vertical zero-resistance wire and R₁ = 6 Ω both connect the left node to the bottom rail B (shorting R₁); from that left node, R₂ = 2 Ω goes to a middle node; R₃ = 2 Ω connects the middle node to rail B; R₄ = 2 Ω connects the middle node to terminal A; and R₅ = 3 Ω and R₆ = 3 Ω both connect terminal A to rail B.',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',

@@ -54,6 +54,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Three blocks A (5 kg), B (3 kg), and C (2 kg) are connected in series by light strings (T₁ between A and B, T₂ between B and C) and are pulled on a horizontal smooth surface by a force of 80 N applied to block C. The tensions T₁ and T₂ in the strings are respectively:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q03.png',
     options: ['40 N, 64 N', '60 N, 80 N', '88 N, 96 N', '80 N, 100 N'],
     correctIndex: 0,
     explanation:
@@ -92,6 +93,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A block of mass 1 kg is pushed up a rough surface (μ = 0.1) inclined to the horizontal at an angle of 60° by a force of 10 N parallel to the inclined surface. When the block is pushed up by 10 m along the inclined surface, the work done against frictional force is: (g = 10 m s⁻²)',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q05.png',
     options: ['5√3 J', '5 J', '5 × 10³ J', '10 J'],
     correctIndex: 1,
     explanation:
@@ -136,6 +138,12 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
       'Starts with a horizontal plateau, rises linearly, horizontal plateau, vertical step jump, horizontal plateau, then rises',
       'Starts below 0 °C (at −10 °C), rises linearly to 0 °C, horizontal melting plateau at 0 °C, rises linearly to 100 °C, followed by a horizontal boiling plateau at 100 °C',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-30jan-s2/q07_opt1.png',
+      '/assets/jee-main-2024-30jan-s2/q07_opt2.png',
+      '/assets/jee-main-2024-30jan-s2/q07_opt3.png',
+      '/assets/jee-main-2024-30jan-s2/q07_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Heating ice from −10 °C to 0 °C raises temperature linearly; melting at 0 °C gives a horizontal plateau; heating liquid water from 0 °C to 100 °C rises linearly; vaporization at 100 °C gives a second horizontal plateau.',
@@ -154,6 +162,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two expansion curves A and B are plotted on a P–V diagram converging to the same final state, where curve B has a steeper negative slope than curve A. Choose the correct statement for processes A and B:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q08.png',
     options: [
       'PV^γ = k for process B and PV = k for process A',
       'PV = k for process B and A',
@@ -326,6 +335,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'For the photoelectric effect, the maximum kinetic energy E_k of the photoelectrons is plotted against the frequency (ν) of the incident photons. The slope of the straight-line graph gives:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q16.png',
     options: [
       "Ratio of Planck's constant to electric charge",
       'Work function of the metal',
@@ -388,6 +398,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a series circuit, a 15 V DC battery is connected to a forward-biased Germanium diode D₁ (knee voltage 0.3 V), a forward-biased Silicon diode D₂ (knee voltage 0.7 V), a 1.5 kΩ resistor, and a load resistance R_L = 2.5 kΩ. The voltage across the load resistance (R_L) is:',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q19.png',
     options: ['8.75 V', '9.00 V', '8.50 V', '14.00 V'],
     correctIndex: 0,
     explanation:
@@ -606,6 +617,7 @@ export const JM24_30JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In an experiment to measure the focal length (f) of a convex lens, the magnitude of object distance (x) and the image distance (y) are measured with reference to the focal points of the lens. The y–x hyperbola plot passes through the point (x = 20 cm, y = 20 cm) (and also (10 cm, 40 cm) and (40 cm, 10 cm)). The focal length of the lens is _____ cm.',
+    imageUrl: '/assets/jee-main-2024-30jan-s2/q30.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '20',

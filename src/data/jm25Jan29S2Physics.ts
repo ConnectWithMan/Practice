@@ -15,6 +15,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements: one is labelled as Assertion (A) and the other is labelled as Reason (R).\nAssertion (A): Three identical spheres A, B, and C of same mass (arranged left to right) undergo one-dimensional motion with initial velocities v_A = 5 m/s, v_B = 2 m/s, v_C = 4 m/s (all rightward). If we wait sufficiently long for elastic collisions to happen, then v_A = 4 m/s, v_B = 2 m/s, v_C = 5 m/s will be the final velocities.\nReason (R): In an elastic collision between identical masses, two objects exchange their velocities.\nIn the light of the above statements, choose the most appropriate answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q26.png',
     options: [
       '(A) is false but (R) is true',
       'Both (A) and (R) are true but (R) is NOT the correct explanation of (A)',
@@ -39,6 +40,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two identical symmetric double convex lenses of focal length f are cut into two equal parts: L₁, L₂ by a horizontal plane AB containing the principal axis, and L₃, L₄ by a vertical plane XY perpendicular to the principal axis, respectively. The ratio of focal lengths of lenses L₁ and L₃ is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q27.png',
     options: ['1 : 1', '1 : 2', '1 : 4', '2 : 1'],
     correctIndex: 1,
     explanation:
@@ -101,11 +103,18 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a digital logic circuit, inputs A and NOT(B) are fed to an AND gate, inputs NOT(A) and B are fed to a second AND gate, and the outputs of both AND gates are fed to an OR gate giving output Y. The truth table (A, B → Y) for this circuit is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q30.png',
     options: [
       '(0,0)→0, (1,0)→0, (1,1)→0, (0,1)→1',
       '(0,0)→0, (1,1)→1, (1,0)→1, (0,1)→1',
       '(0,0)→0, (1,0)→1, (0,1)→0, (1,1)→0',
       '(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-29jan-s2/q30_opt1.png',
+      '/assets/jee-main-2025-29jan-s2/q30_opt2.png',
+      '/assets/jee-main-2025-29jan-s2/q30_opt3.png',
+      '/assets/jee-main-2025-29jan-s2/q30_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -149,6 +158,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I with List-II:\n(A) Young’s Modulus — (I) M L⁻¹ T⁻¹\n(B) Torque — (II) M L⁻¹ T⁻²\n(C) Coefficient of Viscosity — (III) M⁻¹ L³ T⁻²\n(D) Gravitational Constant — (IV) M L² T⁻²\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q32.png',
     options: [
       '(A)-(I), (B)-(III), (C)-(II), (D)-(IV)',
       '(A)-(IV), (B)-(II), (C)-(III), (D)-(I)',
@@ -192,6 +202,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Three equal masses m are kept at vertices (A, B, C) of an equilateral triangle of side a in free space. At t = 0, they are given initial velocities V⃗_A = V₀ AĈ, V⃗_B = V₀ BÂ and V⃗_C = V₀ CB̂, where AĈ, CB̂ and BÂ are unit vectors along the edges of the triangle. If the three masses interact gravitationally, then the magnitude of the net angular momentum of the system at the point of collision is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q34.png',
     options: ['3 a m V₀', '(3/2) a m V₀', '(√3 / 2) a m V₀', '(1/2) a m V₀'],
     correctIndex: 2,
     explanation:
@@ -273,6 +284,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A capacitor C₁ = 6 μF is charged to a potential difference of V₀ = 5 V using a 5 V battery. The battery is removed and another uncharged capacitor C₂ = 12 μF is inserted in place of the battery. When the switch S is closed, the charge flows between the capacitors until equilibrium condition is reached. What are the charges (q₁ and q₂) on the capacitors C₁ and C₂ at equilibrium?',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q38.png',
     options: [
       'q₁ = 10 μC, q₂ = 20 μC',
       'q₁ = 30 μC, q₂ = 15 μC',
@@ -335,6 +347,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two concave refracting glass surfaces (refractive index 1.5, equal radii of curvature R) with vertices A and B face each other across air at separation AB = 2R, with point P at the midpoint of AB (so AP = R and PB = R). A point object O is placed midway between P and B (at distance R/2 from B and 3R/2 from A). The separation between the images of O formed by each refracting surface is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q41.png',
     options: ['0.214 R', '0.411 R', '0.124 R', '0.114 R'],
     correctIndex: 3,
     explanation:
@@ -354,6 +367,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A poly-atomic ideal gas (C_V = 3R, C_P = 4R) goes from state A (P_A = 10⁵ Pa, V_A = 4 × 10⁻⁶ m³, on 500 K isotherm) to state B (P_B = 5 × 10⁴ Pa, V_B = 6 × 10⁻⁶ m³, on 450 K isotherm) along an adiabatic path, and then from B to C (P_C = 10⁴ Pa, V_C = 8 × 10⁻⁶ m³) along the 450 K isothermal path. The net heat absorbed per unit mole by the system is:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q42.png',
     options: [
       '500R (ln 3 + ln 4)',
       '450R (ln 4 − ln 3)',
@@ -426,6 +440,7 @@ export const JM25_29JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An electric dipole (with −q closer to the sheet and +q farther from the sheet, aligned perpendicular to the sheet) is placed at a distance of 2 cm from an infinite plane sheet having uniform positive surface charge density σ₀. Choose the correct option from the following:',
+    imageUrl: '/assets/jee-main-2025-29jan-s2/q45.png',
     options: [
       'Potential energy and torque both are maximum.',
       'Torque on dipole is zero and net force is directed away from the sheet.',

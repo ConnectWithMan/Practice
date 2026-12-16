@@ -21,6 +21,12 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
       'A straight line with negative slope passing through the origin (0, 0)',
       'A straight line with positive slope having negative C-intercept and positive F-intercept',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s2/q26_opt1.png',
+      '/assets/jee-main-2025-24jan-s2/q26_opt2.png',
+      '/assets/jee-main-2025-24jan-s2/q26_opt3.png',
+      '/assets/jee-main-2025-24jan-s2/q26_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'C = (5/9)(F − 32) = (5/9)F − 160/9 is a straight line with positive slope 5/9, negative vertical intercept C = −160/9 (at F = 0), and positive horizontal intercept F = 32 (at C = 0).',
@@ -63,6 +69,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a digital logic circuit, inputs X and Y feed a 2-input OR gate, and the output of that OR gate is tied to both inputs of a 2-input NOR gate. The final output of the circuit is low (zero) for:\n(A) X = 0, Y = 0\n(B) X = 0, Y = 1\n(C) X = 1, Y = 0\n(D) X = 1, Y = 1\nChoose the correct answer:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q28.png',
     options: [
       '(B), (C) and (D) only',
       '(A), (B) and (C) only',
@@ -106,6 +113,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a P–V diagram (P in kPa, V in cc), a cyclic process ABCA consists of a semicircle CBA centred at (300 cc, 300 kPa) passing through C(200, 300), B(300, 400), and A(400, 300), closed by the horizontal diameter between C and A. The magnitude of heat exchanged by the system in one cycle (in SI units) is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q30.png',
     options: ['5π', '40π', '10π', 'zero'],
     correctIndex: 0,
     explanation:
@@ -130,6 +138,12 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
       'Zero for 0 ≤ r < a, jumps to a peak at r = a, then decreases as 1/r for r > a',
       'Maximum B₀ at r = 0 and decays exponentially with r (reaching B₀/e at r = a)',
       'Increases linearly from 0 at r = 0 to a maximum at r = a, then decreases inversely as 1/r for r > a',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s2/q31_opt1.png',
+      '/assets/jee-main-2025-24jan-s2/q31_opt2.png',
+      '/assets/jee-main-2025-24jan-s2/q31_opt3.png',
+      '/assets/jee-main-2025-24jan-s2/q31_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -211,6 +225,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'N equally spaced charges, each of value q, are placed on a circle of radius R rotating about its axis with angular velocity ω. A bigger Amperian loop B encloses the entire circular path (both sides of the ring cross its surface in opposite directions), whereas a smaller Amperian loop A encloses only a small segment of the ring. The difference between enclosed currents, I_A − I_B, is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q35.png',
     options: ['(2π/N) qω', '(N²/(2π)) qω', '(N/π) qω', '(N/(2π)) qω'],
     correctIndex: 3,
     explanation:
@@ -235,6 +250,12 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
       'Two concave-down curves dropping to a sharp zero cusp at x = 1/2',
       'A sharp upward-pointing cusp peaking at x = 1/2 and zero at x = 0 and x = 1',
       'A smooth inverted parabola: K = 0 at x = 0 and x = 1, reaching its smooth maximum at x = 1/2',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s2/q36_opt1.png',
+      '/assets/jee-main-2025-24jan-s2/q36_opt2.png',
+      '/assets/jee-main-2025-24jan-s2/q36_opt3.png',
+      '/assets/jee-main-2025-24jan-s2/q36_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -273,6 +294,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Four identical charges +q₀ are located at the four vertices A, B, C, D of a square of side a (Configuration 1). The work done by an external agent in slowly shifting the charges to the midpoints G, E, H, F of the four sides of the square (Configuration 2) is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q38.png',
     options: [
       '(Kq₀² / a)(4 − 2√2)',
       '(Kq₀² / a)(3 − √2)',
@@ -383,6 +405,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a Young’s double-slit experiment, three polarizers are placed such that P₁ covers slit s₁ and P₂ covers slit s₂ with orthogonal transmission axes, and polarizer P₃ covers both slits behind them with its transmission axis at 45° to those of P₁ and P₂. Unpolarized light of wavelength λ and intensity I₀ is incident on P₁ and P₂. The intensity after P₃ at a point where the path difference between waves from s₁ and s₂ is λ/3 is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q43.png',
     options: ['I₀/2', 'I₀/4', 'I₀/3', 'I₀'],
     correctIndex: 1,
     explanation:
@@ -470,6 +493,7 @@ export const JM25_24JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A string of length L is fixed at one end and carries a mass M at the other end. The mass makes (3/π) rotations per second about the vertical axis passing through the fixed end of the string (conical pendulum). The tension in the string is ______ ML.',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q47.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '36',

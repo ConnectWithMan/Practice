@@ -4,48 +4,59 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Clock,
-  FileText,
+  Lock,
   Play,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   formatOfficialAnswerKey,
-  getQuestionNegativeMarks,
-  getQuestionPositiveMarks,
   getQuestionsForTest,
   isOptionCorrectKey,
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
+import { QuestionMetadataStrip, TestMetadataStrip } from '../components/MetadataBar';
+import { EnrollModal } from '../components/EnrollModal';
+import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
+import type { TestSeries } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export function PyqPapersPage() {
-  const { exams, tests, questions, navigate, isTestSaved, toggleSaveTest } = useApp();
+  const { exams, tests, questions, navigate, isTestSaved, toggleSaveTest, hasTestAccess, getSeriesForTest } = useApp();
   const [examFilter, setExamFilter] = useState<string>('all');
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [expandedPaperId, setExpandedPaperId] = useState<string | null>(null);
   const [expandedSubject, setExpandedSubject] = useState<string>('All');
+  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
 
   const pyqPapers = useMemo(
     () =>
       tests
         .filter((t) => t.type === 'pyq')
-        .sort((a, b) => (b.year || 0) - (a.year || 0)),
-    [tests]
+        .sort((a, b) => (b.year || 0) - (a.year || 0))
+        .map((paper) => {
+          const paperQuestions = getQuestionsForTest(paper, questions);
+          const meta = resolveTestMetadata(paper, exams, paperQuestions);
+          return { paper, paperQuestions, meta };
+        }),
+    [tests, questions, exams]
   );
 
   const years = useMemo(() => {
     return Array.from(
-      new Set(pyqPapers.map((p) => p.year).filter((y): y is number => typeof y === 'number'))
+      new Set(
+        pyqPapers
+          .map((item) => item.paper.year)
+          .filter((y): y is number => typeof y === 'number')
+      )
     ).sort((a, b) => b - a);
   }, [pyqPapers]);
 
   const filteredPapers = useMemo(() => {
-    return pyqPapers.filter((p) => {
-      if (examFilter !== 'all' && p.examId !== examFilter) return false;
-      if (yearFilter !== 'all' && String(p.year || '') !== yearFilter) return false;
+    return pyqPapers.filter(({ paper }) => {
+      if (examFilter !== 'all' && paper.examId !== examFilter) return false;
+      if (yearFilter !== 'all' && String(paper.year || '') !== yearFilter) return false;
       return true;
     });
   }, [pyqPapers, examFilter, yearFilter]);
@@ -58,7 +69,7 @@ export function PyqPapersPage() {
             Previous-Year Question Papers
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Attempt official past papers under timed conditions or expand verified answer keys and solutions inline.
+            Attempt official 2017–2026 previous-year papers under timed CBT conditions for JEE 2027 preparation.
           </p>
         </div>
 
@@ -111,93 +122,83 @@ export function PyqPapersPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredPapers.map((paper) => {
-            const exam = exams.find((e) => e.id === paper.examId);
-            const paperQuestions = getQuestionsForTest(paper, questions);
+          {filteredPapers.map(({ paper, paperQuestions, meta }) => {
             const expanded = expandedPaperId === paper.id;
             const saved = isTestSaved(paper.id);
 
             return (
               <div key={paper.id} className="fluent-card overflow-hidden">
-                <div className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      <span className="font-semibold text-[#242424] dark:text-[#D6D6D6]">
-                        {exam?.shortName || paper.examId}
-                      </span>{' '}
-                      · <span className="font-mono tabular-nums">{paper.year || 'Official'}</span> ·{' '}
-                      {paper.difficulty} ·{' '}
-                      <span className="font-mono tabular-nums">
-                        {paperQuestions.length} questions
-                      </span>
-                    </p>
-                    <h2 className="mt-1 text-base font-semibold text-[#242424] dark:text-white">
-                      {paper.title}
-                    </h2>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-4 text-xs text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {paper.durationMinutes} min
-                      </span>
-                      <span>{paper.totalMarks} marks</span>
-                      <span>
-                        {paper.markingSummary || `+${paper.positiveMarks} / -${paper.negativeMarks}`}
-                      </span>
-                      <span className="font-sans">{paper.sections.join(', ')}</span>
+                <div className="p-5 space-y-3">
+                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-[#242424] dark:text-white">
+                        {paper.title}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                        {meta.questionCount} questions · {paper.durationMinutes} min · {paper.totalMarks} marks ·{' '}
+                        {meta.markingRuleDetailed}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void toggleSaveTest(paper)}
+                        aria-label={saved ? 'Remove saved paper' : 'Save paper'}
+                        className={`inline-flex items-center justify-center w-9 h-9 rounded border transition-colors cursor-pointer ${
+                          saved
+                            ? 'border-[#0F6CBD] dark:border-[#479EF5] bg-[#EBF3FC] dark:bg-[#0E2A47] text-[#0F6CBD] dark:text-[#479EF5]'
+                            : 'border-[#D1D1D1] dark:border-[#474747] bg-white dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] hover:bg-[#F5F5F5] dark:hover:bg-[#333333]'
+                        }`}
+                      >
+                        <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpandedSubject('All');
+                          setExpandedPaperId(expanded ? null : paper.id);
+                        }}
+                        className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <span>{expanded ? 'Hide Solutions' : 'Answer Key & Solutions'}</span>
+                        {expanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                      </button>
+
+                      {hasTestAccess(paper) ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate({ view: 'test-runner', testId: paper.id })}
+                          className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Attempt Timed</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const req = getSeriesForTest(paper);
+                            if (req) setEnrollingSeries(req);
+                            else navigate({ view: 'test-series' });
+                          }}
+                          className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Lock className="w-3 h-3" />
+                          <span>
+                            Unlock · ₹{(getSeriesForTest(paper)?.price ?? 299).toLocaleString()}
+                          </span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => void toggleSaveTest(paper)}
-                      aria-label={saved ? 'Remove saved paper' : 'Save paper'}
-                      className={`inline-flex items-center justify-center w-9 h-9 rounded border transition-colors cursor-pointer ${
-                        saved
-                          ? 'border-[#0F6CBD] dark:border-[#479EF5] bg-[#EBF3FC] dark:bg-[#0E2A47] text-[#0F6CBD] dark:text-[#479EF5]'
-                          : 'border-[#D1D1D1] dark:border-[#474747] bg-white dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] hover:bg-[#F5F5F5] dark:hover:bg-[#333333]'
-                      }`}
-                    >
-                      <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
-                    </button>
-
-                    {paper.pdfUrl && (
-                      <a
-                        href={paper.pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>PDF</span>
-                      </a>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setExpandedSubject('All');
-                        setExpandedPaperId(expanded ? null : paper.id);
-                      }}
-                      className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <span>{expanded ? 'Hide Solutions' : 'Answer Key & Solutions'}</span>
-                      {expanded ? (
-                        <ChevronUp className="w-3.5 h-3.5" />
-                      ) : (
-                        <ChevronDown className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => navigate({ view: 'test-runner', testId: paper.id })}
-                      className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Attempt Timed</span>
-                    </button>
-                  </div>
+                  <TestMetadataStrip meta={meta} durationMinutes={paper.durationMinutes} />
                 </div>
 
                 {expanded && (() => {
@@ -211,7 +212,7 @@ export function PyqPapersPage() {
                     <div className="border-t border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1B1B1B] px-5 py-5 space-y-5">
                       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-[#616161] dark:text-[#ADADAD]">
                         <span className="font-semibold text-[#242424] dark:text-[#D6D6D6]">
-                          Verified Answer Key & Explanations
+                          Verified Answer Key &amp; Explanations
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           {uniqueSubjects.length > 1 && (
@@ -248,28 +249,19 @@ export function PyqPapersPage() {
                             const origNum =
                               paperQuestions.findIndex((item) => item.id === q.id) + 1;
                             const isNumerical = q.questionType === 'numerical';
-                            const isMulti = q.questionType === 'multi_mcq';
-                            const qPos = getQuestionPositiveMarks(q, paper);
-                            const qNeg = getQuestionNegativeMarks(q, paper);
+                            const qMeta = resolveQuestionMetadata(q, exams, tests);
 
                             return (
                               <div key={q.id} className={idx > 0 ? 'pt-5' : ''}>
-                                <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                                  <span className="font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
-                                    Q{origNum}
-                                  </span>{' '}
-                                  · {q.subject} · {q.chapter} · {q.difficulty}
-                                  {isNumerical
-                                    ? ' · Numerical Value'
-                                    : isMulti
-                                      ? ' · One or More Correct'
-                                      : ''}
-                                  {' · '}
-                                  <span className="font-mono">
-                                    +{qPos} / {qNeg === 0 ? '0' : `-${qNeg}`}
-                                  </span>
-                                </p>
-                                <div className="mt-1.5 text-sm font-medium text-[#242424] dark:text-white leading-relaxed">
+                                <QuestionMetadataStrip
+                                  meta={qMeta}
+                                  extraRight={
+                                    <span className="font-mono tabular-nums text-xs font-semibold text-[#242424] dark:text-white">
+                                      Q{origNum}
+                                    </span>
+                                  }
+                                />
+                                <div className="mt-2 text-sm font-medium text-[#242424] dark:text-white leading-relaxed">
                                   <MathText text={q.prompt} />
                                 </div>
                                 <QuestionMedia question={q} compact />
@@ -326,6 +318,16 @@ export function PyqPapersPage() {
                                   <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
                                     <MathText text={q.explanation} />
                                   </div>
+                                  {q.explanationImageUrl && (
+                                    <div className="mt-2.5 rounded-lg border border-[#E0E0E0] dark:border-[#383838] bg-white p-2.5 flex justify-center overflow-x-auto">
+                                      <img
+                                        src={q.explanationImageUrl}
+                                        alt={`Solution diagram for ${q.chapter}`}
+                                        loading="lazy"
+                                        className="max-h-[280px] w-auto max-w-full object-contain"
+                                      />
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             );
@@ -340,6 +342,7 @@ export function PyqPapersPage() {
           })}
         </div>
       )}
+      <EnrollModal series={enrollingSeries} onClose={() => setEnrollingSeries(null)} />
     </div>
   );
 }

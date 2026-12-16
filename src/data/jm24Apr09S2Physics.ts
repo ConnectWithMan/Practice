@@ -59,6 +59,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A 1 kg mass is suspended from the ceiling by a rope of length 4 m. A horizontal force F is applied at the midpoint of the rope so that the upper half of the rope makes an angle of 45° with respect to the vertical axis while the lower half hangs vertically. The magnitude of F is: (Assume that the system is in equilibrium and g = 10 m/s²)',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q03.png',
     options: ['10 N', '10 / √2 N', '1 N', '1 / (10√2) N'],
     correctIndex: 0,
     explanation:
@@ -135,6 +136,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A real gas within a closed chamber at 27°C undergoes the cyclic process A → B → C → A on a P–V diagram: state A is at (V = 2 m³, P = 20 N/m²), state B is at (V = 4 m³, P = 10 N/m²), and state C is at (V = 2 m³, P = 10 N/m²). The gas obeys PV³ = RT equation for the path A to B, followed by isobaric compression B to C and isochoric heating C to A. The net work done in the complete cycle is (assuming R = 8 J/mol K):',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q07.png',
     options: ['20 J', '205 J', '−20 J', '225 J'],
     correctIndex: 1,
     explanation:
@@ -173,6 +175,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Five charges +q, +5q, −2q, +3q and −4q are situated such that +5q, +q, and −2q lie inside a closed Gaussian surface S, while −4q and +3q lie outside S. The electric flux due to this configuration through the surface S is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q09.png',
     options: ['4q / ε₀', '5q / ε₀', 'q / ε₀', '3q / ε₀'],
     correctIndex: 0,
     explanation:
@@ -192,6 +195,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a symmetric resistor network between terminals A and B, each resistor has resistance R: terminal A connects via one resistor R to node P; terminal B connects via one resistor R to node Q. Between P and Q lies a diamond-shaped bridge having top node T, bottom node D, and central node O on the axis PQ, with resistors along PT, TQ, PD, DQ, PO, OQ, TO, and OD (8 resistors of value R inside the diamond). The effective resistance between A and B will be:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q10.png',
     options: ['8R / 3', '5R / 3', '4R / 3', '(2/3) R'],
     correctIndex: 0,
     explanation:
@@ -230,6 +234,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A square loop of side 15 cm is being moved towards right at a constant speed of 2 cm/s into a 50 cm wide region of uniform magnetic field B = 1.0 T perpendicular to the loop. The front edge enters the magnetic field at t = 0. The value of induced emf in the loop at t = 10 s will be:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q12.png',
     options: ['0.3 mV', 'zero', '4.5 mV', '3 mV'],
     correctIndex: 1,
     explanation:
@@ -273,6 +278,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two coaxial biconvex lenses L₁ and L₂ have focal lengths 10 cm and 15 cm respectively. A light ray incident parallel to the principal axis on L₁ passes through the common focal point between the lenses and emerges parallel to the principal axis after passing through L₂. The distance between L₁ and L₂ is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q14.png',
     options: ['10 cm', '35 cm', '25 cm', '15 cm'],
     correctIndex: 2,
     explanation:
@@ -373,6 +379,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'An electronic device has an I–V characteristic curve showing normal forward conduction in the first quadrant and a small reverse saturation current (~5 μA) followed by a sharp vertical breakdown at a fixed reverse voltage in the third quadrant. The device is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q19.png',
     options: [
       'a diode which can be used as a rectifier',
       'a zener diode which can be used as a voltage regulator',
@@ -397,6 +404,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic gate circuit with inputs A and B and output E: the upper branch feeds A and B̄ (B through a NOT gate) into an AND gate; the lower branch feeds Ā (A through a NOT gate) and B into a second AND gate; the outputs of both AND gates feed into an OR gate to produce E. In the truth table:\n(A=0, B=0 → E=0), (A=0, B=1 → E=X), (A=1, B=0 → E=Y), (A=1, B=1 → E=0).\nThe values of X and Y are:',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q20.png',
     options: ['0, 0', '1, 1', '1, 0', '0, 1'],
     correctIndex: 1,
     explanation:
@@ -516,6 +524,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'An electric field E⃗ = (2x î) N C⁻¹ exists in space. A cube of side 2 m is placed with its faces parallel to the coordinate planes such that its left face lies at x = 2 m and its right face lies at x = 4 m. The electric flux through the cube is ______ N m²/C.',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '16',
@@ -536,6 +545,7 @@ export const JM24_09APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'To determine the resistance R of a wire, a voltmeter of resistance 10 kΩ is connected in parallel across R, and a milliammeter is connected in series with this parallel combination and a battery E. The linear I–V characteristic plotted for the ammeter current I (in mA) versus voltmeter reading V (in V) passes through the origin and (V = 8 V, I = 4 mA). The value of R is ______ Ω.',
+    imageUrl: '/assets/jee-main-2024-09apr-s2/q27.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2500',

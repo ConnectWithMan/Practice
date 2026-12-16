@@ -95,6 +95,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Classification based on octet rule) with List-II (Examples):\nA. Molecules obeying octet rule\nB. Molecules with incomplete octet\nC. Molecules with incomplete octet and odd electron\nD. Molecules with expanded octet\nList-II: I. NO, NO₂   II. BCl₃, AlCl₃   III. H₂SO₄, PCl₅   IV. CCl₄, CO₂',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q55.png',
     options: [
       'A-IV, B-I, C-III, D-II',
       'A-IV, B-II, C-I, D-III',
@@ -138,6 +139,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Which of the following amines react with Hinsberg’s reagent (benzenesulfonyl chloride)?\nA. Aniline (C₆H₅NH₂)   B. N,N-Dimethylaniline (C₆H₅N(CH₃)₂)   C. Methylamine (CH₃NH₂)   D. Trimethylamine (N(CH₃)₃)   E. Diphenylamine ((C₆H₅)₂NH)',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q57.png',
     options: ['A, B and E Only', 'A, C and E Only', 'C and D Only', 'B and D Only'],
     correctIndex: 1,
     explanation:
@@ -278,6 +280,12 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
       'CH₃−C(=CH₂)−CHO  [2-Methylpropenal]',
       'CH₃−CH(CH₂OH)−CHO  [3-Hydroxy-2-methylpropanal]',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-23jan-s1/q63_opt1.png',
+      '/assets/jee-main-2025-23jan-s1/q63_opt2.png',
+      '/assets/jee-main-2025-23jan-s1/q63_opt3.png',
+      '/assets/jee-main-2025-23jan-s1/q63_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'Both α-hydrogens of propanal undergo crossed aldol addition with excess HCHO to form CH₃−C(CH₂OH)₂−CHO. With no remaining α-H, this intermediate undergoes crossed Cannizzaro reduction with excess HCHO to yield the triol CH₃−C(CH₂OH)₃.',
@@ -301,6 +309,12 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
       '∫_(268 K)^(273 K) (C_(p,m)/T) dT + ΔH_(m,fusion)/T_f + ΔH_(m,vap)/T_b + ∫_(273 K)^(373 K) (C_(p,m)/T) dT + ∫_(373 K)^(383 K) (C_(p,m)/T) dT',
       '∫_(268 K)^(383 K) C_p dT + q_rev / T',
       '∫_(268 K)^(383 K) C_p dT + ΔH_melting/273 + ΔH_boiling/373',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-23jan-s1/q64_opt1.png',
+      '/assets/jee-main-2025-23jan-s1/q64_opt2.png',
+      '/assets/jee-main-2025-23jan-s1/q64_opt3.png',
+      '/assets/jee-main-2025-23jan-s1/q64_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -362,6 +376,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Name Reaction) with List-II (Product Obtainable):\nA. Swarts reaction   B. Sandmeyer’s reaction   C. Wurtz–Fittig reaction   D. Finkelstein reaction\nList-II: I. Ethyl benzene   II. Ethyl iodide   III. Cyanobenzene   IV. Ethyl fluoride',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q67.png',
     options: [
       'A-II, B-I, C-III, D-IV',
       'A-II, B-III, C-I, D-IV',
@@ -429,6 +444,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the correct stability order among the three cyclic species: p = cyclopropenyl anion (3-membered ring, 4π e⁻), q = cyclopentadienyl anion (5-membered ring, 6π e⁻), and r = cyclooctatetraene (8-membered tub-shaped ring, 8π e⁻).',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q70.png',
     options: ['q > r > p', 'r > q > p', 'q > p > r', 'p > q > r'],
     correctIndex: 0,
     explanation:
@@ -468,6 +484,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Thermal decomposition 2 N₂O₅(g) → 2 N₂O₄(g) + O₂(g) at constant volume has rate constant k = 4.606 × 10⁻² s⁻¹. If the initial total pressure at t = 0 s is 0.6 atm, and the total pressure at t = 100 s is x × 10⁻³ atm, find x (nearest integer).',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q72.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '897',
@@ -528,6 +545,7 @@ export const JM25_23JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       '3-Nitrotoluene (m-nitrotoluene) undergoes the following sequence to form major product (A): (i) Br₂, Fe → (ii) Sn, HCl → (iii) NaNO₂, HCl, 273 K → (iv) H₃PO₂, H₂O. Find the molar mass of product (A) in g mol⁻¹. (C = 12, H = 1, O = 16, Br = 80, N = 14, P = 31.)',
+    imageUrl: '/assets/jee-main-2025-23jan-s1/q75.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '171',

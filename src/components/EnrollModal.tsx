@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, CreditCard, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { getSeriesExamBadgeLabel } from '../data/seedCatalog';
 import type { TestSeries } from '../types/exam';
 
 interface EnrollModalProps {
@@ -15,7 +16,7 @@ export function EnrollModal({ series, onClose }: EnrollModalProps) {
 
   if (!series) return null;
 
-  const exam = exams.find((e) => e.id === series.examId);
+  const examLabel = getSeriesExamBadgeLabel(series, exams);
 
   const handleConfirm = async () => {
     setSubmitting(true);
@@ -38,7 +39,7 @@ export function EnrollModal({ series, onClose }: EnrollModalProps) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-              {exam?.shortName || 'Exam'} · {series.totalTests} structured tests
+              {examLabel} · {series.totalTests} structured tests
             </p>
             <h2
               id="enroll-modal-title"

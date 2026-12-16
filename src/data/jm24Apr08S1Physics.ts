@@ -187,6 +187,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Two different adiabatic paths (a → d and b → c) for the same gas intersect two isothermal curves (a → b at higher temperature T₁ and d → c at lower temperature T₂) in a P−V diagram. The relation between the ratio V_a / V_d and the ratio V_b / V_c is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q09.png',
     options: [
       'V_a / V_d ≠ V_b / V_c',
       'V_a / V_d = V_b / V_c',
@@ -249,6 +250,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a circuit, a cell of emf 3 V and internal resistance 1 Ω is connected across two parallel resistors of 4 Ω and 4 Ω. The terminal potential difference of the cell is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q12.png',
     options: ['2 V', '3 V', '4 V', '1.5 V'],
     correctIndex: 0,
     explanation:
@@ -382,6 +384,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic circuit with inputs A and B, the upper branch feeds A and B into an OR gate (output A + B). The lower branch passes A through a NOT gate and B through a NOT gate, then feeds both inverted outputs into an AND gate (output Ā·B̄). Both branch outputs are finally fed into an AND gate to produce output Y. The output Y of this circuit for given inputs is:',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q19.png',
     options: ['A · B (A + B)', '0', 'Ā · B', 'A · B'],
     correctIndex: 1,
     explanation:
@@ -420,6 +423,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Three vectors OP, OQ and OR each of magnitude A act from the centre O of a circle such that OP is along the positive x-axis, OQ is along the positive y-axis (90° counterclockwise from OP), and OR is at 45° clockwise from OP. The resultant of the three vectors is A√x. The value of x is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q21.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',
@@ -440,6 +444,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A uniform thin U-shaped metal plate of mass 10 kg is formed by taking a rectangle with corners at (0,0), (3,0), (3,2), and (0,2) and removing a square cutout with corners at (1,1), (2,1), (2,2), and (1,2). The ratio of x and y coordinates of center of mass of the plate is n/9. The value of n is ________.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q22.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '15',
@@ -560,6 +565,7 @@ export const JM24_08APR_S1_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A square loop PQRS having 10 turns, area 3.6 × 10⁻³ m² and resistance 100 Ω is slowly and uniformly being pulled out of a uniform magnetic field of magnitude B = 0.5 T directed perpendicular to the plane of the loop. Work done in pulling the loop out of the field in 1.0 s is ________ × 10⁻⁶ J.',
+    imageUrl: '/assets/jee-main-2024-08apr-s1/q28.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',

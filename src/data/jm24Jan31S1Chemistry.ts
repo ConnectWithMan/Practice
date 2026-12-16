@@ -589,6 +589,7 @@ export const JM24_31JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'CH₃CH₂Br + NaOH reacts in C₂H₅OH (alcoholic medium) to form Product A, and in H₂O (aqueous medium) to form Product B. The total number of hydrogen atoms in product A and product B is __________.',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q58.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '10',
@@ -609,6 +610,7 @@ export const JM24_31JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       '4-Hydroxybenzaldehyde (p-HO−C₆H₄−CHO) is treated with (i) PhMgBr (1 equiv) followed by (ii) aq. NH₄Cl to yield product P. The number of hydroxyl groups present in the product P is ________.',
+    imageUrl: '/assets/jee-main-2024-31jan-s1/q59.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '0',

@@ -570,6 +570,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A uniform circular disc of radius R and mass M is rotating about an axis perpendicular to its plane and passing through its centre. A small circular part of radius R/2 (touching the rim and passing through the centre) is removed from the original disc. Find the moment of inertia of the remaining part of the original disc about the axis as given above.',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q28.png',
     options: ['(7/32) MR²', '(9/32) MR²', '(17/32) MR²', '(13/32) MR²'],
     correctIndex: 3,
     explanation:
@@ -627,6 +628,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       "A bob of mass m is suspended at a point O by a light string of length l and left to perform vertical circular motion. Point A is the lowest point, D is the highest point, B makes an angle of 60° with OA, and C makes an angle of 60° with OD. Initially, by applying horizontal velocity v₀ at point A, the string becomes slack when the bob reaches point D. The ratio of the kinetic energy of the bob at the points B and C is:",
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q31.png',
     options: ['1', '2', '4', '3'],
     correctIndex: 1,
     explanation:
@@ -665,6 +667,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Which of the following circuits represents a forward biased diode? (A) p-side at −10 V, n-side at 0 V; (B) p-side at −10 V, n-side at −15 V; (C) p-side at 4 V, n-side at 2 V; (D) n-side at −5 V, p-side at −10 V; (E) n-side grounded (0 V), p-side at 2 V. Choose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q33.png',
     options: [
       '(A) and (D) only',
       '(B), (D) and (E) only',
@@ -689,6 +692,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A 0.9 V battery is connected across a potentiometer wire having resistance R_p = 1 Ω. The sliding contact of the potentiometer is in the middle of the wire, and an external resistance of R_e = 2 Ω is connected in parallel across one half of the potentiometer wire via the sliding contact. The electric current in the circuit is:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q34.png',
     options: ['0.9 A', '1.35 A', '0.3 A', '1.0 A'],
     correctIndex: 3,
     explanation:
@@ -708,6 +712,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A small point mass m is placed at a distance 2R from the centre O of a big uniform solid sphere of mass M and radius R. The gravitational force on m due to M is F₁. A spherical part of radius R/3 (touching the surface of the big sphere on the side facing m) is removed from the big sphere and the gravitational force on m due to the remaining part of M is found to be F₂. The value of ratio F₁ : F₂ is:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q35.png',
     options: ['12 : 11', '11 : 10', '12 : 9', '16 : 9'],
     correctIndex: 0,
     explanation:
@@ -765,6 +770,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A line charge of length a/2 is kept at the center of an edge BC of a cube ABCDEFGH having edge length a. If the density of line charge is λ C per unit length, then the total electric flux through all the faces of the cube will be (Take ε₀ as the free space permittivity):',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q38.png',
     options: ['λa / (2ε₀)', 'λa / (4ε₀)', 'λa / (16ε₀)', 'λa / (8ε₀)'],
     correctIndex: 3,
     explanation:
@@ -846,6 +852,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a cylindrical container, a thin meniscus glass lens (μ = 3/2, curving downward with concave-up upper and lower surfaces of radii of curvature |R₁| and |R₂|) is immersed completely in water (μ = 4/3) above and below it, forming three thin lenses in contact. Considering negligible thickness of each of them as compared to |R₁| and |R₂|, the power of the combination is:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q42.png',
     options: [
       '(1/6)(1/|R₁| − 1/|R₂|)',
       '−(1/6)(1/|R₁| + 1/|R₂|)',
@@ -918,6 +925,12 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
       'Curve (2): Steep linear decrease of ρ with increasing T (negative α)',
       'Curve (3): Starts near zero and rises steeply/nonlinearly with increasing T (pure metal)',
       'Curve (4): High ρ intercept with nearly horizontal line / very weak positive linear slope with T (alloy like manganin/constantan)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s1/q45_opt1.png',
+      '/assets/jee-main-2025-22jan-s1/q45_opt2.png',
+      '/assets/jee-main-2025-22jan-s1/q45_opt3.png',
+      '/assets/jee-main-2025-22jan-s1/q45_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -1001,6 +1014,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Three conductors of same length having thermal conductivity k₁, k₂ and k₃ are connected such that conductors 1 and 2 are in parallel between 100°C and a junction at θ°C, and conductor 3 is in series from θ°C to 0°C. Area of cross sections of 1st and 2nd conductor are same and for 3rd conductor it is double of the 1st conductor. In steady state condition, the value of θ is _______ °C. (Given: k₁ = 60 J s⁻¹ m⁻¹ K⁻¹, k₂ = 120 J s⁻¹ m⁻¹ K⁻¹, k₃ = 135 J s⁻¹ m⁻¹ K⁻¹)',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q49.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '40',
@@ -1173,6 +1187,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       "The compounds which give positive Fehling's test are: (A) Benzaldehyde (C₆H₅–CHO), (B) Acetophenone (C₆H₅–CO–CH₃), (C) Fructose [HOCH₂–CO–(CHOH)₃–CH₂–OH], (D) Acetaldehyde (CH₃–CHO), (E) Cyclohexanecarbaldehyde (C₆H₁₁–CHO). Choose the correct answer from the options given below:",
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q57.png',
     options: [
       '(A), (D) and (E) Only',
       '(C), (D) and (E) Only',
@@ -1221,6 +1236,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements: Statement I: CH₃–O–CH₂–Cl will undergo S_N1 reaction though it is a primary halide. Statement II: Neopentyl chloride [(CH₃)₃C–CH₂–Cl] will not undergo S_N2 reaction very easily though it is a primary halide. In the light of the above statements, choose the most appropriate answer from the options given below:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q59.png',
     options: [
       'Both Statement I and Statement II are incorrect',
       'Both Statement I and Statement II are correct',
@@ -1310,11 +1326,18 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Nitrobenzene (C₆H₅–NO₂) is treated sequentially with: (i) Br₂, AcOH; (ii) Sn, HCl; (iii) NaNO₂, HCl, 273 K; (iv) C₂H₅OH → A + B. The products A and B formed in this reaction sequence are:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q63.png',
     options: [
       '3-Bromophenol, CH₃–CHO',
       '3-Bromoethoxybenzene, CH₃–COOH',
       'Bromobenzene, CH₃–CHO',
       '3-Bromophenol, 3-Bromoethoxybenzene',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s1/q63_opt1.png',
+      '/assets/jee-main-2025-22jan-s1/q63_opt2.png',
+      '/assets/jee-main-2025-22jan-s1/q63_opt3.png',
+      '/assets/jee-main-2025-22jan-s1/q63_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -1334,6 +1357,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'How many different stereoisomers are possible for the given molecule: CH₃–CH(OH)–CH=CH–CH₃?',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q64.png',
     options: ['2', '1', '4', '3'],
     correctIndex: 2,
     explanation:
@@ -1391,6 +1415,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'mcq',
     prompt:
       'The IUPAC name of the compound CH₃–CH(COOH)–CH₂–CH₂–CH(COOCH₃)–CH₃ is:',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q67.png',
     options: [
       'Methyl-6-carboxy-2,5-dimethylhexanoate.',
       '2-Carboxy-5-methoxycarbonylhexane.',
@@ -1525,6 +1550,7 @@ export const JEE_2025_22JAN_S1_QUESTIONS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Consider the following sequence of reactions starting from nitrobenzene (C₆H₅–NO₂): (i) Sn + HCl; (ii) NaNO₂, HCl at 0°C; (iii) Cu₂Cl₂; (iv) Na, Ether → Product (A). Molar mass of the product formed (A) is _______ g mol⁻¹.',
+    imageUrl: '/assets/jee-main-2025-22jan-s1/q73.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '154',

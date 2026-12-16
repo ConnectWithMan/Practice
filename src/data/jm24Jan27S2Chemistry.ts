@@ -57,6 +57,12 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
       'Condensed formula writing HO–CH explicitly with two branched CN groups',
       'Skeletal bond-line diagram with an unlabelled central vertex (CH) bonded upward to –OH and downward to two –CN groups',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s2/q33_opt1.png',
+      '/assets/jee-main-2024-27jan-s2/q33_opt2.png',
+      '/assets/jee-main-2024-27jan-s2/q33_opt3.png',
+      '/assets/jee-main-2024-27jan-s2/q33_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'In a standard bond-line (skeletal) formula, carbon atoms and hydrogens attached to carbon are omitted and represented by line junctions/vertices, while heteroatoms and functional groups (–OH, –CN) are written explicitly. Option (4) is the only pure bond-line formula.',
@@ -75,6 +81,7 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the three contributing resonance structures of propenal (acrolein):\n(I) CH₂=CH–CH=O (neutral, all atoms with complete octets)\n(II) ⁺CH₂–CH=CH–O⁻ (positive charge on C, negative charge on O)\n(III) ⁻CH₂–CH=CH–O⁺ (negative charge on C, positive charge on O with incomplete octet)\nThe order of relative stability of the contributing structures is:',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q34.png',
     options: ['I > II > III', 'II > I > III', 'I = II = III', 'III > II > I'],
     correctIndex: 0,
     explanation:
@@ -141,11 +148,18 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The final product A, formed in the following reaction sequence is:\nPh–CH=CH₂ → (i) BH₃; (ii) H₂O₂, OH⁻; (iii) HBr; (iv) Mg, ether, then HCHO/H₃O⁺ → A',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q37.png',
     options: [
       'Ph–CH₂–CH₂–CH₃',
       'Ph–CH(CH₃)–CH₃',
       'Ph–CH(CH₃)–CH₂OH',
       'Ph–CH₂–CH₂–CH₂–OH',
+    ],
+    optionImages: [
+      undefined,
+      '/assets/jee-main-2024-27jan-s2/q37_opt2.png',
+      '/assets/jee-main-2024-27jan-s2/q37_opt3.png',
+      undefined,
     ],
     correctIndex: 3,
     explanation:
@@ -325,6 +339,12 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
       'C₆H₅–CH₂–Cl (Benzyl chloride)',
       '(CH₃)₂CH–Cl (Isopropyl chloride)',
     ],
+    optionImages: [
+      undefined,
+      undefined,
+      '/assets/jee-main-2024-27jan-s2/q45_opt3.png',
+      '/assets/jee-main-2024-27jan-s2/q45_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'CH₃–CH=CH–Cl is a vinylic halide: its C–Cl bond has partial double-bond character due to resonance, and heterolysis would produce an extremely unstable sp-hybridized vinylic carbocation. Therefore it does not undergo SN1 reaction.',
@@ -348,6 +368,12 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
       'H₂N–(CH₂)₄–NH₂',
       '⁻Cl H₃N⁺–(CH₂)₄–NH₃⁺ Cl⁻',
       "1,1'-Bipyrrolidine (two pyrrolidine rings joined via N–N bond)",
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s2/q46_opt1.png',
+      undefined,
+      undefined,
+      '/assets/jee-main-2024-27jan-s2/q46_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -390,6 +416,7 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Reaction) with List-II (Reagent(s)):\nList-I:\n(A) Phenol → Salicylic acid (2-hydroxybenzoic acid)\n(B) Phenol → Salicylaldehyde (2-hydroxybenzaldehyde)\n(C) Phenol → p-Benzoquinone\n(D) Phenol → Anisole (Methoxybenzene)\n\nList-II:\n(I) Na₂Cr₂O₇ / H₂SO₄\n(II) (i) NaOH (ii) CH₃Cl\n(III) (i) NaOH, CHCl₃ (ii) NaOH (iii) HCl\n(IV) (i) NaOH (ii) CO₂ (iii) HCl\n\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q48.png',
     options: [
       '(A)-(IV), (B)-(I), (C)-(III), (D)-(II)',
       '(A)-(II), (B)-(III), (C)-(I), (D)-(IV)',
@@ -414,11 +441,18 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Major product formed in the reaction of tert-butyl phenyl ether (C₆H₅–O–C(CH₃)₃) with HI is a mixture of:',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q49.png',
     options: [
       'Iodobenzene (C₆H₅–I) and (CH₃)₃CI',
       'Iodobenzene (C₆H₅–I) and (CH₃)₃COH',
       'Phenol (C₆H₅–OH) and (CH₃)₃COH',
       'Phenol (C₆H₅–OH) and (CH₃)₃C–I',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s2/q49_opt1.png',
+      '/assets/jee-main-2024-27jan-s2/q49_opt2.png',
+      '/assets/jee-main-2024-27jan-s2/q49_opt3.png',
+      '/assets/jee-main-2024-27jan-s2/q49_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -577,6 +611,7 @@ export const JM24_27JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Total number of compounds with chiral carbon atoms from the following 7 compounds is ____:\n(1) 2-Methylcyclohexan-1-one\n(2) Cyclopentane-1,3-dione\n(3) CH₃–CH₂–CH(NO₂)–COOH\n(4) CH₃–CH(I)–CH₂–NO₂\n(5) CH₃–CH₂–CHBr–CH₂–CH₃\n(6) CH₃–CH₂–CH(OH)–CH₂OH\n(7) CH₃–CH(I)–CH(I)–C₂H₅',
+    imageUrl: '/assets/jee-main-2024-27jan-s2/q57.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',

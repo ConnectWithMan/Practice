@@ -7,13 +7,16 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Lock,
   Moon,
   PauseCircle,
   Send,
   Sun,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { EnrollModal } from '../components/EnrollModal';
 import {
+  COMBO_SERIES_ID,
   computeTestMaxScore,
   getQuestionNegativeMarks,
   getQuestionPositiveMarks,
@@ -25,7 +28,7 @@ import {
 } from '../data/seedCatalog';
 import { MathText } from '../components/MathText';
 import { QuestionMedia } from '../components/QuestionMedia';
-import type { TestAttempt } from '../types/exam';
+import type { TestAttempt, TestSeries } from '../types/exam';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -120,6 +123,7 @@ function formatTimer(totalSeconds: number): string {
 export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps) {
   const {
     tests,
+    testSeries,
     questions,
     attempts,
     user,
@@ -127,10 +131,17 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
     toggleTheme,
     navigate,
     saveOrUpdateAttempt,
+    hasTestAccess,
+    getSeriesForTest,
     showToast,
   } = useApp();
 
   const test = tests.find((t) => t.id === testId);
+  const canAttempt = test ? hasTestAccess(test) : false;
+  const requiredSeries = test ? getSeriesForTest(test) : undefined;
+  const comboSeries = testSeries.find((s) => s.id === COMBO_SERIES_ID);
+  const [enrollingSeries, setEnrollingSeries] = useState<TestSeries | null>(null);
+
   const testQuestions = useMemo(
     () => (test ? getQuestionsForTest(test, questions) : []),
     [test, questions]
@@ -175,6 +186,16 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
   const [paletteFilter, setPaletteFilter] = useState<
     'all' | 'answered' | 'notAnswered' | 'marked' | 'answeredMarked' | 'notVisited'
   >('all');
+  const needsCoverScreen = Boolean(test && !resumedAttempt);
+  const [hasStarted, setHasStarted] = useState<boolean>(() => !needsCoverScreen);
+  const [instructionsAck, setInstructionsAck] = useState(false);
+  const [candidateName, setCandidateName] = useState<string>(() => user?.displayName || '');
+  const [rollNumber, setRollNumber] = useState<string>('');
+
+  useEffect(() => {
+    setHasStarted(Boolean(resumedAttempt));
+    setInstructionsAck(false);
+  }, [testId, resumedAttempt]);
 
   const attemptIdRef = useRef<string>(resumedAttempt?.id || '');
   const isNewAttemptRef = useRef<boolean>(!resumedAttempt);
@@ -290,7 +311,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
   }, [computeAttemptPayload, saveOrUpdateAttempt, navigate, showToast]);
 
   useEffect(() => {
-    if (!test || testQuestions.length === 0) return;
+    if (!test || testQuestions.length === 0 || !hasStarted || !canAttempt) return;
     const interval = window.setInterval(() => {
       setElapsedSeconds((prev) => {
         const next = prev + 1;
@@ -307,11 +328,11 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       }
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [test, testQuestions.length, totalDurationSeconds, currentQuestion, handleSubmitTest]);
+  }, [test, testQuestions.length, hasStarted, canAttempt, totalDurationSeconds, currentQuestion, handleSubmitTest]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (submitModalOpen || !currentQuestion) return;
+      if (submitModalOpen || !currentQuestion || !hasStarted || !canAttempt) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
       if (currentQuestion.questionType !== 'numerical' && ['1', '2', '3', '4'].includes(e.key)) {
@@ -341,7 +362,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [submitModalOpen, currentQuestion, currentIndex, testQuestions.length]);
+  }, [submitModalOpen, currentQuestion, hasStarted, canAttempt, currentIndex, testQuestions.length]);
 
   const sections = useMemo(() => {
     const list: string[] = [];
@@ -390,6 +411,423 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
           >
             Browse Exams
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!canAttempt) {
+    const seriesPrice = requiredSeries?.price ?? 299;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6">
+        <div className="fluent-card max-w-lg w-full p-6 sm:p-8 space-y-5">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-[#EBF3FC] dark:bg-[#0E2A47] border border-[#B4D6FA] dark:border-[#1E4B7A] flex items-center justify-center text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                Test Series Purchase Required
+              </p>
+              <h1 className="mt-1 text-lg font-bold text-[#242424] dark:text-white leading-snug">
+                {test.title}
+              </h1>
+              <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
+                Mock tests and PYQ papers can only be attempted after purchasing the corresponding Test Series.
+              </p>
+            </div>
+          </div>
+
+          {requiredSeries && (
+            <div className="rounded-md border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] p-4 space-y-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#242424] dark:text-white">
+                    {requiredSeries.title}
+                  </p>
+                  <p className="text-xs text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums mt-0.5">
+                    {requiredSeries.totalTests} tests · Full-season CBT access
+                  </p>
+                </div>
+                <span className="font-mono tabular-nums text-lg font-bold text-[#242424] dark:text-white shrink-0">
+                  ₹{seriesPrice.toLocaleString()}
+                </span>
+              </div>
+
+              <ul className="space-y-1.5 pt-2 border-t border-[#E0E0E0] dark:border-[#333333]">
+                {requiredSeries.highlights.slice(0, 4).map((h) => (
+                  <li
+                    key={h}
+                    className="flex items-start gap-2 text-xs text-[#424242] dark:text-[#D6D6D6]"
+                  >
+                    <Check className="w-3.5 h-3.5 text-[#107C10] dark:text-[#54B054] shrink-0 mt-0.5" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'mock-tests' })}
+                className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+              >
+                Back to Tests
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'test-series' })}
+                className="fluent-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+              >
+                Browse All Plans
+              </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {comboSeries && comboSeries.id !== requiredSeries?.id && (
+                <button
+                  type="button"
+                  onClick={() => setEnrollingSeries(comboSeries)}
+                  className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Combo (Main + Adv) · ₹{comboSeries.price.toLocaleString()}</span>
+                </button>
+              )}
+              {requiredSeries && (
+                <button
+                  type="button"
+                  onClick={() => setEnrollingSeries(requiredSeries)}
+                  className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs whitespace-nowrap cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Unlock Series · ₹{seriesPrice.toLocaleString()}</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <EnrollModal
+          series={enrollingSeries}
+          onClose={() => setEnrollingSeries(null)}
+        />
+      </div>
+    );
+  }
+
+  if (!hasStarted) {
+    const todayFormatted = new Date().toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+
+    const isPyq = test.type === 'pyq';
+    const isJeeAdv = test.examId === 'jee-advanced';
+    const maxMarks = computeTestMaxScore(testQuestions, test);
+
+    const formatMarkingPair = (posList: number[], negList: number[]) => {
+      const uniquePos = Array.from(new Set(posList)).sort((a, b) => a - b);
+      const uniqueNeg = Array.from(new Set(negList)).sort((a, b) => a - b);
+      const posStr =
+        uniquePos.length === 1 ? `+${uniquePos[0]}` : `+${uniquePos[0]}..+${uniquePos[uniquePos.length - 1]}`;
+      if (uniqueNeg.length === 1 && uniqueNeg[0] === 0) {
+        return `${posStr} correct, 0 wrong (no negative)`;
+      }
+      const negStr =
+        uniqueNeg.length === 1
+          ? `−${uniqueNeg[0]}`
+          : `−${uniqueNeg[0]}..−${uniqueNeg[uniqueNeg.length - 1]}`;
+      return `${posStr} correct, ${negStr} wrong, 0 unattempted`;
+    };
+
+    type SubjectRow = {
+      subject: string;
+      firstNum: number;
+      lastNum: number;
+      totalCount: number;
+      mcqCount: number;
+      multiMcqCount: number;
+      numericalCount: number;
+      marks: number;
+      mcqPos: number[];
+      mcqNeg: number[];
+      multiPos: number[];
+      multiNeg: number[];
+      numPos: number[];
+      numNeg: number[];
+    };
+
+    const subjectRowMap = new Map<string, SubjectRow>();
+    const subjectOrder: string[] = [];
+
+    testQuestions.forEach((q, idx) => {
+      const subName = q.subject || q.section || 'General';
+      let row = subjectRowMap.get(subName);
+      if (!row) {
+        row = {
+          subject: subName,
+          firstNum: idx + 1,
+          lastNum: idx + 1,
+          totalCount: 0,
+          mcqCount: 0,
+          multiMcqCount: 0,
+          numericalCount: 0,
+          marks: 0,
+          mcqPos: [],
+          mcqNeg: [],
+          multiPos: [],
+          multiNeg: [],
+          numPos: [],
+          numNeg: [],
+        };
+        subjectRowMap.set(subName, row);
+        subjectOrder.push(subName);
+      }
+      row.lastNum = idx + 1;
+      row.totalCount += 1;
+      const qPos = getQuestionPositiveMarks(q, test);
+      const qNeg = getQuestionNegativeMarks(q, test);
+      row.marks += qPos;
+
+      if (q.questionType === 'numerical') {
+        row.numericalCount += 1;
+        row.numPos.push(qPos);
+        row.numNeg.push(qNeg);
+      } else if (q.questionType === 'multi_mcq') {
+        row.multiMcqCount += 1;
+        row.multiPos.push(qPos);
+        row.multiNeg.push(qNeg);
+      } else {
+        row.mcqCount += 1;
+        row.mcqPos.push(qPos);
+        row.mcqNeg.push(qNeg);
+      }
+    });
+
+    const subjectRows = subjectOrder.map((name) => subjectRowMap.get(name)!);
+    const totalMcq = subjectRows.reduce((s, r) => s + r.mcqCount, 0);
+    const totalMultiMcq = subjectRows.reduce((s, r) => s + r.multiMcqCount, 0);
+    const totalNumerical = subjectRows.reduce((s, r) => s + r.numericalCount, 0);
+    const allMcqPos = subjectRows.flatMap((r) => r.mcqPos);
+    const allMcqNeg = subjectRows.flatMap((r) => r.mcqNeg);
+    const allMultiPos = subjectRows.flatMap((r) => r.multiPos);
+    const allMultiNeg = subjectRows.flatMap((r) => r.multiNeg);
+    const allNumPos = subjectRows.flatMap((r) => r.numPos);
+    const allNumNeg = subjectRows.flatMap((r) => r.numNeg);
+
+    const hours = Math.floor(test.durationMinutes / 60);
+    const remMins = test.durationMinutes % 60;
+    const durationHuman =
+      hours > 0
+        ? remMins === 0
+          ? `${test.durationMinutes} min (${hours} ${hours === 1 ? 'Hour' : 'Hours'})`
+          : `${test.durationMinutes} min (${hours}h ${remMins}m)`
+        : `${test.durationMinutes} min`;
+
+    const startCtaLabel =
+      hours > 0 && remMins === 0
+        ? `Start ${hours}-Hour CBT Test`
+        : `Start ${test.durationMinutes}-Min CBT Test`;
+
+    const hasPrintableMockPaper = Boolean(test.questionIds && test.questionIds.length > 0);
+    const exitTarget = isPyq ? ({ view: 'pyqs' } as const) : ({ view: 'mock-tests' } as const);
+
+    return (
+      <div className="min-h-screen bg-[#F5F5F5] dark:bg-[#141414] text-[#242424] dark:text-white py-6 px-4 sm:px-6">
+        <div className="max-w-4xl mx-auto fluent-card p-6 sm:p-8 space-y-6 border-t-4 border-t-[#0F6CBD] dark:border-t-[#479EF5]">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E0E0E0] dark:border-[#383838] pb-4">
+            <div>
+              <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                {isPyq
+                  ? `Cover Page · Official Previous Year Paper${test.year ? ` (${test.year})` : ''} · General Instructions`
+                  : `Cover Page · General Instructions (${isJeeAdv ? 'JEE Advanced Pattern' : 'NTA Pattern'})`}
+              </p>
+              <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
+                {test.title}
+              </h1>
+              <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                Date: {todayFormatted} · Duration: {durationHuman} · Maximum Marks: {maxMarks} · Total Questions: {testQuestions.length}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate(exitTarget)}
+              className="fluent-btn-secondary h-9 px-3 text-xs shrink-0 cursor-pointer"
+            >
+              Exit
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+            <div>
+              <label htmlFor="cbt-name" className="block text-[11px] font-semibold text-[#616161] dark:text-[#ADADAD]">
+                Candidate Name
+              </label>
+              <input
+                id="cbt-name"
+                type="text"
+                value={candidateName}
+                onChange={(e) => setCandidateName(e.target.value)}
+                placeholder="Enter your name"
+                className="fluent-input mt-1 w-full h-9 px-3 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="cbt-roll" className="block text-[11px] font-semibold text-[#616161] dark:text-[#ADADAD]">
+                Roll No.
+              </label>
+              <input
+                id="cbt-roll"
+                type="text"
+                value={rollNumber}
+                onChange={(e) => setRollNumber(e.target.value)}
+                placeholder="Optional Roll No."
+                className="fluent-input mt-1 w-full h-9 px-3 text-xs font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded border border-[#E0E0E0] dark:border-[#383838]">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-[#F0F0F0] dark:bg-[#242424] border-b border-[#E0E0E0] dark:border-[#383838]">
+                  <th className="px-3 py-2 font-semibold">Subject</th>
+                  {totalMcq > 0 && <th className="px-3 py-2 font-semibold">Single-Choice MCQs</th>}
+                  {totalMultiMcq > 0 && <th className="px-3 py-2 font-semibold">Multiple-Correct MCQs</th>}
+                  {totalNumerical > 0 && <th className="px-3 py-2 font-semibold">Numerical Value</th>}
+                  <th className="px-3 py-2 font-semibold text-right">Questions</th>
+                  <th className="px-3 py-2 font-semibold text-right">Marks</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333] text-[#424242] dark:text-[#D6D6D6]">
+                {subjectRows.map((row) => (
+                  <tr key={row.subject}>
+                    <td className="px-3 py-2 font-semibold text-[#242424] dark:text-white whitespace-nowrap">
+                      {row.subject}{' '}
+                      <span className="font-mono font-normal text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                        (Q{row.firstNum}–{row.lastNum})
+                      </span>
+                    </td>
+                    {totalMcq > 0 && (
+                      <td className="px-3 py-2 tabular-nums">
+                        {row.mcqCount > 0
+                          ? `${row.mcqCount} Qs · ${formatMarkingPair(row.mcqPos, row.mcqNeg)}`
+                          : '—'}
+                      </td>
+                    )}
+                    {totalMultiMcq > 0 && (
+                      <td className="px-3 py-2 tabular-nums">
+                        {row.multiMcqCount > 0
+                          ? `${row.multiMcqCount} Qs · ${formatMarkingPair(row.multiPos, row.multiNeg)}`
+                          : '—'}
+                      </td>
+                    )}
+                    {totalNumerical > 0 && (
+                      <td className="px-3 py-2 tabular-nums">
+                        {row.numericalCount > 0
+                          ? `${row.numericalCount} Qs · ${formatMarkingPair(row.numPos, row.numNeg)}`
+                          : '—'}
+                      </td>
+                    )}
+                    <td className="px-3 py-2 font-mono tabular-nums text-right">
+                      {row.totalCount}
+                    </td>
+                    <td className="px-3 py-2 font-mono tabular-nums text-right">
+                      {row.marks}
+                    </td>
+                  </tr>
+                ))}
+                <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] font-bold text-[#242424] dark:text-white">
+                  <td className="px-3 py-2">Total</td>
+                  {totalMcq > 0 && (
+                    <td className="px-3 py-2 tabular-nums">{totalMcq} Single-Correct MCQs</td>
+                  )}
+                  {totalMultiMcq > 0 && (
+                    <td className="px-3 py-2 tabular-nums">{totalMultiMcq} Multiple-Correct MCQs</td>
+                  )}
+                  {totalNumerical > 0 && (
+                    <td className="px-3 py-2 tabular-nums">{totalNumerical} Numericals</td>
+                  )}
+                  <td className="px-3 py-2 font-mono tabular-nums text-right">
+                    {testQuestions.length}
+                  </td>
+                  <td className="px-3 py-2 font-mono tabular-nums text-right">{maxMarks}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="space-y-2 text-xs text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
+            <p className="font-semibold text-[#242424] dark:text-white">General Instructions:</p>
+            <ul className="list-disc pl-5 space-y-1">
+              {totalMcq > 0 && (
+                <li>
+                  Single-Choice MCQs ({totalMcq} questions): Choose one correct option ({formatMarkingPair(allMcqPos, allMcqNeg)}).
+                </li>
+              )}
+              {totalMultiMcq > 0 && (
+                <li>
+                  Multiple-Correct MCQs ({totalMultiMcq} questions): Select one or more correct options ({formatMarkingPair(allMultiPos, allMultiNeg)}).
+                </li>
+              )}
+              {totalNumerical > 0 && (
+                <li>
+                  Numerical Value Questions ({totalNumerical} questions): Enter integer or decimal values without units ({formatMarkingPair(allNumPos, allNumNeg)}).
+                </li>
+              )}
+              <li>
+                Subjects are arranged in order: {subjectOrder.join(', ')}. The {test.durationMinutes}-minute countdown begins when you click {startCtaLabel}.
+              </li>
+              <li>
+                You can mark questions for review, switch between subjects at any time using the section bar, or pause and resume later from your Dashboard.
+              </li>
+            </ul>
+          </div>
+
+          <label className="flex items-start gap-2.5 text-xs text-[#242424] dark:text-[#E5E5E5] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={instructionsAck}
+              onChange={(e) => setInstructionsAck(e.target.checked)}
+              className="mt-0.5 rounded border-[#8A8A8A]"
+            />
+            <span>
+              I have read and understood the {isJeeAdv ? 'JEE Advanced' : 'NTA'} marking scheme and general instructions.
+            </span>
+          </label>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E0E0E0] dark:border-[#383838]">
+            {hasPrintableMockPaper ? (
+              <button
+                type="button"
+                onClick={() => navigate({ view: 'mock-paper', testId: test.id })}
+                className="fluent-btn-secondary h-10 px-4 text-xs cursor-pointer"
+              >
+                View Full Question Paper &amp; Print
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate(exitTarget)}
+                className="fluent-btn-secondary h-10 px-4 text-xs cursor-pointer"
+              >
+                Back to {isPyq ? 'PYQ Papers' : 'Mock Tests'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={!instructionsAck}
+              onClick={() => setHasStarted(true)}
+              className="fluent-btn-primary h-10 px-5 text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {startCtaLabel}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -543,72 +981,57 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Question Viewport (Left 8 cols) */}
         <section className="lg:col-span-8 fluent-card flex flex-col overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA] dark:bg-[#1F1F1F]">
-            <div className="flex items-center gap-2.5 text-xs sm:text-sm">
-              <span className="font-mono tabular-nums font-bold text-[#242424] dark:text-white">
-                Question {currentIndex + 1} of {testQuestions.length}
-              </span>
-              <span className="text-[#D1D1D1] dark:text-[#474747]">|</span>
-              <span className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                {currentQuestion.section} · {currentQuestion.chapter}
-              </span>
-            </div>
+          <div className="px-5 py-3.5 border-b border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span className="font-mono tabular-nums font-bold text-[#242424] dark:text-white">
+                  Question {currentIndex + 1} of {testQuestions.length}
+                </span>
+                <span className="text-[#D1D1D1] dark:text-[#474747]">|</span>
+                <span className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
+                  {currentQuestion.section}
+                  {currentQuestion.questionFormatLabel
+                    ? ` · ${currentQuestion.questionFormatLabel}`
+                    : ''}
+                </span>
+              </div>
 
-            <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
-              {(() => {
-                const qPos = getQuestionPositiveMarks(currentQuestion, test);
-                const qNeg = getQuestionNegativeMarks(currentQuestion, test);
-                return (
-                  <>
-                    <span className="text-[#107C10] dark:text-[#54B054]">+{qPos}</span>
-                    <span
-                      className={
-                        qNeg === 0
-                          ? 'text-[#616161] dark:text-[#ADADAD]'
-                          : 'text-[#C50F1F] dark:text-[#F1707B]'
-                      }
-                    >
-                      {qNeg === 0 ? '0' : `-${qNeg}`}
-                    </span>
-                  </>
-                );
-              })()}
-              <button
-                type="button"
-                onClick={toggleMarkForReview}
-                className={`inline-flex items-center gap-1 font-sans font-medium cursor-pointer ${
-                  isCurrentMarked
-                    ? 'text-[#BC4B09] dark:text-[#FAA06B]'
-                    : 'text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white'
-                }`}
-              >
-                <Flag className={`w-3.5 h-3.5 ${isCurrentMarked ? 'fill-current' : ''}`} />
-                <span>{isCurrentMarked ? 'Marked' : 'Mark'}</span>
-              </button>
+              <div className="flex items-center gap-4 text-xs font-mono tabular-nums">
+                {(() => {
+                  const qPos = getQuestionPositiveMarks(currentQuestion, test);
+                  const qNeg = getQuestionNegativeMarks(currentQuestion, test);
+                  return (
+                    <>
+                      <span className="text-[#107C10] dark:text-[#54B054]">+{qPos}</span>
+                      <span
+                        className={
+                          qNeg === 0
+                            ? 'text-[#616161] dark:text-[#ADADAD]'
+                            : 'text-[#C50F1F] dark:text-[#F1707B]'
+                        }
+                      >
+                        {qNeg === 0 ? '0' : `-${qNeg}`}
+                      </span>
+                    </>
+                  );
+                })()}
+                <button
+                  type="button"
+                  onClick={toggleMarkForReview}
+                  className={`inline-flex items-center gap-1 font-sans font-medium cursor-pointer ${
+                    isCurrentMarked
+                      ? 'text-[#BC4B09] dark:text-[#FAA06B]'
+                      : 'text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white'
+                  }`}
+                >
+                  <Flag className={`w-3.5 h-3.5 ${isCurrentMarked ? 'fill-current' : ''}`} />
+                  <span>{isCurrentMarked ? 'Marked' : 'Mark'}</span>
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="flex-1 p-6">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-[#0F6CBD] dark:text-[#479EF5]">
-              <span>
-                {currentQuestion.questionFormatLabel
-                  ? currentQuestion.questionFormatLabel
-                  : currentQuestion.questionType === 'numerical'
-                    ? 'Section B · Numerical Value'
-                    : currentQuestion.questionType === 'multi_mcq'
-                      ? 'One or More than One Correct'
-                      : 'Section A · Single Choice MCQ'}
-              </span>
-              {(() => {
-                const qPos = getQuestionPositiveMarks(currentQuestion, test);
-                const qNeg = getQuestionNegativeMarks(currentQuestion, test);
-                return (
-                  <span className="normal-case font-mono text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
-                    [{qPos} marks, {qNeg === 0 ? 'no negative marking' : `-${qNeg} for a wrong answer`}]
-                  </span>
-                );
-              })()}
-            </div>
             <div className="text-base font-medium text-[#242424] dark:text-white leading-relaxed">
               <MathText text={currentQuestion.prompt} />
             </div>

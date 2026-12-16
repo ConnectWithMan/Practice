@@ -77,6 +77,7 @@ export const JM24_01FEB_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider a block and trolley system in which a 20 kg trolley rests on a horizontal surface and is connected by a horizontal string over a pulley at the edge to a hanging 6 kg block (weight 60 N downward). If the coefficient of kinetic friction between the trolley and the surface is 0.04, the acceleration of the system in m s⁻² is: (Consider that the string is massless and unstretchable and the pulley is also massless and frictionless; take g = 10 m s⁻²)',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q04.png',
     options: ['3', '4', '2', '1.2'],
     correctIndex: 2,
     explanation:
@@ -233,6 +234,7 @@ export const JM24_01FEB_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a closed single-loop circuit, 8 identical cells each of emf 5 V and internal resistance 0.2 Ω are connected in series aiding one another around the loop (3 along the top branch, 1 on the right branch, 3 along the bottom branch, and 1 on the left branch). An ideal voltmeter V is connected directly across the terminals of the single cell on the right branch. The reading in the ideal voltmeter V is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q12.png',
     options: ['5 V', '10 V', '0 V', '3 V'],
     correctIndex: 2,
     explanation:
@@ -371,6 +373,7 @@ export const JM24_01FEB_S1_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a Zener diode voltage regulator circuit, an unregulated DC input V_i = 8 V is connected in series with a resistor R_s, followed by a reverse-biased Zener diode (V_Z = 5 V) in parallel with a load resistor R_L = 1 kΩ. If the power rating of the Zener diode is 10 mW, the value of series resistance R_s to regulate the input unregulated supply is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q19.png',
     options: ['(3/7) kΩ', '10 Ω', '1 kΩ', '10 kΩ'],
     correctIndex: 0,
     explanation:

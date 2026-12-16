@@ -34,6 +34,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Transition metal ion) with List-II (Spin-only magnetic moment in B.M.):\n(A) Ti³⁺    (I) 3.87\n(B) V²⁺     (II) 0.00\n(C) Ni²⁺    (III) 1.73\n(D) Sc³⁺    (IV) 2.84\nChoose the correct answer:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q52.png',
     options: [
       '(A)−(III), (B)−(I), (C)−(IV), (D)−(II)',
       '(A)−(III), (B)−(I), (C)−(II), (D)−(IV)',
@@ -179,6 +180,12 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
       'H₂, I₂, and HI all start at zero and increase to constant equilibrium values',
       'I₂ increases from zero while H₂ decreases and HI increases from zero',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s2/q58_opt1.png',
+      '/assets/jee-main-2025-24jan-s2/q58_opt2.png',
+      '/assets/jee-main-2025-24jan-s2/q58_opt3.png',
+      '/assets/jee-main-2025-24jan-s2/q58_opt4.png',
+    ],
     correctIndex: 1,
     explanation:
       'Starting from reactants H₂ and I₂, their concentrations decrease over time while product HI builds up from zero until all three concentrations become constant at equilibrium.',
@@ -259,6 +266,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the conjugated molecule CH₃−C(=O)−CH=CH−C≡C−CH=CH−C≡N, the numbers of sp and sp² hybridized carbon atoms present respectively are:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q62.png',
     options: ['4 and 5', '3 and 5', '3 and 6', '4 and 6'],
     correctIndex: 1,
     explanation:
@@ -278,6 +286,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Given below are two statements regarding a first-order reaction:\nStatement (I): A horizontal straight-line plot of t₁/₂ vs [R]₀ (constant t₁/₂ independent of [R]₀) is valid for a first-order reaction.\nStatement (II): A straight-line plot of log([R]/[R]₀) vs time passing through the origin with a positive slope equal to +k/2.303 is valid for a first-order reaction.\nChoose the correct option:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q63.png',
     options: [
       'Both Statement I and Statement II are true',
       'Statement I is false but Statement II is true',
@@ -302,6 +311,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I with List-II:\n(A) RCN —(i) SnCl₂, HCl; (ii) H₃O⁺→ RCHO         (I) Etard reaction\n(B) PhCOCl —(H₂ / Pd–BaSO₄)→ PhCHO               (II) Gattermann–Koch reaction\n(C) PhCH₃ —(i) CrO₂Cl₂, CS₂; (ii) H₃O⁺→ PhCHO    (III) Rosenmund reduction\n(D) Benzene —(i) CO, HCl; (ii) anhy. AlCl₃/CuCl→ PhCHO  (IV) Stephen reaction\nChoose the correct answer:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q64.png',
     options: [
       '(A)-(III), (B)-(IV), (C)-(II), (D)-(I)',
       '(A)-(I), (B)-(III), (C)-(II), (D)-(IV)',
@@ -326,11 +336,18 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'When 1-(chloromethyl)-3-iodo-5-bromobenzene (a benzene ring bearing −I, −Br directly on the ring, and a −CH₂Cl side chain) is treated with AgCN, the major product formed is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q65.png',
     options: [
       'Replacement of aryl −Br by −CN (retaining −I and −CH₂Cl)',
       'Replacement of aryl −I by −CN (retaining −Br and −CH₂Cl)',
       'Replacement of benzylic −CH₂Cl by −CH₂NC (isocyanide), retaining aryl −I and −Br',
       'Replacement of benzylic −CH₂Cl by −CH₂CN (cyanide), retaining aryl −I and −Br',
+    ],
+    optionImages: [
+      '/assets/jee-main-2025-24jan-s2/q65_opt1.png',
+      '/assets/jee-main-2025-24jan-s2/q65_opt2.png',
+      '/assets/jee-main-2025-24jan-s2/q65_opt3.png',
+      '/assets/jee-main-2025-24jan-s2/q65_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -350,6 +367,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'For the conversion of aniline (C₆H₅NH₂) to 2-bromoaniline (o-bromoaniline) as the major product, the correct sequence of reagents is:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q66.png',
     options: [
       'Br₂ | FeBr₃, H₂O(Δ), NaOH',
       'H₂SO₄, Ac₂O, Br₂, H₂O(Δ), NaOH',
@@ -393,6 +411,7 @@ export const JM25_24JAN_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Nitrogenous bases) with List-II (Structures):\n(A) Adenine   (I) Pyrimidine-2,4-dione (6-membered ring with two C=O groups, no C5-methyl)\n(B) Cytosine  (II) 5-Methylpyrimidine-2,4-dione (6-membered ring with two C=O groups and a C5−CH₃)\n(C) Thymine   (III) 6-Aminopurine (bicyclic purine ring with −NH₂)\n(D) Uracil    (IV) 4-Aminopyrimidin-2-one (6-membered ring with one C=O and one −NH₂)\nChoose the correct answer:',
+    imageUrl: '/assets/jee-main-2025-24jan-s2/q68.png',
     options: [
       '(A)-(IV), (B)-(III), (C)-(II), (D)-(I)',
       '(A)-(III), (B)-(IV), (C)-(II), (D)-(I)',

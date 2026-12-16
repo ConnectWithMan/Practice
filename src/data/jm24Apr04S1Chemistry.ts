@@ -95,6 +95,7 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List I (Mechanism steps) with List II (Effect):\n(A) Delocalisation of lone pair on –NH₂ into the benzene ring in aniline\n(B) Addition of H⁺ to cyclohexene with π-electrons shifting towards the attacking H⁺\n(C) Attack of CN⁻ on cyclohexene with π-electrons shifting away from the attacking CN⁻\n(D) Withdrawal of π-electrons from the benzene ring into the –NO₂ group in nitrobenzene\nList II: (I) −E effect, (II) −R effect, (III) +E effect, (IV) +R effect\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q35.png',
     options: [
       '(A) - (IV), (B) - (III), (C) - (I), (D) - (II)',
       '(A) - (I), (B) - (II), (C) - (IV), (D) - (III)',
@@ -160,11 +161,18 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the reaction sequence: 1-bromo-3-(2-bromoethyl)benzene (A) —[NaOH(alc)]→ (B) —[HBr / Ether]→ (C). Identify (B) and (C) and how are (A) and (C) related?',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q38.png',
     options: [
       '(B) 3-(2-bromoethyl)phenol, (C) 3-(2-hydroxyethyl)phenol; functional group isomers',
       '(B) 1-bromo-3-ethenylbenzene, (C) 1-bromo-3-(2-bromoethyl)benzene; chain isomers',
       '(B) 1-bromo-3-ethenylbenzene (3-bromostyrene), (C) 1-bromo-3-(1-bromoethyl)benzene; position isomers',
       '(B) 3-(2-bromoethyl)phenol, (C) 3-(1-bromoethyl)phenol; derivatives',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q38_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q38_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q38_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q38_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -331,6 +339,7 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       "Identify the correct set of reagents or reaction conditions 'X' and 'Y' in the following set of transformation:\nCH₃–CH₂–CH₂–Br —['X']→ Product —['Y']→ CH₃–CH(Br)–CH₃",
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q46.png',
     options: [
       'X = dil. aq. NaOH, 20°C; Y = Br₂/CHCl₃',
       'X = conc. alc. NaOH, 80°C; Y = Br₂/CHCl₃',
@@ -379,11 +388,18 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the product in the following reaction:\n3-acetylbenzaldehyde (benzene ring with –CHO and –COCH₃ at meta positions) —[Zn–Hg / HCl]→ Product',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q48.png',
     options: [
       '1-ethyl-3-methylbenzene (both –CHO and –COCH₃ reduced to –CH₃ and –CH₂CH₃)',
       '1-(3-methylphenyl)ethan-1-ol (–CHO reduced to –CH₃ and –COCH₃ reduced to –CH(OH)CH₃)',
       '1-(3-(hydroxymethyl)phenyl)ethan-1-one (–CHO reduced to –CH₂OH, –COCH₃ intact)',
       '1-(3-methylphenyl)ethan-1-one (–CHO reduced to –CH₃, –COCH₃ intact)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q48_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q48_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q48_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q48_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -432,6 +448,12 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
       'C2: –OH on right; C3: –OH on left; C4: –OH on right; C5: –OH on left',
       'C2: –OH on left; C3: –OH on left; C4: –OH on left; C5: –OH on left',
       'C2: –OH on left; C3: –OH on left; C4: –OH on right; C5: –OH on right',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-04apr-s1/q50_opt1.png',
+      '/assets/jee-main-2024-04apr-s1/q50_opt2.png',
+      '/assets/jee-main-2024-04apr-s1/q50_opt3.png',
+      '/assets/jee-main-2024-04apr-s1/q50_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -610,6 +632,7 @@ export const JM24_04APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'The number of the correct reaction(s) among the following is ______:\n(A) Benzene + Benzoyl chloride —[Anhyd. AlCl₃]→ Diphenylmethane (Ph–CH₂–Ph)\n(B) Benzoyl chloride —[H₂ / Pd–BaSO₄]→ Benzoic acid\n(C) Benzene —[CO, HCl / Anhyd. AlCl₃/CuCl]→ Benzaldehyde\n(D) Benzamide —[H₃O⁺ / Δ]→ Aniline',
+    imageUrl: '/assets/jee-main-2024-04apr-s1/q59.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',

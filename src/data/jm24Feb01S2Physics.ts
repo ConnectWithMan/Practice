@@ -97,6 +97,7 @@ export const JM24_01FEB_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A disc of radius R and mass M is rolling horizontally without slipping with speed v. It then moves up an inclined smooth (frictionless) surface. The maximum height that the disc can go up the incline is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q05.png',
     options: ['v² / g', '(3/4)(v² / g)', '(1/2)(v² / g)', '(2/3)(v² / g)'],
     correctIndex: 2,
     explanation:
@@ -192,6 +193,7 @@ export const JM24_01FEB_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'C₁ and C₂ are two hollow concentric cubes such that the inner cube C₁ encloses a charge 2Q, and a charge 3Q is placed in the region between C₁ and the outer cube C₂. The ratio of electric flux passing through C₁ and C₂ is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q10.png',
     options: ['2 : 5', '5 : 2', '2 : 3', '3 : 2'],
     correctIndex: 0,
     explanation:
@@ -211,6 +213,7 @@ export const JM24_01FEB_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A diamond bridge circuit is connected across a 6 V battery between its left and right nodes. The four arms are: top-left resistor 4 Ω, top-right capacitor C₂ = 6 μF, bottom-left capacitor C₁ = 4 μF, and bottom-right resistor 6 Ω. A galvanometer G of 2 Ω resistance is connected between the top and bottom nodes. At steady state, the ratio of charge stored in C₁ and C₂ is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q11.png',
     options: ['2/3', '3/2', '1', '1/2'],
     correctIndex: 3,
     explanation:
@@ -268,6 +271,7 @@ export const JM24_01FEB_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'To measure the temperature coefficient of resistivity α of a semiconductor, a Wheatstone bridge ABCD is connected across a 5 mV supply between A and C with a galvanometer G between B and D, where R_AB = 0.8 mΩ, R_AD = 1 mΩ, R_CD = 3 mΩ, and arm BC is made up of the semiconductor. The experiment is being conducted at 25°C and resistance of the semiconductor arm is 3 mΩ. Arm BC is cooled at a constant rate of 2 °C s⁻¹. If the galvanometer G shows no deflection after 10 s, then α is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q14.png',
     options: [
       '−2 × 10⁻² °C⁻¹',
       '−1.5 × 10⁻² °C⁻¹',
@@ -511,6 +515,7 @@ export const JM24_01FEB_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In an electrical circuit, three parallel branches are connected between two nodes: the top branch contains a 10 V battery in series with R₁ = 4 Ω; the middle branch contains a capacitor C = 10 μF in series with R₂ = 5 Ω; and the bottom branch contains R₃ = 6 Ω. At steady state, the amount of charge stored in the capacitor is _______ μC.',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '60',

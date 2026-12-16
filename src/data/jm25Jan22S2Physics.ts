@@ -15,6 +15,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a digital logic network with inputs A and B, both an upper AND gate and a lower AND gate receive A and B̄ (B passed through a NOT gate), and their two outputs feed into a final logic gate G to produce output Y. To achieve the truth table (A, B) → Y: (0, 0) → 1, (0, 1) → 1, (1, 0) → 0, (1, 1) → 1, which logic gate must be placed at G?',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q26.png',
     options: ['OR Gate', 'AND Gate', 'NOR Gate', 'NAND Gate'],
     correctIndex: 2,
     explanation:
@@ -72,6 +73,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A symmetric thin biconvex lens of power 4 D is divided into four equal parts by two mutually perpendicular planes: plane AB along the principal axis and plane CD perpendicular to the principal axis. What is the power of each resulting piece?',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q29.png',
     options: ['D', '8D', '2D', '4D'],
     correctIndex: 2,
     explanation:
@@ -91,6 +93,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A short electric dipole of dipole moment P is placed at the origin O oriented along the +x-axis. At an axial point A(r, 0), the electric potential is V₀ and the electric field magnitude is E₀. What are the electric potential and electric field magnitude, respectively, at point B(0, 2r) on the y-axis?',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q30.png',
     options: ['V₀ and E₀/4', 'zero and E₀/16', 'zero and E₀/8', 'V₀/2 and E₀/16'],
     correctIndex: 1,
     explanation:
@@ -197,6 +200,12 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
       'Concave-up curve increasing nonlinearly from the origin',
       'Horizontal straight line showing a constant non-zero magnitude of ε over time',
     ],
+    optionImages: [
+      '/assets/jee-main-2025-22jan-s2/q35_opt1.png',
+      '/assets/jee-main-2025-22jan-s2/q35_opt2.png',
+      '/assets/jee-main-2025-22jan-s2/q35_opt3.png',
+      '/assets/jee-main-2025-22jan-s2/q35_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'While exiting at constant speed v, magnetic flux changes uniformly at rate |dΦ/dt| = B·l·v, where l is the side length perpendicular to velocity. Since B, l, and v are constant, the induced emf magnitude ε = Blv remains constant (horizontal line).',
@@ -234,6 +243,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A 100 g particle moves along a vertical circle of radius 2 m centered at O, with lowest point A and highest point D. Points B and C lie on the circle such that ∠AOB = 30° and ∠BOC = 90° (moving upward from A via B to C). If the speed at A is 10 m/s and g = 10 m/s², find the ratio of kinetic energies K_B / K_C.',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q37.png',
     options: ['(2 + √2)/3', '(2 + √3)/3', '(3 + √3)/2', '(3 − √2)/2'],
     correctIndex: 2,
     explanation:
@@ -320,6 +330,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Water flows steadily through a tapered tube of length L whose circular cross-section has radius 2 cm at inlet (1) and 1 cm at outlet (2). If water enters point (1) at 2 m/s, find the exit speed at point (2).',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q41.png',
     options: ['4 m/s', '2 m/s', '6 m/s', '8 m/s'],
     correctIndex: 3,
     explanation:
@@ -435,6 +446,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'In a DC circuit powered by a 2 V ideal battery, the positive terminal node connects directly to a 4 Ω resistor going to the negative rail and a 2 Ω resistor going to an intermediate node N. From node N, two resistors of 3 Ω and 6 Ω each connect to the negative rail, while a 2.5 Ω resistor in series with a 1 µF capacitor leads to an additional resistor network (5 Ω, 8 Ω, 1 Ω, 4 Ω). Find the steady-state net current (in A) drawn from the 2 V battery.',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q47.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',
@@ -495,6 +507,7 @@ export const JM25_22JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two long straight parallel wires X and Y are 6 cm apart and carry 5 A upward (wire X) and 4 A downward (wire Y), respectively. Point P lies in the plane of the wires at 4 cm to the right of wire Y (10 cm from wire X). If the net magnetic field magnitude at P is x × 10⁻⁵ T, find x. (μ₀ = 4π × 10⁻⁷ SI units.)',
+    imageUrl: '/assets/jee-main-2025-22jan-s2/q50.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',

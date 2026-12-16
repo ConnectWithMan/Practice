@@ -18,6 +18,8 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocs,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
@@ -38,7 +40,14 @@ import {
 } from '../firebase';
 import {
   BUNDLED_2025_PYQ_PAPERS,
+  COMBO_SERIES_ID,
+  getSeriesCoveredExamIds,
+  JEE_ADV_FULL_MOCK_TESTS,
+  JEE_ADV_SUBJECT_MOCK_TESTS,
+  JEE_MAIN_FULL_MOCK_TESTS,
+  JEE_MAIN_SUBJECT_MOCK_TESTS,
   LEGACY_DUMMY_PYQ_TEST_IDS,
+  LEGACY_FREE_SERIES_IDS,
   LEGACY_STARTER_EXAM_IDS,
   SEED_EXAMS,
   SEED_QUESTIONS,
@@ -46,6 +55,7 @@ import {
   SEED_TEST_SERIES,
 } from '../data/seedCatalog';
 import type {
+  AdminSection,
   AppRoute,
   Exam,
   ExamTest,
@@ -94,6 +104,8 @@ interface AppContextValue {
   adminAttempts: TestAttempt[];
   isTestSaved: (testId: string) => boolean;
   isSeriesEnrolled: (seriesId: string) => boolean;
+  getSeriesForTest: (test: ExamTest) => TestSeries | undefined;
+  hasTestAccess: (test: ExamTest) => boolean;
   toggleSaveTest: (test: ExamTest) => Promise<void>;
   enrollInSeries: (series: TestSeries, paymentMethod?: string) => Promise<void>;
   saveOrUpdateAttempt: (attempt: TestAttempt, isNew: boolean) => Promise<TestAttempt>;
@@ -126,6 +138,9 @@ function parseHashToRoute(hash: string): AppRoute {
     return { view: 'exam-detail', examId: decodeURIComponent(parts[1]), tab };
   }
   if (head === 'exams') return { view: 'exams' };
+  if (head === 'mock-tests') {
+    return { view: 'mock-tests', examId: parts[1] ? decodeURIComponent(parts[1]) : undefined };
+  }
   if (head === 'test-series') return { view: 'test-series' };
   if (head === 'pyqs') return { view: 'pyqs' };
   if (head === 'practice') {
@@ -138,11 +153,19 @@ function parseHashToRoute(hash: string): AppRoute {
       resumeAttemptId: parts[2] ? decodeURIComponent(parts[2]) : undefined,
     };
   }
+  if (head === 'paper' && parts[1]) {
+    return { view: 'mock-paper', testId: decodeURIComponent(parts[1]) };
+  }
   if (head === 'results' && parts[1]) {
     return { view: 'results', attemptId: decodeURIComponent(parts[1]) };
   }
   if (head === 'dashboard') return { view: 'dashboard' };
-  if (head === 'admin') return { view: 'admin' };
+  if (head === 'admin') {
+    return {
+      view: 'admin',
+      section: parts[1] ? (decodeURIComponent(parts[1]) as AdminSection) : undefined,
+    };
+  }
   return { view: 'home' };
 }
 
@@ -156,6 +179,8 @@ function serializeRouteToHash(route: AppRoute): string {
       return route.tab
         ? `#/exams/${encodeURIComponent(route.examId)}/${route.tab}`
         : `#/exams/${encodeURIComponent(route.examId)}`;
+    case 'mock-tests':
+      return route.examId ? `#/mock-tests/${encodeURIComponent(route.examId)}` : '#/mock-tests';
     case 'test-series':
       return '#/test-series';
     case 'pyqs':
@@ -166,12 +191,14 @@ function serializeRouteToHash(route: AppRoute): string {
       return route.resumeAttemptId
         ? `#/test/${encodeURIComponent(route.testId)}/${encodeURIComponent(route.resumeAttemptId)}`
         : `#/test/${encodeURIComponent(route.testId)}`;
+    case 'mock-paper':
+      return `#/paper/${encodeURIComponent(route.testId)}`;
     case 'results':
       return `#/results/${encodeURIComponent(route.attemptId)}`;
     case 'dashboard':
       return '#/dashboard';
     case 'admin':
-      return '#/admin';
+      return route.section ? `#/admin/${encodeURIComponent(route.section)}` : '#/admin';
   }
 }
 
@@ -210,8 +237,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [adminAttempts, setAdminAttempts] = useState<TestAttempt[]>([]);
 
   const [toast, setToast] = useState<ToastNotice | null>(null);
-  const autoSeededRef = useRef(false);
+  const [catalogVersion, setCatalogVersion] = useState(0);
   const sessionDeletedTestIdsRef = useRef<Set<string>>(new Set());
+  const sessionDeletedSeriesIdsRef = useRef<Set<string>>(new Set());
+  const refreshCatalog = useCallback(() => setCatalogVersion((v) => v + 1), []);
 
   const showToast = useCallback(
     (message: string, tone: 'info' | 'success' | 'error' = 'info') => {
@@ -317,101 +346,88 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, []);
 
+  const userUid = user?.uid ?? null;
+
   // Subscribe to current user profile updates
   useEffect(() => {
-    if (!authReady || !user) return;
+    if (!authReady || !userUid) return;
     const unsub = onSnapshot(
-      doc(db, 'users', user.uid),
+      doc(db, 'users', userUid),
       (snap) => {
         if (snap.exists()) {
           setProfile(snap.data() as UserProfile);
         }
       },
-      (err) => handleFirestoreError(err, OperationType.GET, `users/${user.uid}`)
+      (err) => handleFirestoreError(err, OperationType.GET, `users/${userUid}`)
     );
     return () => unsub();
-  }, [authReady, user]);
+  }, [authReady, userUid]);
 
-  // Subscribe to public catalog (or all docs for bootstrap admin)
+  // Fetch public catalog once auth resolves (and on admin mutations) with bounded reads
   useEffect(() => {
+    if (!authReady) return;
+    let active = true;
+
     const examsQuery = isBootstrapAdmin
-      ? collection(db, 'exams')
-      : query(collection(db, 'exams'), where('isPublished', '==', true));
+      ? query(collection(db, 'exams'), limit(100))
+      : query(collection(db, 'exams'), where('isPublished', '==', true), limit(100));
     const seriesQuery = isBootstrapAdmin
-      ? collection(db, 'testSeries')
-      : query(collection(db, 'testSeries'), where('isPublished', '==', true));
+      ? query(collection(db, 'testSeries'), limit(200))
+      : query(collection(db, 'testSeries'), where('isPublished', '==', true), limit(200));
     const testsQuery = isBootstrapAdmin
-      ? collection(db, 'tests')
-      : query(collection(db, 'tests'), where('isPublished', '==', true));
+      ? query(collection(db, 'tests'), limit(300))
+      : query(collection(db, 'tests'), where('isPublished', '==', true), limit(300));
     const questionsQuery = isBootstrapAdmin
-      ? collection(db, 'questions')
-      : query(collection(db, 'questions'), where('isPublished', '==', true));
+      ? query(collection(db, 'questions'), limit(1000))
+      : query(collection(db, 'questions'), where('isPublished', '==', true), limit(1000));
 
-    let examsLoaded = false;
-    let testsLoaded = false;
-    let questionsLoaded = false;
-    const markLoaded = () => {
-      if (examsLoaded && testsLoaded && questionsLoaded) setCatalogLoading(false);
-    };
-
-    const unsubExams = onSnapshot(
-      examsQuery,
-      (snap) => {
-        setDbExams(snap.docs.map((d) => ({ ...(d.data() as Exam), id: d.id })));
-        examsLoaded = true;
-        markLoaded();
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, 'exams');
-        setCatalogLoading(false);
+    async function loadCatalog() {
+      try {
+        const [examsSnap, seriesSnap, testsSnap, questionsSnap] = await Promise.all([
+          getDocs(examsQuery).catch((err) => {
+            handleFirestoreError(err, OperationType.LIST, 'exams');
+            return null;
+          }),
+          getDocs(seriesQuery).catch((err) => {
+            handleFirestoreError(err, OperationType.LIST, 'testSeries');
+            return null;
+          }),
+          getDocs(testsQuery).catch((err) => {
+            handleFirestoreError(err, OperationType.LIST, 'tests');
+            return null;
+          }),
+          getDocs(questionsQuery).catch((err) => {
+            handleFirestoreError(err, OperationType.LIST, 'questions');
+            return null;
+          }),
+        ]);
+        if (!active) return;
+        if (examsSnap) {
+          setDbExams(examsSnap.docs.map((d) => ({ ...(d.data() as Exam), id: d.id })));
+        }
+        if (seriesSnap) {
+          setDbSeries(seriesSnap.docs.map((d) => ({ ...(d.data() as TestSeries), id: d.id })));
+        }
+        if (testsSnap) {
+          setDbTests(testsSnap.docs.map((d) => ({ ...(d.data() as ExamTest), id: d.id })));
+        }
+        if (questionsSnap) {
+          setDbQuestions(questionsSnap.docs.map((d) => ({ ...(d.data() as Question), id: d.id })));
+        }
+      } finally {
+        if (active) setCatalogLoading(false);
       }
-    );
+    }
 
-    const unsubSeries = onSnapshot(
-      seriesQuery,
-      (snap) => {
-        setDbSeries(snap.docs.map((d) => ({ ...(d.data() as TestSeries), id: d.id })));
-      },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'testSeries')
-    );
-
-    const unsubTests = onSnapshot(
-      testsQuery,
-      (snap) => {
-        setDbTests(snap.docs.map((d) => ({ ...(d.data() as ExamTest), id: d.id })));
-        testsLoaded = true;
-        markLoaded();
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, 'tests');
-        setCatalogLoading(false);
-      }
-    );
-
-    const unsubQuestions = onSnapshot(
-      questionsQuery,
-      (snap) => {
-        setDbQuestions(snap.docs.map((d) => ({ ...(d.data() as Question), id: d.id })));
-        questionsLoaded = true;
-        markLoaded();
-      },
-      (err) => {
-        handleFirestoreError(err, OperationType.LIST, 'questions');
-        setCatalogLoading(false);
-      }
-    );
-
+    void loadCatalog();
     return () => {
-      unsubExams();
-      unsubSeries();
-      unsubTests();
-      unsubQuestions();
+      active = false;
     };
-  }, [isBootstrapAdmin]);
+  }, [authReady, isBootstrapAdmin, catalogVersion]);
 
   // Subscribe to signed-in student collections
   useEffect(() => {
-    if (!authReady || !user) {
+    if (!authReady || !userUid) {
       setDbAttempts([]);
       setDbSavedTests([]);
       setDbPayments([]);
@@ -419,7 +435,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     const unsubAttempts = onSnapshot(
-      query(collection(db, 'attempts'), where('userId', '==', user.uid)),
+      query(collection(db, 'attempts'), where('userId', '==', userUid), limit(200)),
       (snap) => {
         setDbAttempts(snap.docs.map((d) => ({ ...(d.data() as TestAttempt), id: d.id })));
       },
@@ -427,7 +443,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
 
     const unsubSaved = onSnapshot(
-      query(collection(db, 'savedTests'), where('userId', '==', user.uid)),
+      query(collection(db, 'savedTests'), where('userId', '==', userUid), limit(200)),
       (snap) => {
         setDbSavedTests(snap.docs.map((d) => ({ ...(d.data() as SavedTest), id: d.id })));
       },
@@ -435,7 +451,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
 
     const unsubPayments = onSnapshot(
-      query(collection(db, 'payments'), where('userId', '==', user.uid)),
+      query(collection(db, 'payments'), where('userId', '==', userUid), limit(200)),
       (snap) => {
         setDbPayments(snap.docs.map((d) => ({ ...(d.data() as PaymentRecord), id: d.id })));
       },
@@ -447,7 +463,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubSaved();
       unsubPayments();
     };
-  }, [authReady, user]);
+  }, [authReady, userUid]);
 
   // Admin panel subscriptions (bootstrap admin only so list queries never fail rules)
   useEffect(() => {
@@ -459,20 +475,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
 
     const unsubUsers = onSnapshot(
-      collection(db, 'users'),
+      query(collection(db, 'users'), limit(250)),
       (snap) => setAdminUsers(snap.docs.map((d) => d.data() as UserProfile)),
       (err) => handleFirestoreError(err, OperationType.LIST, 'users')
     );
 
     const unsubAllPayments = onSnapshot(
-      collection(db, 'payments'),
+      query(collection(db, 'payments'), limit(250)),
       (snap) =>
         setAdminPayments(snap.docs.map((d) => ({ ...(d.data() as PaymentRecord), id: d.id }))),
       (err) => handleFirestoreError(err, OperationType.LIST, 'payments')
     );
 
     const unsubAllAttempts = onSnapshot(
-      collection(db, 'attempts'),
+      query(collection(db, 'attempts'), limit(250)),
       (snap) =>
         setAdminAttempts(snap.docs.map((d) => ({ ...(d.data() as TestAttempt), id: d.id }))),
       (err) => handleFirestoreError(err, OperationType.LIST, 'attempts')
@@ -513,7 +529,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
       }
       for (const s of dbSeries) {
-        if (LEGACY_STARTER_EXAM_IDS.has(s.examId)) {
+        if (LEGACY_STARTER_EXAM_IDS.has(s.examId) || LEGACY_FREE_SERIES_IDS.has(s.id) || s.isFree) {
           legacyDeletes.push(doc(db, 'testSeries', s.id));
         }
       }
@@ -617,10 +633,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       await metaBatch.commit();
 
-      // Step 3: Commit question bank in safe chunks (< 400 writes per batch)
+      // Step 3: Commit core non-bundled question bank in safe chunks (bundled PYQ papers stay served locally for instant speed and quota efficiency)
+      const bundledTestIds = new Set(BUNDLED_2025_PYQ_PAPERS.map((p) => p.testId));
+      const coreQuestions = SEED_QUESTIONS.filter(
+        (q) => !q.testId || !bundledTestIds.has(q.testId)
+      );
       const CHUNK_SIZE = 350;
-      for (let i = 0; i < SEED_QUESTIONS.length; i += CHUNK_SIZE) {
-        const chunk = SEED_QUESTIONS.slice(i, i + CHUNK_SIZE);
+      for (let i = 0; i < coreQuestions.length; i += CHUNK_SIZE) {
+        const chunk = coreQuestions.slice(i, i + CHUNK_SIZE);
         const qBatch = writeBatch(db);
         for (const q of chunk) {
           const qRef = doc(db, 'questions', q.id);
@@ -657,54 +677,64 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await qBatch.commit();
       }
 
+      refreshCatalog();
       showToast('JEE Main & JEE Advanced catalog synced to Firestore.', 'success');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'catalog/seed');
       showToast('Unable to seed catalog. Please check permissions.', 'error');
     }
-  }, [user, isAdmin, dbExams, dbSeries, dbTests, dbQuestions, showToast]);
-
-  // Auto-seed or upgrade once when admin signs in and Firestore is missing new papers or still holds legacy exams
-  useEffect(() => {
-    const missingBundledPaper = BUNDLED_2025_PYQ_PAPERS.some((paper) => {
-      if (sessionDeletedTestIdsRef.current.has(paper.testId)) return false;
-      const hasPaper = dbTests.some((t) => t.id === paper.testId);
-      const qCount = dbQuestions.filter((q) => q.testId === paper.testId).length;
-      return !hasPaper || qCount < paper.questions.length;
-    });
-
-    const hasLegacyDummyPyqs =
-      dbTests.some((t) => LEGACY_DUMMY_PYQ_TEST_IDS.has(t.id)) ||
-      dbQuestions.some((q) => Boolean(q.testId && LEGACY_DUMMY_PYQ_TEST_IDS.has(q.testId)));
-
-    const needsSync =
-      dbExams.length === 0 ||
-      !dbExams.some((e) => e.id === 'jee-advanced') ||
-      dbExams.some((e) => LEGACY_STARTER_EXAM_IDS.has(e.id)) ||
-      hasLegacyDummyPyqs ||
-      missingBundledPaper;
-
-    if (!catalogLoading && isAdmin && needsSync && !autoSeededRef.current) {
-      autoSeededRef.current = true;
-      void seedCatalogToFirestore();
-    }
-  }, [catalogLoading, isAdmin, dbExams, dbTests, dbQuestions, seedCatalogToFirestore]);
+  }, [user, isAdmin, dbExams, dbSeries, dbTests, dbQuestions, refreshCatalog, showToast]);
 
   const catalogSeededInDb = dbExams.length > 0;
-  const exams = useMemo(
-    () =>
-      dbExams.length > 0
-        ? dbExams.filter((e) => !LEGACY_STARTER_EXAM_IDS.has(e.id))
-        : SEED_EXAMS,
-    [dbExams]
-  );
-  const testSeries = useMemo(
-    () =>
-      dbSeries.length > 0
-        ? dbSeries.filter((s) => !LEGACY_STARTER_EXAM_IDS.has(s.examId))
-        : SEED_TEST_SERIES,
-    [dbSeries]
-  );
+  const exams = useMemo(() => {
+    if (dbExams.length === 0) return SEED_EXAMS;
+    const seedExamMap = new Map(SEED_EXAMS.map((e) => [e.id, e]));
+    return dbExams
+      .filter((e) => !LEGACY_STARTER_EXAM_IDS.has(e.id))
+      .map((e) => {
+        const seed = seedExamMap.get(e.id);
+        if (!seed) return e;
+        return {
+          ...e,
+          name: seed.name,
+          shortName: seed.shortName,
+          description: seed.description,
+          subjects: seed.subjects,
+        };
+      });
+  }, [dbExams]);
+  const testSeries = useMemo(() => {
+    if (dbSeries.length === 0) return SEED_TEST_SERIES;
+    const seedSeriesMap = new Map(SEED_TEST_SERIES.map((s) => [s.id, s]));
+    const hydrated = dbSeries
+      .filter(
+        (s) =>
+          !LEGACY_STARTER_EXAM_IDS.has(s.examId) &&
+          !LEGACY_FREE_SERIES_IDS.has(s.id) &&
+          !s.isFree
+      )
+      .map((s) => {
+        const seed = seedSeriesMap.get(s.id);
+        if (!seed) return s;
+        return {
+          ...s,
+          title: seed.title,
+          coveredExamIds: seed.coveredExamIds,
+          price: seed.price,
+          isFree: seed.isFree,
+          description: seed.description,
+          totalTests: seed.totalTests,
+          highlights: seed.highlights,
+          featured: seed.featured,
+        };
+      });
+    const missingSeedSeries = SEED_TEST_SERIES.filter(
+      (s) =>
+        !sessionDeletedSeriesIdsRef.current.has(s.id) &&
+        !hydrated.some((item) => item.id === s.id)
+    );
+    return missingSeedSeries.length > 0 ? [...hydrated, ...missingSeedSeries] : hydrated;
+  }, [dbSeries]);
   const tests = useMemo(() => {
     if (dbTests.length === 0) return SEED_TESTS;
     const seedTestMap = new Map(SEED_TESTS.map((t) => [t.id, t]));
@@ -714,15 +744,63 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       )
       .map((t) => {
         const seed = seedTestMap.get(t.id);
-        return seed?.markingSummary ? { ...t, markingSummary: seed.markingSummary } : t;
+        const fallbackSeriesId =
+          t.seriesId ||
+          (t.examId === 'jee-advanced' ? 'jee-adv-iit-ranker-2026' : 'jee-main-complete-2026');
+        if (!seed) {
+          return {
+            ...t,
+            isFree: false,
+            seriesId: fallbackSeriesId,
+          };
+        }
+        return {
+          ...t,
+          title: seed.title,
+          isFree: false,
+          seriesId: seed.seriesId ?? fallbackSeriesId,
+          markingSummary: seed.markingSummary ?? t.markingSummary,
+          questionIds: seed.questionIds ?? t.questionIds,
+          sectionBNegativeMarks: seed.sectionBNegativeMarks ?? t.sectionBNegativeMarks,
+          mockPaperNumber: seed.mockPaperNumber ?? t.mockPaperNumber,
+        };
       });
     const additions: ExamTest[] = [];
+    for (const mockTest of [
+      ...JEE_MAIN_FULL_MOCK_TESTS,
+      ...JEE_MAIN_SUBJECT_MOCK_TESTS,
+      ...JEE_ADV_FULL_MOCK_TESTS,
+      ...JEE_ADV_SUBJECT_MOCK_TESTS,
+    ]) {
+      if (
+        !sessionDeletedTestIdsRef.current.has(mockTest.id) &&
+        !base.some((t) => t.id === mockTest.id)
+      ) {
+        additions.push({
+          ...mockTest,
+          isFree: false,
+          seriesId:
+            mockTest.seriesId ||
+            (mockTest.examId === 'jee-advanced'
+              ? 'jee-adv-iit-ranker-2026'
+              : 'jee-main-complete-2026'),
+        });
+      }
+    }
     for (const paper of BUNDLED_2025_PYQ_PAPERS) {
       if (
         !sessionDeletedTestIdsRef.current.has(paper.testId) &&
         !base.some((t) => t.id === paper.testId)
       ) {
-        additions.push(paper.test);
+        additions.push({
+          ...paper.test,
+          isFree: false,
+          seriesId:
+            paper.test.seriesId ||
+            (paper.test.examId === 'jee-advanced'
+              ? 'jee-adv-iit-ranker-2026'
+              : 'jee-main-complete-2026'),
+        });
       }
     }
     return additions.length > 0 ? [...additions, ...base] : base;
@@ -746,6 +824,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           positiveMarks: seed.positiveMarks,
           negativeMarks: seed.negativeMarks,
           imageUrl: seed.imageUrl,
+          explanationImageUrl: seed.explanationImageUrl,
           matchTable: seed.matchTable,
           dataTable: seed.dataTable,
           optionImages: seed.optionImages,
@@ -820,6 +899,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (seriesId: string) =>
       payments.some((p) => p.seriesId === seriesId && p.status === 'completed'),
     [payments]
+  );
+
+  const getSeriesForTest = useCallback(
+    (test: ExamTest): TestSeries | undefined => {
+      if (test.seriesId) {
+        const exact = testSeries.find((s) => s.id === test.seriesId);
+        if (exact) return exact;
+      }
+      return (
+        testSeries.find(
+          (s) => s.id !== COMBO_SERIES_ID && getSeriesCoveredExamIds(s).includes(test.examId)
+        ) || testSeries.find((s) => getSeriesCoveredExamIds(s).includes(test.examId))
+      );
+    },
+    [testSeries]
+  );
+
+  const hasTestAccess = useCallback(
+    (test: ExamTest): boolean => {
+      const targetSeries = getSeriesForTest(test);
+      if (targetSeries && isSeriesEnrolled(targetSeries.id)) return true;
+      return testSeries.some(
+        (s) =>
+          getSeriesCoveredExamIds(s).includes(test.examId) &&
+          isSeriesEnrolled(s.id)
+      );
+    },
+    [getSeriesForTest, isSeriesEnrolled, testSeries]
   );
 
   const toggleSaveTest = useCallback(
@@ -930,6 +1037,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveOrUpdateAttempt = useCallback(
     async (attempt: TestAttempt, isNew: boolean): Promise<TestAttempt> => {
+      const targetTest = tests.find((t) => t.id === attempt.testId);
+      if (targetTest && !hasTestAccess(targetTest)) {
+        showToast('Please purchase the corresponding Test Series to attempt this test.', 'error');
+        throw new Error('Test series purchase required before attempting test.');
+      }
       if (!user) {
         const localAttempt: TestAttempt = {
           ...attempt,
@@ -1017,7 +1129,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         throw err;
       }
     },
-    [user]
+    [user, tests, hasTestAccess, showToast]
   );
 
   const updateTargetExam = useCallback(
@@ -1070,26 +1182,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updatedAt: serverTimestamp(),
           });
         }
+        refreshCatalog();
         showToast(isEdit ? 'Exam updated.' : 'Exam created.', 'success');
       } catch (err) {
         handleFirestoreError(err, isEdit ? OperationType.UPDATE : OperationType.CREATE, `exams/${id}`);
         showToast('Failed to save exam.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const deleteExam = useCallback(
     async (examId: string) => {
       try {
         await deleteDoc(doc(db, 'exams', examId));
+        refreshCatalog();
         showToast('Exam deleted.', 'info');
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `exams/${examId}`);
         showToast('Failed to delete exam.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const upsertTestSeries = useCallback(
@@ -1120,6 +1234,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } else {
           await setDoc(ref, { id, ...common, createdAt: serverTimestamp() });
         }
+        refreshCatalog();
         showToast(isEdit ? 'Test series updated.' : 'Test series created.', 'success');
       } catch (err) {
         handleFirestoreError(
@@ -1130,20 +1245,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast('Failed to save test series.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const deleteTestSeries = useCallback(
     async (seriesId: string) => {
       try {
+        sessionDeletedSeriesIdsRef.current.add(seriesId);
         await deleteDoc(doc(db, 'testSeries', seriesId));
+        refreshCatalog();
         showToast('Test series deleted.', 'info');
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `testSeries/${seriesId}`);
         showToast('Failed to delete test series.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const upsertTest = useCallback(
@@ -1170,7 +1287,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
         if (test.seriesId) payload.seriesId = clampString(test.seriesId, 128);
         if (test.subject) payload.subject = clampString(test.subject, 100);
+        if (test.chapter) payload.chapter = clampString(test.chapter, 120);
+        if (test.topic) payload.topic = clampString(test.topic, 120);
         if (typeof test.year === 'number' && test.year >= 1990) payload.year = test.year;
+        if (test.source) payload.source = clampString(test.source, 140);
+        if (test.syllabusTrack) payload.syllabusTrack = test.syllabusTrack;
+        if (test.syllabusUnit) payload.syllabusUnit = clampString(test.syllabusUnit, 140);
         if (test.pdfUrl) payload.pdfUrl = clampString(test.pdfUrl, 300);
 
         if (isEdit) {
@@ -1178,6 +1300,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } else {
           await setDoc(ref, { id, ...payload, createdAt: serverTimestamp() });
         }
+        refreshCatalog();
         showToast(isEdit ? 'Test paper updated.' : 'Test paper created.', 'success');
       } catch (err) {
         handleFirestoreError(
@@ -1188,7 +1311,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast('Failed to save test paper.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const deleteTest = useCallback(
@@ -1196,13 +1319,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         sessionDeletedTestIdsRef.current.add(testId);
         await deleteDoc(doc(db, 'tests', testId));
+        refreshCatalog();
         showToast('Test paper deleted.', 'info');
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `tests/${testId}`);
         showToast('Failed to delete test paper.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const upsertQuestion = useCallback(
@@ -1227,9 +1351,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (question.testId) payload.testId = clampString(question.testId, 128);
         if (typeof question.year === 'number' && question.year >= 1990) payload.year = question.year;
         if (question.questionType) {
-          payload.questionType =
-            question.questionType === 'multi_mcq' ? 'mcq' : question.questionType;
+          payload.questionType = question.questionType;
         }
+        if (typeof question.positiveMarks === 'number') {
+          payload.positiveMarks = Math.max(0, Math.min(20, Number(question.positiveMarks)));
+        }
+        if (typeof question.negativeMarks === 'number') {
+          payload.negativeMarks = Math.max(0, Math.min(20, Number(question.negativeMarks)));
+        }
+        if (question.source) payload.source = clampString(question.source, 140);
+        if (question.syllabusTrack) payload.syllabusTrack = question.syllabusTrack;
+        if (question.syllabusUnit) payload.syllabusUnit = clampString(question.syllabusUnit, 140);
+        if (question.classLevel) payload.classLevel = question.classLevel;
         if (question.numericalAnswer) {
           payload.numericalAnswer = clampString(question.numericalAnswer, 40);
         }
@@ -1239,6 +1372,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         } else {
           await setDoc(ref, { id, ...payload, createdAt: serverTimestamp() });
         }
+        refreshCatalog();
         showToast(isEdit ? 'Question updated.' : 'Question added to bank.', 'success');
       } catch (err) {
         handleFirestoreError(
@@ -1249,20 +1383,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast('Failed to save question.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const deleteQuestion = useCallback(
     async (questionId: string) => {
       try {
         await deleteDoc(doc(db, 'questions', questionId));
+        refreshCatalog();
         showToast('Question deleted.', 'info');
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `questions/${questionId}`);
         showToast('Failed to delete question.', 'error');
       }
     },
-    [showToast]
+    [refreshCatalog, showToast]
   );
 
   const updateUserAdminFields = useCallback(
@@ -1324,6 +1459,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     adminAttempts,
     isTestSaved,
     isSeriesEnrolled,
+    getSeriesForTest,
+    hasTestAccess,
     toggleSaveTest,
     enrollInSeries,
     saveOrUpdateAttempt,

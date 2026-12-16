@@ -58,6 +58,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A light string passing over a smooth light fixed pulley connects two blocks of masses m₁ and m₂ hanging vertically. If the acceleration of the system is g/8, then the ratio of masses is:',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q03.png',
     options: ['9/7', '8/1', '4/3', '5/3'],
     correctIndex: 0,
     explanation:
@@ -77,6 +78,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'A block of mass 5 kg is placed on a rough inclined surface inclined at 30° to the horizontal with coefficient of friction μ = 0.1. If F⃗₁ is the force required to just move the block up the inclined plane and F⃗₂ is the force required to just prevent the block from sliding down, then the value of |F⃗₁ − F⃗₂| is: [Use g = 10 m s⁻²]',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q04.png',
     options: ['25√3 N', '5√3 N', '(5√3 / 2) N', '10 N'],
     correctIndex: 1,
     explanation:
@@ -372,11 +374,18 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'In a logic circuit, input A and NOT(B) feed into a first OR gate (output A + B̄), while A and B feed into a second OR gate (output A + B). The outputs of both OR gates are fed into a final NOR gate giving output Y. Which truth table (for inputs (A,B) = (0,0), (1,0), (0,1), (1,1)) represents Y?',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q19.png',
     options: [
       'Y = 0, 0, 0, 1',
       'Y = 0, 1, 1, 0',
       'Y = 0, 0, 0, 0',
       'Y = 0, 0, 1, 0',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-31jan-s2/q19_opt1.png',
+      '/assets/jee-main-2024-31jan-s2/q19_opt2.png',
+      '/assets/jee-main-2024-31jan-s2/q19_opt3.png',
+      '/assets/jee-main-2024-31jan-s2/q19_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -455,6 +464,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Two blocks of mass 2 kg and 4 kg are connected by a metal wire going over a smooth fixed pulley. The radius of wire is 4.0 × 10⁻⁵ m and Young’s modulus of the metal is 2.0 × 10¹¹ N m⁻². The longitudinal strain developed in the wire is 1/(απ). The value of α is _____. [Use g = 10 m s⁻²]',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q23.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '12',
@@ -475,6 +485,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A horizontal block of mass M is suspended from a rigid ceiling by two parallel branches: the left branch has a single spring of spring constant K, while the right branch consists of two identical springs of spring constant K in parallel connected in series with a third spring of spring constant K. The time period of vertical simple harmonic motion of mass M is π√(αM / 5K), where the value of α is _______.',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q24.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '12',
@@ -495,6 +506,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'Four charges are arranged symmetrically along the x-axis about origin O: +2q at x = −2l, −q at x = −l, +q at x = +l, and −2q at x = +2l (so the distance between +q and −q is 2l and between +2q and −2q is 4l). The electrostatic potential at a distant point P at distance r from centre O along a line making 60° with the positive x-axis is −α(ql/r²) × 10⁹ V, where the value of α is ______. (Use 1/(4πε₀) = 9 × 10⁹ N m² C⁻²)',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q25.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '27',
@@ -515,6 +527,7 @@ export const JM24_31JAN_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A battery of emf 2 V and internal resistance 2/3 Ω is connected across two vertical rails L and R of a symmetric resistor frame containing six 2 Ω resistors: one 2 Ω across the top (L to R), one 2 Ω across the bottom (L to R), and an X-shaped diagonal bridge meeting at a central node (two 2 Ω arms from L to center, and two 2 Ω arms from center to R). The power consumption in the entire circuit is ______ W.',
+    imageUrl: '/assets/jee-main-2024-31jan-s2/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',

@@ -81,6 +81,7 @@ export const JM24_01FEB_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt: 'Select the compound from the following that will show intramolecular hydrogen bonding:',
     options: ['H₂O', 'NH₃', 'C₂H₅OH', 'o-Nitrophenol (2-nitrophenol)'],
+    optionImages: [undefined, undefined, undefined, '/assets/jee-main-2024-01feb-s2/q34_opt4.png'],
     correctIndex: 3,
     explanation:
       'H₂O, NH₃, and C₂H₅OH form intermolecular hydrogen bonds, whereas o-nitrophenol forms a six-membered chelate ring via intramolecular hydrogen bonding between its adjacent −OH and −NO₂ groups.',
@@ -258,6 +259,7 @@ export const JM24_01FEB_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the given reactions, identify A and B:\n1. H₂ + A —(Pd/C)→ cis-2-pentene\n2. CH₃−C≡C−CH₃ + H₂ —(Na / Liquid NH₃)→ B',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q42.png',
     options: [
       'A: 2-Pentyne, B: trans-2-butene',
       'A: n-Pentane, B: trans-2-butene',
@@ -407,6 +409,7 @@ export const JM24_01FEB_S2_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the reaction sequence:\nC₂H₅Br —(alc. KOH)→ A —(Br₂ / CCl₄)→ B —(KCN, excess)→ C —(H₃O⁺, excess)→ D\nAcid D formed in the above reaction is:',
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q49.png',
     options: ['Gluconic acid', 'Succinic acid', 'Oxalic acid', 'Malonic acid'],
     correctIndex: 1,
     explanation:
@@ -610,6 +613,7 @@ export const JM24_01FEB_S2_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       "Number of compounds among the following ten that give a reaction with Hinsberg's reagent (benzenesulphonyl chloride) is _________:\n(1) Benzenediazonium chloride (C₆H₅N₂⁺Cl⁻)\n(2) Dibenzamide (C₆H₅−CO−NH−CO−C₆H₅)\n(3) Aniline (C₆H₅NH₂)\n(4) N-phenylpyrrolidine (tertiary cyclic amine)\n(5) N-(dimethylamino)methyl-aniline (C₆H₅−NH−CH₂−N(CH₃)₂)\n(6) Propane-1,3-diamine (H₂N−CH₂−CH₂−CH₂−NH₂)\n(7) Piperidine (6-membered saturated cyclic secondary amine)\n(8) Pyridine\n(9) Butan-1-amine (CH₃CH₂CH₂CH₂NH₂)\n(10) Urea (H₂N−CO−NH₂)",
+    imageUrl: '/assets/jee-main-2024-01feb-s2/q59.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '5',

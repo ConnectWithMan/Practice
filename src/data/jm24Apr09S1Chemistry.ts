@@ -135,6 +135,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Correct order of basic strength of Pyrrole (five-membered aromatic ring with −NH−), Pyridine (six-membered aromatic ring with =N−), and Piperidine (saturated six-membered ring with −NH−) is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q36.png',
     options: [
       'Pyrrole > Piperidine > Pyridine',
       'Pyrrole > Pyridine > Piperidine',
@@ -159,6 +160,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the following five substituted phenols:\n(A) Phenol\n(B) 4-Nitrophenol\n(C) 3-Methoxyphenol\n(D) 3-Nitrophenol\n(E) 4-Methoxyphenol\nFor the given compounds, the correct order of increasing pK_a value is:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q37.png',
     options: [
       '(B) < (D) < (C) < (A) < (E)',
       '(D) < (E) < (C) < (B) < (A)',
@@ -183,6 +185,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Relative stability of the following contributing resonance structures of acrolein is:\n(I) CH₂=CH−CH=O (neutral)\n(II) ⁺CH₂−CH=CH−O⁻\n(III) ⁻CH₂−CH=CH−O⁺',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q38.png',
     options: [
       '(I) > (II) > (III)',
       '(I) > (III) > (II)',
@@ -207,11 +210,18 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the major product A and major product B in the following set of reactions:\nCH₃−CH=CH₂ —[H₂O, H⁺]→ major Product A\nCH₃−CH=CH₂ —[(BH₃)₂ / H₂O, H₂O₂, OH⁻]→ major Product B',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q39.png',
     options: [
       'A: CH₃CH₂CH₂−OH, B: CH₃−CH(OH)−CH₃',
       'A: CH₃CH₂CH₃, B: CH₃CH₂CH₃',
       'A: CH₃CH₂CH₂−OH, B: CH₃CH₂CH₂−OH',
       'A: CH₃−CH(OH)−CH₃, B: CH₃CH₂CH₂−OH',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s1/q39_opt1.png',
+      undefined,
+      undefined,
+      '/assets/jee-main-2024-09apr-s1/q39_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -231,6 +241,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The molar conductivity Λ_m for electrolytes A and B are plotted against C^(1/2). Curve A starts low at higher C^(1/2) and rises steeply upward as C^(1/2) approaches 0, whereas curve B is a straight line with a gentle negative slope intersecting the Λ_m axis near 150 S cm² mol⁻¹. Electrolytes A and B respectively are:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q40.png',
     options: [
       'A: strong electrolyte ; B: weak electrolyte',
       'A: weak electrolyte ; B: weak electrolyte',
@@ -298,6 +309,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       '0.05 M CuSO₄ when treated with 0.01 M K₂Cr₂O₇ gives green colour solution of Cu₂Cr₂O₇. The two solutions are separated by a semi-permeable membrane (SPM), with 0.01 M K₂Cr₂O₇ on Side X and 0.05 M CuSO₄ on Side Y. Due to osmosis:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q43.png',
     options: [
       'Molarity of CuSO₄ solution is lowered.',
       'Molarity of K₂Cr₂O₇ solution is lowered.',
@@ -418,11 +430,18 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'In the following sequence of reactions:\n1-Bromo-3-chlorocyclobutane —[Na / Et₂O]→ A\nA —[(i) Mg / Et₂O, (ii) D₂O]→ B\nA —[CoF₂]→ C\nThe major products B and C respectively are:',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q48.png',
     options: [
       '1,3-dideuteriocyclobutane and 1,3-difluorocyclobutane',
       'bicyclo[1.1.0]butane and 1,3-difluorocyclobutane',
       '2,4-dideuteriobicyclo[1.1.0]butane and 1-fluorocyclobutane',
       '3,3′-dideuterio-1,1′-bicyclobutyl and 3,3′-difluoro-1,1′-bicyclobutyl',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s1/q48_opt1.png',
+      '/assets/jee-main-2024-09apr-s1/q48_opt2.png',
+      '/assets/jee-main-2024-09apr-s1/q48_opt3.png',
+      '/assets/jee-main-2024-09apr-s1/q48_opt4.png',
     ],
     correctIndex: 3,
     explanation:
@@ -442,11 +461,18 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify the major product "X" formed in the following reaction:\nBenzene —[CO, HCl / Anhydrous AlCl₃, CuCl]→ X (Major Product)',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q49.png',
     options: [
       'Benzophenone (C₆H₅−CO−C₆H₅)',
       'Benzoyl chloride (C₆H₅−COCl)',
       'Benzaldehyde (C₆H₅−CHO)',
       'Benzyl chloride (C₆H₅−CH₂Cl)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s1/q49_opt1.png',
+      '/assets/jee-main-2024-09apr-s1/q49_opt2.png',
+      '/assets/jee-main-2024-09apr-s1/q49_opt3.png',
+      '/assets/jee-main-2024-09apr-s1/q49_opt4.png',
     ],
     correctIndex: 2,
     explanation:
@@ -466,11 +492,18 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Consider the reaction sequence:\nBenzene + Succinic anhydride —[AlCl₃]→ A —[Zn−Hg / HCl]→ B —[Conc. H₂SO₄]→ C\nWhat is the structure of C?',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q50.png',
     options: [
       'α-Tetralone (3,4-dihydronaphthalen-1(2H)-one)',
       '4-Phenylbutanoic acid (C₆H₅−CH₂CH₂CH₂COOH)',
       'β-Tetralone (3,4-dihydronaphthalen-2(1H)-one)',
       '4-Oxo-4-phenylbutanoic acid (C₆H₅−CO−CH₂CH₂COOH)',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-09apr-s1/q50_opt1.png',
+      '/assets/jee-main-2024-09apr-s1/q50_opt2.png',
+      '/assets/jee-main-2024-09apr-s1/q50_opt3.png',
+      '/assets/jee-main-2024-09apr-s1/q50_opt4.png',
     ],
     correctIndex: 0,
     explanation:
@@ -570,6 +603,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'How many compounds among the following 8 compounds show inductive, mesomeric as well as hyperconjugation effects?\n(1) Anisole (C₆H₅OCH₃)\n(2) 5-Methylhex-3-en-2-one ((CH₃)₂CH−CH=CH−COCH₃)\n(3) Cyclohexene\n(4) Chlorobenzene\n(5) 1-Isopropyl-2-nitrobenzene\n(6) 1-(But-3-en-2-yl)-2-nitrobenzene\n(7) m-Xylene (1,3-dimethylbenzene)\n(8) 2-Methylacetophenone',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q55.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '4',
@@ -610,6 +644,7 @@ export const JM24_09APR_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Given below are two statements:\nStatement I: The rate law for the reaction A + B → C is rate (r) = k[A]²[B]. When the concentration of both A and B is doubled, the reaction rate is increased "x" times.\nStatement II: A graph of concentration [R] (y-axis, starting at [R]₀) versus time (x-axis) is a straight line with negative slope −k, representing a "y" order reaction.\nThe value of x + y is ______.',
+    imageUrl: '/assets/jee-main-2024-09apr-s1/q57.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '8',

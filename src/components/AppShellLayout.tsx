@@ -3,6 +3,7 @@ import {
   BookOpen,
   ChevronDown,
   ChevronRight,
+  ClipboardCheck,
   FileText,
   Home,
   Layers,
@@ -11,6 +12,7 @@ import {
   LogOut,
   Menu,
   Moon,
+  NotebookText,
   PanelLeftClose,
   PanelLeftOpen,
   Search,
@@ -39,6 +41,8 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
     exams,
     tests,
     testSeries,
+    hasTestAccess,
+    getSeriesForTest,
   } = useApp();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -63,18 +67,32 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  const navItems: {
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-    target: AppRoute;
-    activeViews: AppRoute['view'][];
-  }[] = [
+  type NavItem =
+    | {
+        label: string;
+        icon: React.ComponentType<{ className?: string }>;
+        target: AppRoute;
+        activeViews: AppRoute['view'][];
+      }
+    | {
+        label: string;
+        icon: React.ComponentType<{ className?: string }>;
+        href: string;
+      };
+
+  const navItems: NavItem[] = [
     { label: 'Home', icon: Home, target: { view: 'home' }, activeViews: ['home'] },
     {
       label: 'Exams',
       icon: BookOpen,
       target: { view: 'exams' },
       activeViews: ['exams', 'exam-detail'],
+    },
+    {
+      label: 'Mock Tests',
+      icon: ClipboardCheck,
+      target: { view: 'mock-tests' },
+      activeViews: ['mock-tests', 'mock-paper'],
     },
     {
       label: 'Test Series',
@@ -89,10 +107,15 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       activeViews: ['pyqs'],
     },
     {
-      label: 'Topic Practice',
+      label: 'Question Bank',
       icon: ListChecks,
       target: { view: 'practice' },
       activeViews: ['practice'],
+    },
+    {
+      label: 'Study Notes',
+      icon: NotebookText,
+      href: 'https://notes.famral.com/',
     },
     {
       label: 'My Dashboard',
@@ -118,6 +141,9 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         crumbs.push({ label: exam?.shortName || route.examId });
         break;
       }
+      case 'mock-tests':
+        crumbs.push({ label: 'Mock Tests' });
+        break;
       case 'test-series':
         crumbs.push({ label: 'Test Series' });
         break;
@@ -125,11 +151,17 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         crumbs.push({ label: 'PYQ Papers' });
         break;
       case 'practice':
-        crumbs.push({ label: 'Topic Practice' });
+        crumbs.push({ label: 'Question Bank' });
         break;
       case 'dashboard':
         crumbs.push({ label: 'My Dashboard' });
         break;
+      case 'mock-paper': {
+        const mock = tests.find((t) => t.id === route.testId);
+        crumbs.push({ label: 'Mock Tests', target: { view: 'mock-tests' } });
+        crumbs.push({ label: mock?.title || 'Full Syllabus Mock Paper' });
+        break;
+      }
       case 'results':
         crumbs.push({ label: 'My Dashboard', target: { view: 'dashboard' } });
         crumbs.push({ label: 'Performance Report' });
@@ -139,7 +171,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         break;
     }
     return crumbs;
-  }, [route, exams]);
+  }, [route, exams, tests]);
 
   // Global Command Search Results
   const searchResults = useMemo(() => {
@@ -191,7 +223,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       {/* Desktop Fluent 2 Left Navigation Rail */}
       <aside
         aria-label="Main navigation"
-        className={`hidden lg:flex flex-col shrink-0 bg-[#F0F0F0] dark:bg-[#1B1B1B] border-r border-[#E0E0E0] dark:border-[#333333] sticky top-0 h-screen transition-[width] duration-150 ${
+        className={`hidden lg:flex print:hidden flex-col shrink-0 bg-[#F0F0F0] dark:bg-[#1B1B1B] border-r border-[#E0E0E0] dark:border-[#333333] sticky top-0 h-screen transition-[width] duration-150 ${
           collapsed ? 'w-[68px]' : 'w-[248px]'
         }`}
       >
@@ -232,6 +264,23 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
 
           {navItems.map((item) => {
             const Icon = item.icon;
+            if ('href' in item) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={collapsed ? `${item.label} (opens in new tab)` : undefined}
+                  className={`relative w-full h-10 flex items-center gap-3 rounded-md text-[13px] transition-colors cursor-pointer whitespace-nowrap text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]/70 font-medium ${
+                    collapsed ? 'justify-center px-0' : 'px-3'
+                  }`}
+                >
+                  <Icon className="w-[18px] h-[18px] shrink-0 text-[#616161] dark:text-[#ADADAD]" />
+                  {!collapsed && <span className="truncate">{item.label}</span>}
+                </a>
+              );
+            }
             const active = item.activeViews.includes(route.view);
             return (
               <button
@@ -358,6 +407,21 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
             <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
+                if ('href' in item) {
+                  return (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileOpen(false)}
+                      className="relative w-full h-11 px-3.5 flex items-center gap-3 rounded-md text-sm transition-colors cursor-pointer text-[#424242] dark:text-[#D6D6D6] hover:bg-[#E6E6E6] dark:hover:bg-[#292929]"
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.label}</span>
+                    </a>
+                  );
+                }
                 const active = item.activeViews.includes(route.view);
                 return (
                   <button
@@ -404,7 +468,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       {/* Right Main Column: Persistent Top Command Bar + Viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Fluent 2 Top Command Bar (56px, Mica-inspired frosted surface) */}
-        <header className="sticky top-0 z-30 h-14 bg-white/95 dark:bg-[#1F1F1F]/95 backdrop-blur-md border-b border-[#E0E0E0] dark:border-[#333333] px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-14 print:hidden bg-white/95 dark:bg-[#1F1F1F]/95 backdrop-blur-md border-b border-[#E0E0E0] dark:border-[#333333] px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Left: Mobile Menu + Contextual Breadcrumbs */}
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -500,7 +564,9 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                               {t.title}
                             </span>
                             <span className="font-mono text-[11px] text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
-                              Start
+                              {hasTestAccess(t)
+                                ? 'Start'
+                                : `Unlock · ₹${(getSeriesForTest(t)?.price ?? 299).toLocaleString()}`}
                             </span>
                           </button>
                         ))}
@@ -626,7 +692,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         </main>
 
         {/* Minimal App Footer */}
-        <footer className="mt-10 border-t border-[#E0E0E0] dark:border-[#333333] bg-[#FAFAFA] dark:bg-[#1B1B1B] px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#616161] dark:text-[#ADADAD]">
+        <footer className="mt-10 print:hidden border-t border-[#E0E0E0] dark:border-[#333333] bg-[#FAFAFA] dark:bg-[#1B1B1B] px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#616161] dark:text-[#ADADAD]">
           <p>© {new Date().getFullYear()} Famral Practice · Practice. Prepare. Perform.</p>
           <div className="flex items-center gap-4">
             <button
@@ -635,6 +701,13 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
               className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
             >
               Exams
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav({ view: 'mock-tests' })}
+              className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
+            >
+              Mock Tests
             </button>
             <button
               type="button"
@@ -648,8 +721,16 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
               onClick={() => handleNav({ view: 'practice' })}
               className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
             >
-              Topic Practice
+              Question Bank
             </button>
+            <a
+              href="https://notes.famral.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5]"
+            >
+              Study Notes
+            </a>
             <button
               type="button"
               onClick={toggleTheme}

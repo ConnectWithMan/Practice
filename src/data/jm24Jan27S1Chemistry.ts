@@ -80,6 +80,12 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
       'Pyrrole (5-membered aromatic N-heterocycle)',
       'Pyrrolidine (saturated 5-membered cyclic secondary amine)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s1/q34_opt1.png',
+      '/assets/jee-main-2024-27jan-s1/q34_opt2.png',
+      '/assets/jee-main-2024-27jan-s1/q34_opt3.png',
+      '/assets/jee-main-2024-27jan-s1/q34_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'In aniline and diphenylamine, the nitrogen lone pair is delocalized into benzene ring(s), and in pyrrole it is part of the aromatic 6π sextet. In pyrrolidine (aliphatic cyclic secondary amine), the sp³ nitrogen lone pair is completely localized and reinforced by +I effects, making it the strongest Brønsted base.',
@@ -169,6 +175,7 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
     section: 'Chemistry',
     questionType: 'mcq',
     prompt: 'Cyclohexene is ____ type of an organic compound.',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q38.png',
     options: [
       'Benzenoid aromatic',
       'Benzenoid non-aromatic',
@@ -198,6 +205,12 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
       'CH₃–CH₂–CH₂–CO–CH₃ (pentan-2-one)',
       'CH₃–CO–CH₂–CO–CH₂–CH₃ (hexane-2,4-dione)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s1/q39_opt1.png',
+      '/assets/jee-main-2024-27jan-s1/q39_opt2.png',
+      '/assets/jee-main-2024-27jan-s1/q39_opt3.png',
+      '/assets/jee-main-2024-27jan-s1/q39_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'Hexane-2,4-dione is a β-diketone containing an active methylene (–CH₂–) flanked by two electron-withdrawing carbonyl groups. Deprotonation produces a carbanion extensively resonance-stabilized over both carbonyl oxygens, making its α-hydrogen highly acidic.',
@@ -216,6 +229,7 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'The ascending acidity order of the –OH group in the following compounds is:\n(A) Bu–OH (Butan-1-ol)\n(B) 4-Nitrophenol\n(C) 4-Methoxyphenol\n(D) Phenol\n(E) 2,4-Dinitrophenol\nChoose the correct option:',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q40.png',
     options: [
       '(A) < (D) < (C) < (B) < (E)',
       '(C) < (A) < (D) < (B) < (E)',
@@ -244,6 +258,12 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
       'Cyclohexane-1,3,5-trione',
       'Cyclohexane-1,4-dione',
       'Cyclohexane-1,2,3-trione',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-27jan-s1/q41_opt1.png',
+      '/assets/jee-main-2024-27jan-s1/q41_opt2.png',
+      '/assets/jee-main-2024-27jan-s1/q41_opt3.png',
+      '/assets/jee-main-2024-27jan-s1/q41_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -566,6 +586,7 @@ export const JM24_27JAN_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'The total number of aromatic compounds/species from the following is ____:\n(A) Naphthalene\n(B) 1-Cyclohexylcyclohex-1-ene\n(C) Indenyl anion (benzene ring fused to a cyclopentadienyl anion)\n(D) Fluorenyl anion (two benzene rings fused to a central cyclopentadienyl anion)',
+    imageUrl: '/assets/jee-main-2024-27jan-s1/q56.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '3',

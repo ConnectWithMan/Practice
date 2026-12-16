@@ -229,6 +229,7 @@ export const JM24_06APR_S2_PHYSICS: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Y vs X) with List-II (Shape of Graph):\nList-I:\n(A) Y = magnetic susceptibility, X = magnetising field (for a linear/paramagnetic or diamagnetic material)\n(B) Y = magnetic field, X = distance from centre of a current carrying wire for x < a (a = radius of wire)\n(C) Y = magnetic field, X = distance from centre of a current carrying wire for x > a (a = radius of wire)\n(D) Y = magnetic field inside solenoid, X = distance from centre\nList-II:\n(I) Straight line through the origin with positive slope (Y ∝ X)\n(II) Constant plateau near centre dropping smoothly near the ends\n(III) Horizontal straight line (Y = constant)\n(IV) Rectangular hyperbola decreasing asymptotically (Y ∝ 1/X)\nChoose the correct answer from the options given below:',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q12.png',
     options: [
       '(A)-(IV), (B)-(I), (C)-(III), (D)-(II)',
       '(A)-(I), (B)-(III), (C)-(II), (D)-(IV)',
@@ -445,6 +446,7 @@ export const JM24_06APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A wire of cross sectional area A, modulus of elasticity 2 × 10¹¹ N m⁻² and length 2 m is stretched between two vertical rigid supports. When a mass of 2 kg is suspended at the middle it sags lower from its original position making angle θ = 1/100 radian on the points of support. The value of A is _______ × 10⁻⁴ m² (consider x << L). (given: g = 10 m/s²)',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q23.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '1',
@@ -485,6 +487,7 @@ export const JM24_06APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A capacitor of 10 μF capacitance whose plates are separated by 10 mm through air and each plate has area 4 cm² is now filled equally (each occupying half plate area A/2 in parallel across full separation d) with two dielectric media of K₁ = 2, K₂ = 3 respectively. If new force between the plates is 8 N, the supply voltage is _________ × 10⁻⁴ V.',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q25.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '93',
@@ -505,6 +508,7 @@ export const JM24_06APR_S2_PHYSICS: Question[] = [
     questionType: 'numerical',
     prompt:
       'A 24 V battery is connected in series with a 140.4 Ω resistor and an ammeter A. The ammeter A consists of a 240 Ω coil connected in parallel to a 10 Ω shunt. The reading of the ammeter is _______ mA.',
+    imageUrl: '/assets/jee-main-2024-06apr-s2/q26.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '160',

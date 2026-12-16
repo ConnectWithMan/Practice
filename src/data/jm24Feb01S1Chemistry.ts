@@ -21,6 +21,12 @@ export const JM24_01FEB_S1_CHEMISTRY: Question[] = [
       'A rectangular hyperbola decreasing asymptotically on a plot of λ (y-axis) vs 1/p (x-axis)',
       'A straight line passing through the origin on a plot of λ (y-axis) vs p (x-axis)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-01feb-s1/q31_opt1.png',
+      '/assets/jee-main-2024-01feb-s1/q31_opt2.png',
+      '/assets/jee-main-2024-01feb-s1/q31_opt3.png',
+      '/assets/jee-main-2024-01feb-s1/q31_opt4.png',
+    ],
     correctIndex: 0,
     explanation:
       'By de Broglie relation λ = h / p, λ is inversely proportional to p (λp = h = constant), so the plot of λ versus p is a rectangular hyperbola.',
@@ -267,6 +273,12 @@ export const JM24_01FEB_S1_CHEMISTRY: Question[] = [
       'Chlorobenzene (C₆H₅Cl)',
       'Phenol (C₆H₅OH)',
     ],
+    optionImages: [
+      '/assets/jee-main-2024-01feb-s1/q42_opt1.png',
+      '/assets/jee-main-2024-01feb-s1/q42_opt2.png',
+      '/assets/jee-main-2024-01feb-s1/q42_opt3.png',
+      '/assets/jee-main-2024-01feb-s1/q42_opt4.png',
+    ],
     correctIndex: 3,
     explanation:
       'The −OH group in phenol exerts a strong +M (resonance) electron-donating effect, increasing electron density in the benzene ring far more than −CH₃ (+I / hyperconjugation), whereas −Cl is weakly deactivating.',
@@ -370,11 +382,18 @@ export const JM24_01FEB_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Identify A and B in the following sequence of reactions:\nToluene (C₆H₅CH₃) —(Cl₂ / hν)→ A —(H₂O, 373 K)→ B',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q47.png',
     options: [
       '(A) = C₆H₅COCl, (B) = C₆H₅CHO',
       '(A) = C₆H₅CHCl₂, (B) = C₆H₅CHO',
       '(A) = C₆H₅CH₂Cl, (B) = C₆H₅CHO',
       '(A) = C₆H₅CHCl₂, (B) = C₆H₅COOH',
+    ],
+    optionImages: [
+      '/assets/jee-main-2024-01feb-s1/q47_opt1.png',
+      '/assets/jee-main-2024-01feb-s1/q47_opt2.png',
+      '/assets/jee-main-2024-01feb-s1/q47_opt3.png',
+      '/assets/jee-main-2024-01feb-s1/q47_opt4.png',
     ],
     correctIndex: 1,
     explanation:
@@ -394,6 +413,7 @@ export const JM24_01FEB_S1_CHEMISTRY: Question[] = [
     questionType: 'mcq',
     prompt:
       'Match List-I (Reactions) with List-II (Reagents):\n(A) CH₃(CH₂)₅−CO−OC₂H₅ → CH₃(CH₂)₅CHO\n(B) C₆H₅COC₆H₅ → C₆H₅CH₂C₆H₅\n(C) C₆H₅CHO → C₆H₅CH(OH)CH₃\n(D) CH₃COCH₂COOC₂H₅ → CH₃CH(OH)CH₂COOC₂H₅\n\nList-II:\n(I) CH₃MgBr, H₂O\n(II) Zn(Hg) and conc. HCl\n(III) NaBH₄, H⁺\n(IV) DIBAL-H, H₂O\n\nChoose the correct answer from options given below:',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q48.png',
     options: [
       'A - III, B - IV, C - I, D - II',
       'A - IV, B - II, C - I, D - III',
@@ -560,6 +580,7 @@ export const JM24_01FEB_S1_CHEMISTRY: Question[] = [
     questionType: 'numerical',
     prompt:
       'Total number of deactivating groups in aromatic electrophilic substitution reaction among the following is ______:\n−COOCH₃, −NHCOCH₃, −NHCH₃, −C≡N, −OCH₃',
+    imageUrl: '/assets/jee-main-2024-01feb-s1/q56.png',
     options: NUM_OPTIONS,
     correctIndex: 0,
     numericalAnswer: '2',
