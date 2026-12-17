@@ -77,32 +77,182 @@ const AUTHORITATIVE_SEED_SERIES = {
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
-let cachedAdminAuth = null;
+const FIREBASE_CERTS_URL =
+  'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
 
-async function getAdminAuth() {
-  if (cachedAdminAuth) return cachedAdminAuth;
-  const appMod = await import('firebase-admin/app');
-  const authMod = await import('firebase-admin/auth');
-  const adminApp = appMod.getApps().length
-    ? appMod.getApp()
-    : appMod.initializeApp({ projectId: firebaseConfig.projectId });
-  cachedAdminAuth = authMod.getAuth(adminApp);
-  return cachedAdminAuth;
+let cachedCerts = null;
+let cachedCertsExpiresAt = 0;
+
+function parseCacheControlMaxAge(headerValue) {
+  if (!headerValue) return 3600;
+  const match = /max-age=(\d+)/i.exec(headerValue);
+  if (!match) return 3600;
+  const seconds = Number(match[1]);
+  return Number.isFinite(seconds) && seconds > 60 ? seconds : 3600;
 }
 
-async function getRazorpayClient() {
+async function getFirebasePublicCerts(forceRefresh = false) {
+  const now = Date.now();
+  if (!forceRefresh && cachedCerts && now < cachedCertsExpiresAt) {
+    return cachedCerts;
+  }
+
+  const resp = await fetch(FIREBASE_CERTS_URL, { method: 'GET' });
+  if (!resp.ok) {
+    throw new Error(`Failed to fetch Firebase signing certificates (HTTP ${resp.status})`);
+  }
+
+  const certs = await resp.json();
+  if (!certs || typeof certs !== 'object') {
+    throw new Error('Invalid Firebase signing certificates payload');
+  }
+
+  const maxAgeSeconds = parseCacheControlMaxAge(resp.headers.get('cache-control'));
+  cachedCerts = certs;
+  cachedCertsExpiresAt = now + maxAgeSeconds * 1000;
+  return certs;
+}
+
+function decodeBase64Url(segment) {
+  const base64 = segment.replace(/-/g, '+').replace(/_/g, '/');
+  const padLength = (4 - (base64.length % 4)) % 4;
+  return Buffer.from(base64 + '='.repeat(padLength), 'base64');
+}
+
+function decodeJwtPart(segment) {
+  try {
+    const jsonText = decodeBase64Url(segment).toString('utf-8');
+    const parsed = JSON.parse(jsonText);
+    return typeof parsed === 'object' && parsed !== null ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyFirebaseIdToken(idToken, projectId) {
+  const parts = idToken.split('.');
+  if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) {
+    const err = new Error('Malformed JWT');
+    err.code = 'INVALID_TOKEN';
+    throw err;
+  }
+
+  const [headerB64, payloadB64, signatureB64] = parts;
+  const header = decodeJwtPart(headerB64);
+  const payload = decodeJwtPart(payloadB64);
+
+  if (!header || !payload || header.alg !== 'RS256' || typeof header.kid !== 'string' || !header.kid) {
+    const err = new Error('Invalid JWT header');
+    err.code = 'INVALID_TOKEN';
+    throw err;
+  }
+
+  let certs;
+  try {
+    certs = await getFirebasePublicCerts(false);
+    if (!certs[header.kid]) {
+      certs = await getFirebasePublicCerts(true);
+    }
+  } catch (fetchErr) {
+    const err = new Error(
+      fetchErr instanceof Error ? fetchErr.message : 'Unable to load signing keys'
+    );
+    err.code = 'AUTH_INIT_FAILED';
+    throw err;
+  }
+
+  const certPem = certs[header.kid];
+  if (typeof certPem !== 'string' || !certPem.includes('BEGIN CERTIFICATE')) {
+    const err = new Error('Signing certificate not found for kid');
+    err.code = 'INVALID_TOKEN';
+    throw err;
+  }
+
+  let signatureValid = false;
+  try {
+    const verifier = crypto.createVerify('RSA-SHA256');
+    verifier.update(`${headerB64}.${payloadB64}`);
+    verifier.end();
+    signatureValid = verifier.verify(certPem, decodeBase64Url(signatureB64));
+  } catch {
+    signatureValid = false;
+  }
+
+  if (!signatureValid) {
+    const err = new Error('JWT signature verification failed');
+    err.code = 'INVALID_TOKEN';
+    throw err;
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const clockSkewSec = 300;
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+
+  if (
+    typeof payload.exp !== 'number' ||
+    payload.exp <= nowSec ||
+    typeof payload.iat !== 'number' ||
+    payload.iat > nowSec + clockSkewSec ||
+    payload.aud !== projectId ||
+    payload.iss !== expectedIssuer ||
+    typeof payload.sub !== 'string' ||
+    !payload.sub ||
+    payload.sub.length > 128 ||
+    (payload.auth_time !== undefined &&
+      (typeof payload.auth_time !== 'number' || payload.auth_time > nowSec + clockSkewSec))
+  ) {
+    const err = new Error('JWT claims verification failed');
+    err.code = 'INVALID_TOKEN';
+    throw err;
+  }
+
+  return {
+    uid: payload.sub,
+    email: typeof payload.email === 'string' ? payload.email : '',
+    email_verified: payload.email_verified === true,
+    name: typeof payload.name === 'string' ? payload.name : '',
+  };
+}
+
+function getRazorpayCredentials() {
   const keyId = process.env.RAZORPAY_KEY_ID ? process.env.RAZORPAY_KEY_ID.trim() : '';
   const keySecret = process.env.RAZORPAY_KEY_SECRET ? process.env.RAZORPAY_KEY_SECRET.trim() : '';
   if (!keyId || !keySecret) {
     return null;
   }
-  const mod = await import('razorpay');
-  const RazorpayCtor = mod.default || mod;
-  return {
-    client: new RazorpayCtor({ key_id: keyId, key_secret: keySecret }),
-    keyId,
-    keySecret,
-  };
+  const basicAuth = `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString('base64')}`;
+  return { keyId, keySecret, basicAuth };
+}
+
+async function razorpayApiRequest(creds, method, apiPath, bodyPayload) {
+  const url = `https://api.razorpay.com/v1${apiPath}`;
+  const resp = await fetch(url, {
+    method,
+    headers: {
+      Authorization: creds.basicAuth,
+      Accept: 'application/json',
+      ...(bodyPayload ? { 'Content-Type': 'application/json' } : {}),
+    },
+    ...(bodyPayload ? { body: JSON.stringify(bodyPayload) } : {}),
+  });
+
+  const text = await resp.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+
+  if (!resp.ok || !json) {
+    const reason =
+      json && json.error && typeof json.error.description === 'string'
+        ? json.error.description
+        : `Razorpay API error (HTTP ${resp.status})`;
+    throw new Error(reason);
+  }
+
+  return json;
 }
 
 export function sendJson(res, statusCode, payload) {
@@ -259,20 +409,8 @@ async function authenticateRequest(req, res) {
     return null;
   }
 
-  let adminAuth;
   try {
-    adminAuth = await getAdminAuth();
-  } catch (err) {
-    console.error('Firebase Admin init failed:', err instanceof Error ? err.message : err);
-    sendJson(res, 500, {
-      error: 'Authentication verifier failed to initialize on the server.',
-      code: 'AUTH_INIT_FAILED',
-    });
-    return null;
-  }
-
-  try {
-    const decoded = await adminAuth.verifyIdToken(idToken);
+    const decoded = await verifyFirebaseIdToken(idToken, firebaseConfig.projectId);
     if (!decoded.email || decoded.email_verified !== true) {
       sendJson(res, 403, {
         error: 'A verified Google email address is required to complete a purchase.',
@@ -288,7 +426,16 @@ async function authenticateRequest(req, res) {
           ? decoded.name.trim()
           : 'Student',
     };
-  } catch {
+  } catch (err) {
+    const errCode = err && typeof err.code === 'string' ? err.code : 'INVALID_TOKEN';
+    if (errCode === 'AUTH_INIT_FAILED') {
+      console.error('Firebase token key fetch failed:', err instanceof Error ? err.message : err);
+      sendJson(res, 502, {
+        error: 'Unable to reach Google authentication keys right now. Please try again.',
+        code: 'AUTH_INIT_FAILED',
+      });
+      return null;
+    }
     sendJson(res, 401, {
       error: 'Your sign-in session expired. Please sign in again to continue.',
       code: 'INVALID_TOKEN',
@@ -343,7 +490,7 @@ export async function handleCreateOrder(req, res) {
     const authUser = await authenticateRequest(req, res);
     if (!authUser) return;
 
-    const rzp = await getRazorpayClient();
+    const rzp = getRazorpayCredentials();
     if (!rzp) {
       sendJson(res, 503, {
         error:
@@ -376,7 +523,7 @@ export async function handleCreateOrder(req, res) {
     const receipt = `fp_${shortUid}_${Date.now().toString(36)}`.slice(0, 40);
 
     try {
-      const order = await rzp.client.orders.create({
+      const order = await razorpayApiRequest(rzp, 'POST', '/orders', {
         amount: amountPaise,
         currency: series.currency || 'INR',
         receipt,
@@ -426,7 +573,7 @@ export async function handleVerifyPayment(req, res) {
     const authUser = await authenticateRequest(req, res);
     if (!authUser) return;
 
-    const rzp = await getRazorpayClient();
+    const rzp = getRazorpayCredentials();
     if (!rzp) {
       sendJson(res, 503, {
         error:
@@ -478,8 +625,8 @@ export async function handleVerifyPayment(req, res) {
 
     try {
       const [order, payment] = await Promise.all([
-        rzp.client.orders.fetch(orderId),
-        rzp.client.payments.fetch(paymentId),
+        razorpayApiRequest(rzp, 'GET', `/orders/${encodeURIComponent(orderId)}`),
+        razorpayApiRequest(rzp, 'GET', `/payments/${encodeURIComponent(paymentId)}`),
       ]);
 
       const orderUserId =
