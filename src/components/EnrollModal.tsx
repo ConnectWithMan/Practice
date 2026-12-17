@@ -59,6 +59,31 @@ interface VerifyPaymentResponse {
   error?: string;
 }
 
+async function parseApiResponse<T>(resp: Response): Promise<T> {
+  const rawText = await resp.text();
+  let parsed: (T & { error?: string }) | null = null;
+  if (rawText) {
+    try {
+      parsed = JSON.parse(rawText) as T & { error?: string };
+    } catch {
+      parsed = null;
+    }
+  }
+
+  if (!parsed) {
+    if (resp.status === 404) {
+      throw new Error(
+        'Payment API endpoint is unavailable on this deployment (HTTP 404). Redeploy with backend API routes enabled and Razorpay secrets configured.'
+      );
+    }
+    throw new Error(
+      `Payment server returned an unexpected response (HTTP ${resp.status}). Please try again.`
+    );
+  }
+
+  return parsed;
+}
+
 export function EnrollModal({
   open: propOpen,
   series: propSeries,
@@ -208,7 +233,7 @@ export function EnrollModal({
         body: JSON.stringify({ seriesId: selectedSeries.id }),
       });
 
-      const orderData = (await orderResp.json()) as CreateOrderResponse;
+      const orderData = await parseApiResponse<CreateOrderResponse>(orderResp);
       if (!orderResp.ok || !orderData.orderId) {
         throw new Error(
           orderData.error || 'Unable to start Razorpay checkout. Please try again.'
@@ -282,7 +307,7 @@ export function EnrollModal({
               }),
             });
 
-            const verifyData = (await verifyResp.json()) as VerifyPaymentResponse;
+            const verifyData = await parseApiResponse<VerifyPaymentResponse>(verifyResp);
             if (!verifyResp.ok || !verifyData.verified) {
               throw new Error(
                 verifyData.error || 'Payment verification failed. Please contact support.'
