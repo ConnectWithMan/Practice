@@ -55,6 +55,10 @@
           "type": "string",
           "maxLength": 500
         },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
         "role": {
           "type": "string",
           "enum": ["student", "admin"]

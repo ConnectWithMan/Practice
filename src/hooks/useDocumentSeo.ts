@@ -245,6 +245,14 @@ export function useDocumentSeo() {
         breadcrumbs.push({ name: 'Dashboard', item: `${baseUrl}#/dashboard` });
         break;
       }
+      case 'account': {
+        title = 'Account & Purchases — Famral Practice';
+        description =
+          'Manage your Famral Practice profile, target exam preferences, active test series subscriptions, and payment receipts.';
+        robots = 'noindex, nofollow';
+        breadcrumbs.push({ name: 'Account & Purchases', item: `${baseUrl}#/account` });
+        break;
+      }
       case 'admin': {
         title = 'Admin Operations Console — Famral Practice';
         description = 'Manage exams, test series, PYQ papers, and student analytics on Famral Practice.';

@@ -60,12 +60,13 @@ service cloud.firestore {
 
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'status', 'targetExamId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'phoneNumber', 'role', 'status', 'targetExamId', 'createdAt', 'updatedAt']) &&
         isValidId(data.uid) &&
         data.uid == userId &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
         (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 20 && (data.phoneNumber.size() == 0 || data.phoneNumber.matches('^\\+?[0-9\\s\\-()]{7,20}$')))) &&
         (!('targetExamId' in data) || (data.targetExamId is string && data.targetExamId.size() <= 128)) &&
         data.role in ['student', 'admin'] &&
         data.status in ['active', 'suspended'] &&
@@ -294,9 +295,9 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'targetExamId', 'role', 'status', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'phoneNumber', 'targetExamId', 'role', 'status', 'updatedAt'])) ||
           (isOwner(userId) && incoming().role == existing().role && incoming().status == existing().status &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'targetExamId', 'updatedAt']))
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'phoneNumber', 'targetExamId', 'updatedAt']))
         );
       allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin();
     }

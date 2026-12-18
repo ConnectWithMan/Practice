@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
+  CreditCard,
   FileText,
   Home,
   Layers,
@@ -18,6 +19,7 @@ import {
   Search,
   Shield,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -141,6 +143,12 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           target: { view: 'dashboard' },
           activeViews: ['dashboard', 'results'],
         },
+        {
+          label: 'Account',
+          icon: User,
+          target: { view: 'account' },
+          activeViews: ['account'],
+        },
       ],
     },
   ];
@@ -175,6 +183,9 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         break;
       case 'dashboard':
         crumbs.push({ label: 'My Dashboard' });
+        break;
+      case 'account':
+        crumbs.push({ label: 'Account & Purchases' });
         break;
       case 'mock-paper': {
         const mock = tests.find((t) => t.id === route.testId);
@@ -691,6 +702,22 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                         {user.email}
                       </p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleNav({ view: 'account', tab: 'profile' })}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#333333] cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
+                      <span>My Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleNav({ view: 'account', tab: 'purchases' })}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#333333] cursor-pointer"
+                    >
+                      <CreditCard className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
+                      <span>Purchases &amp; Billing</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleNav({ view: 'dashboard' })}

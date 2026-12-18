@@ -186,6 +186,7 @@ export interface UserProfile {
   displayName: string;
   email: string;
   photoURL?: string;
+  phoneNumber?: string;
   role: UserRole;
   status: UserStatus;
   targetExamId?: string;
@@ -214,4 +215,5 @@ export type AppRoute =
   | { view: 'mock-paper'; testId: string }
   | { view: 'results'; attemptId: string }
   | { view: 'dashboard'; tab?: 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled' }
+  | { view: 'account'; tab?: 'profile' | 'purchases' }
   | { view: 'admin'; section?: AdminSection };

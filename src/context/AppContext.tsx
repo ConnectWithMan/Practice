@@ -129,6 +129,11 @@ interface AppContextValue {
   ) => Promise<void>;
   saveOrUpdateAttempt: (attempt: TestAttempt, isNew: boolean) => Promise<TestAttempt>;
   updateTargetExam: (examId: string) => Promise<void>;
+  updateUserProfile: (updates: {
+    displayName: string;
+    targetExamId: string;
+    phoneNumber?: string;
+  }) => Promise<void>;
   // Admin actions
   seedCatalogToFirestore: () => Promise<void>;
   upsertExam: (exam: Omit<Exam, 'createdAt' | 'updatedAt'>, isEdit: boolean) => Promise<void>;
@@ -206,6 +211,12 @@ function parseHashToRoute(hash: string): AppRoute {
     return { view: 'results', attemptId: decodeURIComponent(parts[1]) };
   }
   if (head === 'dashboard') return { view: 'dashboard' };
+  if (head === 'account') {
+    return {
+      view: 'account',
+      tab: parts[1] === 'purchases' ? 'purchases' : 'profile',
+    };
+  }
   if (head === 'admin') {
     return {
       view: 'admin',
@@ -243,6 +254,8 @@ function serializeRouteToHash(route: AppRoute): string {
       return `#/results/${encodeURIComponent(route.attemptId)}`;
     case 'dashboard':
       return '#/dashboard';
+    case 'account':
+      return route.tab === 'purchases' ? '#/account/purchases' : '#/account';
     case 'admin':
       return route.section ? `#/admin/${encodeURIComponent(route.section)}` : '#/admin';
   }
@@ -1308,6 +1321,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [user, showToast]
   );
 
+  const updateUserProfile = useCallback(
+    async (updates: { displayName: string; targetExamId: string; phoneNumber?: string }) => {
+      if (!user) return;
+      const cleanName = clampString(updates.displayName.trim(), 120);
+      if (!cleanName) {
+        showToast('Display name cannot be empty.', 'error');
+        throw new Error('Display name cannot be empty.');
+      }
+      const cleanPhone = clampString((updates.phoneNumber || '').trim(), 20);
+      if (cleanPhone && !/^\+?[0-9\s\-()]{7,20}$/.test(cleanPhone)) {
+        const msg = 'Enter a valid mobile number (7–20 digits, optional + country code).';
+        showToast(msg, 'error');
+        throw new Error(msg);
+      }
+      const cleanTargetExam = sanitizeId(updates.targetExamId, 'exam');
+      try {
+        await updateDoc(doc(db, 'users', user.uid), {
+          displayName: cleanName,
+          phoneNumber: cleanPhone,
+          targetExamId: cleanTargetExam,
+          updatedAt: serverTimestamp(),
+        });
+        setProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                displayName: cleanName,
+                phoneNumber: cleanPhone,
+                targetExamId: cleanTargetExam,
+              }
+            : prev
+        );
+        showToast('Account profile updated.', 'success');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+        showToast('Could not update account profile.', 'error');
+        throw err;
+      }
+    },
+    [user, showToast]
+  );
+
   // ================= ADMIN CRUD =================
   const upsertExam = useCallback(
     async (exam: Omit<Exam, 'createdAt' | 'updatedAt'>, isEdit: boolean) => {
@@ -1781,6 +1836,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     enrollInSeries,
     saveOrUpdateAttempt,
     updateTargetExam,
+    updateUserProfile,
     seedCatalogToFirestore,
     upsertExam,
     deleteExam,
