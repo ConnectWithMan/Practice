@@ -60,12 +60,13 @@ service cloud.firestore {
 
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'role', 'status', 'targetExamId', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'phoneNumber', 'role', 'status', 'targetExamId', 'createdAt', 'updatedAt']) &&
         isValidId(data.uid) &&
         data.uid == userId &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
         (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500)) &&
+        (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 20 && (data.phoneNumber.size() == 0 || data.phoneNumber.matches('^\\+?[0-9\\s\\-()]{7,20}$')))) &&
         (!('targetExamId' in data) || (data.targetExamId is string && data.targetExamId.size() <= 128)) &&
         data.role in ['student', 'admin'] &&
         data.status in ['active', 'suspended'] &&
@@ -264,6 +265,21 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidNoteProgress(data, userId) {
+      return data.keys().hasAll(['userId', 'completedChapterIds', 'bookmarkedFormulaKeys', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'completedChapterIds', 'bookmarkedFormulaKeys', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        data.completedChapterIds is list &&
+        data.completedChapterIds.size() <= 100 &&
+        (data.completedChapterIds.size() == 0 || (data.completedChapterIds[0] is string && data.completedChapterIds[0].size() >= 1 && data.completedChapterIds[0].size() <= 100)) &&
+        data.bookmarkedFormulaKeys is list &&
+        data.bookmarkedFormulaKeys.size() <= 200 &&
+        (data.bookmarkedFormulaKeys.size() == 0 || (data.bookmarkedFormulaKeys[0] is string && data.bookmarkedFormulaKeys[0].size() >= 1 && data.bookmarkedFormulaKeys[0].size() <= 140)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // Collection Rules
     // ---------------------------------------------------------
@@ -294,9 +310,9 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'targetExamId', 'role', 'status', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'phoneNumber', 'targetExamId', 'role', 'status', 'updatedAt'])) ||
           (isOwner(userId) && incoming().role == existing().role && incoming().status == existing().status &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'targetExamId', 'updatedAt']))
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'phoneNumber', 'targetExamId', 'updatedAt']))
         );
       allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin();
     }
@@ -445,6 +461,22 @@ service cloud.firestore {
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly(['seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'expiresAt', 'updatedAt']);
       allow delete: if isVerifiedUser() && isValidId(paymentId) && isAdmin();
+    }
+
+    match /noteProgress/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrapAdmin());
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidNoteProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isOwner(userId) || isAdmin());
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidNoteProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        ((isOwner(userId) || isAdmin()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completedChapterIds', 'bookmarkedFormulaKeys', 'updatedAt']));
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
     }
   }
 }

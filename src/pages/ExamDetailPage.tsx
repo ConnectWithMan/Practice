@@ -141,7 +141,11 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
     );
   }
 
-  const starterMock = examFullMocks[0] || examSubjectMocks[0];
+  const starterMock =
+    examFullMocks.find((t) => t.isFree) ||
+    examPyqs.find((t) => t.isFree) ||
+    examFullMocks[0] ||
+    examSubjectMocks[0];
 
   const renderMockRow = (test: ExamTest) => {
     const saved = isTestSaved(test.id);
@@ -157,7 +161,9 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#616161] dark:text-[#ADADAD]">
             <span>{meta.testTypeLabel}</span>
             <span>·</span>
-            <span>{canAttempt ? 'Unlocked · Series' : 'Series Required'}</span>
+            <span className={test.isFree ? 'font-semibold text-[#107C10] dark:text-[#54B054]' : ''}>
+              {test.isFree ? 'Free Sample' : canAttempt ? 'Unlocked · Series' : 'Series Required'}
+            </span>
             <span>·</span>
             <span className="font-mono tabular-nums">{meta.questionCount} questions</span>
           </div>
@@ -256,7 +262,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                   className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Start Mock Test</span>
+                  <span>{starterMock.isFree ? 'Start Free Sample' : 'Start Mock Test'}</span>
                 </button>
               ) : (
                 <button
@@ -395,6 +401,11 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                     <div className="min-w-0 space-y-1.5">
                       <h2 className="text-sm sm:text-base font-semibold text-[#242424] dark:text-white">
                         {paper.title}
+                        {paper.isFree && (
+                          <span className="ml-2 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+                            · Free Sample
+                          </span>
+                        )}
                       </h2>
                       <TestMetadataStrip meta={meta} durationMinutes={paper.durationMinutes} compact />
                     </div>

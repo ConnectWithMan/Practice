@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   ClipboardCheck,
+  CreditCard,
   FileText,
   Home,
   Layers,
@@ -18,9 +19,11 @@ import {
   Search,
   Shield,
   Sun,
+  User,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { JEE_CHAPTER_NOTES } from '../data/jeeNotesData';
 import type { AppRoute } from '../types/exam';
 
 interface AppShellLayoutProps {
@@ -122,7 +125,8 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         {
           label: 'Study Notes',
           icon: NotebookText,
-          href: 'https://notes.famral.com/',
+          target: { view: 'notes' },
+          activeViews: ['notes'],
         },
       ],
     },
@@ -140,6 +144,12 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           icon: LayoutDashboard,
           target: { view: 'dashboard' },
           activeViews: ['dashboard', 'results'],
+        },
+        {
+          label: 'Account',
+          icon: User,
+          target: { view: 'account' },
+          activeViews: ['account'],
         },
       ],
     },
@@ -173,8 +183,25 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       case 'practice':
         crumbs.push({ label: 'Question Bank' });
         break;
+      case 'notes': {
+        if (route.slug) {
+          const note = JEE_CHAPTER_NOTES.find(
+            (n) => n.slug === route.slug || n.chapterSlug === route.slug || n.id === route.slug
+          );
+          if (note) {
+            crumbs.push({ label: 'Study Notes', target: { view: 'notes' } });
+            crumbs.push({ label: `${note.number}. ${note.title}` });
+            break;
+          }
+        }
+        crumbs.push({ label: 'Study Notes' });
+        break;
+      }
       case 'dashboard':
         crumbs.push({ label: 'My Dashboard' });
+        break;
+      case 'account':
+        crumbs.push({ label: 'Account & Purchases' });
         break;
       case 'mock-paper': {
         const mock = tests.find((t) => t.id === route.testId);
@@ -196,7 +223,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
   // Global Command Search Results
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return { exams: [], tests: [], series: [] };
+    if (!q) return { exams: [], tests: [], series: [], notes: [] };
     return {
       exams: exams
         .filter(
@@ -212,13 +239,20 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       series: testSeries
         .filter((s) => s.title.toLowerCase().includes(q))
         .slice(0, 3),
+      notes: JEE_CHAPTER_NOTES.filter(
+        (n) =>
+          n.title.toLowerCase().includes(q) ||
+          n.subject.toLowerCase().includes(q) ||
+          n.topics.some((t) => t.toLowerCase().includes(q))
+      ).slice(0, 4),
     };
   }, [searchQuery, exams, tests, testSeries]);
 
   const hasSearchMatches =
     searchResults.exams.length > 0 ||
     searchResults.tests.length > 0 ||
-    searchResults.series.length > 0;
+    searchResults.series.length > 0 ||
+    searchResults.notes.length > 0;
 
   const handleNav = (target: AppRoute) => {
     navigate(target);
@@ -631,7 +665,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                       </div>
                     )}
                     {searchResults.series.length > 0 && (
-                      <div className="px-2 border-t border-[#E0E0E0] dark:border-[#383838] pt-1.5">
+                      <div className="px-2 pb-1.5 border-t border-[#E0E0E0] dark:border-[#383838] pt-1.5">
                         <p className="px-2 py-1 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
                           Test Series
                         </p>
@@ -651,6 +685,30 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                             </span>
                             <span className="font-mono text-[11px] text-[#616161] dark:text-[#ADADAD] shrink-0">
                               {s.totalTests} tests
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {searchResults.notes.length > 0 && (
+                      <div className="px-2 border-t border-[#E0E0E0] dark:border-[#383838] pt-1.5">
+                        <p className="px-2 py-1 text-[11px] font-semibold text-[#616161] dark:text-[#9E9E9E]">
+                          JEE Study Notes
+                        </p>
+                        {searchResults.notes.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() =>
+                              handleNav({ view: 'notes', subject: n.subject, slug: n.slug })
+                            }
+                            className="w-full text-left px-2.5 py-2 rounded text-xs hover:bg-[#F5F5F5] dark:hover:bg-[#333333] flex items-center justify-between gap-2 cursor-pointer"
+                          >
+                            <span className="font-medium text-[#242424] dark:text-white truncate">
+                              {n.number}. {n.title}
+                            </span>
+                            <span className="text-[11px] text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+                              {n.subject}
                             </span>
                           </button>
                         ))}
@@ -691,6 +749,22 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                         {user.email}
                       </p>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleNav({ view: 'account', tab: 'profile' })}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#333333] cursor-pointer"
+                    >
+                      <User className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
+                      <span>My Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleNav({ view: 'account', tab: 'purchases' })}
+                      className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#333333] cursor-pointer"
+                    >
+                      <CreditCard className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
+                      <span>Purchases &amp; Billing</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => handleNav({ view: 'dashboard' })}
@@ -785,14 +859,13 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
             >
               Question Bank
             </button>
-            <a
-              href="https://notes.famral.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5]"
+            <button
+              type="button"
+              onClick={() => handleNav({ view: 'notes' })}
+              className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
             >
               Study Notes
-            </a>
+            </button>
             <button
               type="button"
               onClick={toggleTheme}

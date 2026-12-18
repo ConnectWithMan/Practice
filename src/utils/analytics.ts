@@ -126,6 +126,10 @@ export function getRouteAnalyticsPath(route: AppRoute): string {
       return '/pyqs';
     case 'practice':
       return route.examId ? `/practice/${encodeURIComponent(route.examId)}` : '/practice';
+    case 'notes':
+      if (route.slug) return `/notes/${encodeURIComponent(route.slug)}`;
+      if (route.subject) return `/notes/${encodeURIComponent(route.subject.toLowerCase())}`;
+      return '/notes';
     case 'test-runner':
       return `/test/${encodeURIComponent(route.testId)}`;
     case 'mock-paper':
@@ -134,6 +138,8 @@ export function getRouteAnalyticsPath(route: AppRoute): string {
       return `/results/${encodeURIComponent(route.attemptId)}`;
     case 'dashboard':
       return route.tab ? `/dashboard/${route.tab}` : '/dashboard';
+    case 'account':
+      return route.tab === 'purchases' ? '/account/purchases' : '/account';
     case 'admin':
       return route.section ? `/admin/${encodeURIComponent(route.section)}` : '/admin';
   }

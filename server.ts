@@ -8,7 +8,7 @@ import {
   handleHealth,
   handlePaymentsConfig,
   handleVerifyPayment,
-} from './serverHandlers.ts';
+} from './serverHandlers.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

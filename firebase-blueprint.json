@@ -55,6 +55,10 @@
           "type": "string",
           "maxLength": 500
         },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
         "role": {
           "type": "string",
           "enum": ["student", "admin"]
@@ -713,6 +717,44 @@
         }
       },
       "required": ["chunkIndex", "data", "createdAt"]
+    },
+    "NoteProgress": {
+      "title": "NoteProgress",
+      "description": "Per-user study notes chapter completion IDs and bookmarked formula keys.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedChapterIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "bookmarkedFormulaKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "completedChapterIds", "bookmarkedFormulaKeys", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -747,6 +789,10 @@
     "/notes/{noteId}/chunks/{chunkId}": {
       "schema": { "$ref": "#/entities/StudyNoteChunk" },
       "description": "Immutable binary chunks for uploaded PDF study notes."
+    },
+    "/noteProgress/{userId}": {
+      "schema": { "$ref": "#/entities/NoteProgress" },
+      "description": "Student completed study note chapters and bookmarked formulas isolated per owner."
     },
     "/attempts/{attemptId}": {
       "schema": { "$ref": "#/entities/TestAttempt" },

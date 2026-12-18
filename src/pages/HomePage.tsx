@@ -33,9 +33,17 @@ export function HomePage() {
     return exams.filter((e) => e.category === selectedCategory);
   }, [exams, selectedCategory]);
 
-  const popularTests = useMemo(() => tests.filter((t) => t.isPopular).slice(0, 6), [tests]);
+  const popularTests = useMemo(() => {
+    const freeSamples = tests.filter((t) => t.isFree);
+    const otherPopular = tests.filter((t) => !t.isFree && t.isPopular);
+    return [...freeSamples, ...otherPopular].slice(0, 6);
+  }, [tests]);
   const featuredSeries = useMemo(() => testSeries.filter((s) => s.featured).slice(0, 3), [testSeries]);
-  const starterTest = popularTests[0] || tests[0];
+  const starterTest =
+    tests.find((t) => t.isFree && t.type === 'mock_full') ||
+    tests.find((t) => t.isFree) ||
+    popularTests[0] ||
+    tests[0];
 
   const completedAttempts = useMemo(
     () => attempts.filter((a) => a.status === 'completed'),
@@ -98,7 +106,7 @@ export function HomePage() {
                     className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>Start Mock Test</span>
+                    <span>{starterTest.isFree ? 'Attempt Free Mock' : 'Start Mock Test'}</span>
                   </button>
                 ) : (
                   <button
@@ -347,7 +355,14 @@ export function HomePage() {
                       </p>
                     </td>
                     <td className="px-4 py-3 text-xs text-[#424242] dark:text-[#D6D6D6] whitespace-nowrap">
-                      {exam?.shortName || test.examId} · {typeLabel}
+                      <span>
+                        {exam?.shortName || test.examId} · {typeLabel}
+                      </span>
+                      {test.isFree && (
+                        <span className="ml-1.5 font-semibold text-[#107C10] dark:text-[#54B054]">
+                          · Free Sample
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-xs text-[#424242] dark:text-[#D6D6D6] whitespace-nowrap">
                       <span className="inline-flex items-center gap-1">

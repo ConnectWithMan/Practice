@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   CreditCard,
+  HelpCircle,
   Lock,
   LogIn,
   ShieldCheck,
@@ -100,7 +101,6 @@ export function EnrollModal({
     isSeriesEnrolled,
     getSeriesAccessExpiry,
     getSeriesForTest,
-    navigate,
     packageModal,
     closePackageModal,
     showToast,
@@ -275,8 +275,9 @@ export function EnrollModal({
         description: selectedSeries.title,
         order_id: orderData.orderId,
         prefill: {
-          name: user.displayName || '',
+          name: profile?.displayName || user.displayName || '',
           email: user.email || '',
+          ...(profile?.phoneNumber ? { contact: profile.phoneNumber } : {}),
         },
         notes: {
           seriesId: selectedSeries.id,
@@ -575,25 +576,15 @@ export function EnrollModal({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => {
-                handleClose();
-                navigate({ view: 'test-series' });
-              }}
-              className="fluent-btn-secondary px-3 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+            <a
+              href="https://www.famral.com/contact"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Test Series Page
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleClose}
-              className="fluent-btn-secondary px-4 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-            >
-              Cancel
-            </button>
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>Help</span>
+            </a>
             {!user ? (
               <button
                 type="button"

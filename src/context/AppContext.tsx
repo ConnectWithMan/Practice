@@ -48,6 +48,7 @@ import {
 import {
   BUNDLED_2025_PYQ_PAPERS,
   COMBO_SERIES_ID,
+  FREE_SAMPLE_TEST_IDS,
   getSeriesCoveredExamIds,
   JEE_ADV_FULL_MOCK_TESTS,
   JEE_ADV_SUBJECT_MOCK_TESTS,
@@ -116,6 +117,12 @@ interface AppContextValue {
   getSeriesForExam: (examId: string) => TestSeries | undefined;
   hasTestAccess: (test: ExamTest) => boolean;
   hasQuestionAccess: (question: Question) => boolean;
+  completedChapterIds: string[];
+  bookmarkedFormulaKeys: string[];
+  isChapterCompleted: (noteId: string) => boolean;
+  isFormulaBookmarked: (bookmarkKey: string) => boolean;
+  toggleChapterCompleted: (noteId: string) => Promise<void>;
+  toggleFormulaBookmark: (bookmarkKey: string) => Promise<void>;
   toggleSaveTest: (test: ExamTest) => Promise<void>;
   enrollInSeries: (
     series: TestSeries,
@@ -129,6 +136,11 @@ interface AppContextValue {
   ) => Promise<void>;
   saveOrUpdateAttempt: (attempt: TestAttempt, isNew: boolean) => Promise<TestAttempt>;
   updateTargetExam: (examId: string) => Promise<void>;
+  updateUserProfile: (updates: {
+    displayName: string;
+    targetExamId: string;
+    phoneNumber?: string;
+  }) => Promise<void>;
   // Admin actions
   seedCatalogToFirestore: () => Promise<void>;
   upsertExam: (exam: Omit<Exam, 'createdAt' | 'updatedAt'>, isEdit: boolean) => Promise<void>;
@@ -174,6 +186,17 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function normalizeNoteSubject(
+  raw?: string
+): 'Physics' | 'Chemistry' | 'Mathematics' | undefined {
+  if (!raw) return undefined;
+  const lower = decodeURIComponent(raw).toLowerCase();
+  if (lower === 'physics') return 'Physics';
+  if (lower === 'chemistry') return 'Chemistry';
+  if (lower === 'mathematics' || lower === 'maths' || lower === 'math') return 'Mathematics';
+  return undefined;
+}
+
 function parseHashToRoute(hash: string): AppRoute {
   const clean = hash.replace(/^#\/?/, '').trim();
   if (!clean) return { view: 'home' };
@@ -192,6 +215,19 @@ function parseHashToRoute(hash: string): AppRoute {
   if (head === 'practice') {
     return { view: 'practice', examId: parts[1] ? decodeURIComponent(parts[1]) : undefined };
   }
+  if (head === 'notes') {
+    const seg1 = parts[1] ? decodeURIComponent(parts[1]) : undefined;
+    const seg2 = parts[2] ? decodeURIComponent(parts[2]) : undefined;
+    const subject = normalizeNoteSubject(seg1);
+    if (subject && !seg2) {
+      return { view: 'notes', subject };
+    }
+    return {
+      view: 'notes',
+      subject,
+      slug: seg2 || (subject ? undefined : seg1),
+    };
+  }
   if (head === 'test' && parts[1]) {
     return {
       view: 'test-runner',
@@ -205,12 +241,42 @@ function parseHashToRoute(hash: string): AppRoute {
   if (head === 'results' && parts[1]) {
     return { view: 'results', attemptId: decodeURIComponent(parts[1]) };
   }
-  if (head === 'dashboard') return { view: 'dashboard' };
+  if (head === 'dashboard') {
+    const dashTab = parts[1];
+    if (
+      dashTab === 'overview' ||
+      dashTab === 'analysis' ||
+      dashTab === 'history' ||
+      dashTab === 'saved' ||
+      dashTab === 'enrolled' ||
+      dashTab === 'mistakes'
+    ) {
+      return { view: 'dashboard', tab: dashTab };
+    }
+    return { view: 'dashboard' };
+  }
+  if (head === 'account') {
+    return {
+      view: 'account',
+      tab: parts[1] === 'purchases' ? 'purchases' : 'profile',
+    };
+  }
   if (head === 'admin') {
     return {
       view: 'admin',
       section: parts[1] ? (decodeURIComponent(parts[1]) as AdminSection) : undefined,
     };
+  }
+  return { view: 'home' };
+}
+
+function getInitialRoute(): AppRoute {
+  if (window.location.hash && window.location.hash !== '#' && window.location.hash !== '#/') {
+    return parseHashToRoute(window.location.hash);
+  }
+  const pathname = window.location.pathname.replace(/\/+$/, '');
+  if (pathname && pathname !== '/') {
+    return parseHashToRoute(`#${pathname}`);
   }
   return { view: 'home' };
 }
@@ -233,6 +299,10 @@ function serializeRouteToHash(route: AppRoute): string {
       return '#/pyqs';
     case 'practice':
       return route.examId ? `#/practice/${encodeURIComponent(route.examId)}` : '#/practice';
+    case 'notes':
+      if (route.slug) return `#/notes/${encodeURIComponent(route.slug)}`;
+      if (route.subject) return `#/notes/${encodeURIComponent(route.subject.toLowerCase())}`;
+      return '#/notes';
     case 'test-runner':
       return route.resumeAttemptId
         ? `#/test/${encodeURIComponent(route.testId)}/${encodeURIComponent(route.resumeAttemptId)}`
@@ -242,14 +312,16 @@ function serializeRouteToHash(route: AppRoute): string {
     case 'results':
       return `#/results/${encodeURIComponent(route.attemptId)}`;
     case 'dashboard':
-      return '#/dashboard';
+      return route.tab && route.tab !== 'overview' ? `#/dashboard/${route.tab}` : '#/dashboard';
+    case 'account':
+      return route.tab === 'purchases' ? '#/account/purchases' : '#/account';
     case 'admin':
       return route.section ? `#/admin/${encodeURIComponent(route.section)}` : '#/admin';
   }
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [route, setRoute] = useState<AppRoute>(() => parseHashToRoute(window.location.hash));
+  const [route, setRoute] = useState<AppRoute>(() => getInitialRoute());
   const [theme, setTheme] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('famral_theme');
@@ -276,6 +348,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [dbSavedTests, setDbSavedTests] = useState<SavedTest[]>([]);
   const [localSavedTests, setLocalSavedTests] = useState<SavedTest[]>([]);
   const [dbPayments, setDbPayments] = useState<PaymentRecord[]>([]);
+
+  const [localNoteProgress, setLocalNoteProgress] = useState<{
+    completedChapterIds: string[];
+    bookmarkedFormulaKeys: string[];
+  }>(() => {
+    try {
+      const raw = localStorage.getItem('famral_note_progress_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          completedChapterIds?: unknown;
+          bookmarkedFormulaKeys?: unknown;
+        };
+        return {
+          completedChapterIds: Array.isArray(parsed.completedChapterIds)
+            ? parsed.completedChapterIds.filter((x): x is string => typeof x === 'string').slice(0, 100)
+            : [],
+          bookmarkedFormulaKeys: Array.isArray(parsed.bookmarkedFormulaKeys)
+            ? parsed.bookmarkedFormulaKeys.filter((x): x is string => typeof x === 'string').slice(0, 200)
+            : [],
+        };
+      }
+    } catch {
+      // ignore localStorage read errors
+    }
+    return { completedChapterIds: [], bookmarkedFormulaKeys: [] };
+  });
+  const [dbNoteProgress, setDbNoteProgress] = useState<{
+    completedChapterIds: string[];
+    bookmarkedFormulaKeys: string[];
+  } | null>(null);
+  const noteProgressDocExistsRef = useRef<boolean>(false);
 
   const [adminUsers, setAdminUsers] = useState<UserProfile[]>([]);
   const [adminPayments, setAdminPayments] = useState<PaymentRecord[]>([]);
@@ -352,6 +455,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setRoute(next);
     setPackageModal({ open: false, series: null, test: null });
     const nextHash = serializeRouteToHash(next);
+    if (window.location.pathname !== '/' && window.history?.replaceState) {
+      window.history.replaceState(null, '', `/${window.location.hash}`);
+    }
     if (window.location.hash !== nextHash) {
       window.location.hash = nextHash;
     }
@@ -534,6 +640,74 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsubAttempts();
       unsubSaved();
       unsubPayments();
+    };
+  }, [authReady, userUid]);
+
+  // Fetch user note progress (completed chapters + bookmarked formulas) once per sign-in with single bounded getDoc
+  useEffect(() => {
+    if (!authReady || !userUid) {
+      setDbNoteProgress(null);
+      noteProgressDocExistsRef.current = false;
+      return;
+    }
+
+    let cancelled = false;
+    async function loadNoteProgress() {
+      const ref = doc(db, 'noteProgress', userUid!);
+      try {
+        const snap = await getDoc(ref);
+        if (cancelled) return;
+        if (snap.exists()) {
+          noteProgressDocExistsRef.current = true;
+          const data = snap.data() as {
+            completedChapterIds?: unknown;
+            bookmarkedFormulaKeys?: unknown;
+          };
+          const remoteCompleted = Array.isArray(data.completedChapterIds)
+            ? data.completedChapterIds.filter((x): x is string => typeof x === 'string')
+            : [];
+          const remoteBookmarked = Array.isArray(data.bookmarkedFormulaKeys)
+            ? data.bookmarkedFormulaKeys.filter((x): x is string => typeof x === 'string')
+            : [];
+          setDbNoteProgress({
+            completedChapterIds: remoteCompleted.slice(0, 100),
+            bookmarkedFormulaKeys: remoteBookmarked.slice(0, 200),
+          });
+        } else {
+          noteProgressDocExistsRef.current = false;
+          // Seed initial Firestore doc if guest already completed or bookmarked items locally
+          if (
+            localNoteProgress.completedChapterIds.length > 0 ||
+            localNoteProgress.bookmarkedFormulaKeys.length > 0
+          ) {
+            const initialCompleted = localNoteProgress.completedChapterIds.slice(0, 100);
+            const initialBookmarked = localNoteProgress.bookmarkedFormulaKeys.slice(0, 200);
+            setDbNoteProgress({
+              completedChapterIds: initialCompleted,
+              bookmarkedFormulaKeys: initialBookmarked,
+            });
+            await setDoc(ref, {
+              userId: userUid,
+              completedChapterIds: initialCompleted,
+              bookmarkedFormulaKeys: initialBookmarked,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+            noteProgressDocExistsRef.current = true;
+          } else {
+            setDbNoteProgress({ completedChapterIds: [], bookmarkedFormulaKeys: [] });
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          handleFirestoreError(err, OperationType.GET, `noteProgress/${userUid}`);
+        }
+      }
+    }
+
+    void loadNoteProgress();
+    return () => {
+      cancelled = true;
     };
   }, [authReady, userUid]);
 
@@ -822,14 +996,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (!seed) {
           return {
             ...t,
-            isFree: false,
+            isFree: Boolean(t.isFree || FREE_SAMPLE_TEST_IDS.has(t.id)),
             seriesId: fallbackSeriesId,
           };
         }
         return {
           ...t,
           title: seed.title,
-          isFree: false,
+          isFree: FREE_SAMPLE_TEST_IDS.has(t.id),
           seriesId: seed.seriesId ?? fallbackSeriesId,
           markingSummary: seed.markingSummary ?? t.markingSummary,
           questionIds: seed.questionIds ?? t.questionIds,
@@ -850,7 +1024,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ) {
         additions.push({
           ...mockTest,
-          isFree: false,
+          isFree: FREE_SAMPLE_TEST_IDS.has(mockTest.id),
           seriesId:
             mockTest.seriesId ||
             (mockTest.examId === 'jee-advanced'
@@ -866,7 +1040,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ) {
         additions.push({
           ...paper.test,
-          isFree: false,
+          isFree: FREE_SAMPLE_TEST_IDS.has(paper.testId),
           seriesId:
             paper.test.seriesId ||
             (paper.test.examId === 'jee-advanced'
@@ -1021,9 +1195,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [testSeries]
   );
 
+  const freeSampleQuestionIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const t of tests) {
+      if ((t.isFree || FREE_SAMPLE_TEST_IDS.has(t.id)) && t.questionIds) {
+        for (const qid of t.questionIds) ids.add(qid);
+      }
+    }
+    return ids;
+  }, [tests]);
+
   const hasTestAccess = useCallback(
     (test: ExamTest): boolean => {
       if (isSuspended) return false;
+      if (test.isFree || FREE_SAMPLE_TEST_IDS.has(test.id)) return true;
       const targetSeries = getSeriesForTest(test);
       if (targetSeries && isSeriesEnrolled(targetSeries.id)) return true;
       return testSeries.some(
@@ -1038,7 +1223,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const hasQuestionAccess = useCallback(
     (question: Question): boolean => {
       if (isSuspended) return false;
+      if (freeSampleQuestionIds.has(question.id)) return true;
       if (question.testId) {
+        if (FREE_SAMPLE_TEST_IDS.has(question.testId)) return true;
         const linkedTest = tests.find((t) => t.id === question.testId);
         if (linkedTest) return hasTestAccess(linkedTest);
       }
@@ -1048,7 +1235,111 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           isSeriesEnrolled(s.id)
       );
     },
-    [hasTestAccess, isSeriesEnrolled, isSuspended, testSeries, tests]
+    [freeSampleQuestionIds, hasTestAccess, isSeriesEnrolled, isSuspended, testSeries, tests]
+  );
+
+  const activeNoteProgress = user && dbNoteProgress ? dbNoteProgress : localNoteProgress;
+  const completedChapterIds = activeNoteProgress.completedChapterIds;
+  const bookmarkedFormulaKeys = activeNoteProgress.bookmarkedFormulaKeys;
+
+  const isChapterCompleted = useCallback(
+    (noteId: string) => completedChapterIds.includes(noteId),
+    [completedChapterIds]
+  );
+
+  const isFormulaBookmarked = useCallback(
+    (bookmarkKey: string) => bookmarkedFormulaKeys.includes(bookmarkKey),
+    [bookmarkedFormulaKeys]
+  );
+
+  const persistNoteProgress = useCallback(
+    async (nextCompleted: string[], nextBookmarked: string[]) => {
+      const clampedCompleted = Array.from(new Set(nextCompleted))
+        .map((id) => clampString(id, 100))
+        .filter(Boolean)
+        .slice(0, 100);
+      const clampedBookmarked = Array.from(new Set(nextBookmarked))
+        .map((key) => clampString(key, 140))
+        .filter(Boolean)
+        .slice(0, 200);
+
+      if (!user) {
+        const nextLocal = {
+          completedChapterIds: clampedCompleted,
+          bookmarkedFormulaKeys: clampedBookmarked,
+        };
+        setLocalNoteProgress(nextLocal);
+        try {
+          localStorage.setItem('famral_note_progress_v1', JSON.stringify(nextLocal));
+        } catch {
+          // ignore localStorage quota errors
+        }
+        return;
+      }
+
+      setDbNoteProgress({
+        completedChapterIds: clampedCompleted,
+        bookmarkedFormulaKeys: clampedBookmarked,
+      });
+
+      const ref = doc(db, 'noteProgress', user.uid);
+      try {
+        if (!noteProgressDocExistsRef.current) {
+          await setDoc(ref, {
+            userId: user.uid,
+            completedChapterIds: clampedCompleted,
+            bookmarkedFormulaKeys: clampedBookmarked,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+          noteProgressDocExistsRef.current = true;
+        } else {
+          await updateDoc(ref, {
+            completedChapterIds: clampedCompleted,
+            bookmarkedFormulaKeys: clampedBookmarked,
+            updatedAt: serverTimestamp(),
+          });
+        }
+      } catch (err) {
+        handleFirestoreError(
+          err,
+          noteProgressDocExistsRef.current ? OperationType.UPDATE : OperationType.CREATE,
+          `noteProgress/${user.uid}`
+        );
+        showToast('Unable to sync notes progress right now.', 'error');
+      }
+    },
+    [showToast, user]
+  );
+
+  const toggleChapterCompleted = useCallback(
+    async (noteId: string) => {
+      const alreadyDone = completedChapterIds.includes(noteId);
+      const nextCompleted = alreadyDone
+        ? completedChapterIds.filter((id) => id !== noteId)
+        : [...completedChapterIds, noteId];
+      await persistNoteProgress(nextCompleted, bookmarkedFormulaKeys);
+      showToast(
+        alreadyDone ? 'Marked chapter as in progress.' : 'Chapter marked completed.',
+        alreadyDone ? 'info' : 'success'
+      );
+    },
+    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, showToast]
+  );
+
+  const toggleFormulaBookmark = useCallback(
+    async (bookmarkKey: string) => {
+      const alreadySaved = bookmarkedFormulaKeys.includes(bookmarkKey);
+      const nextBookmarked = alreadySaved
+        ? bookmarkedFormulaKeys.filter((k) => k !== bookmarkKey)
+        : [...bookmarkedFormulaKeys, bookmarkKey];
+      await persistNoteProgress(completedChapterIds, nextBookmarked);
+      showToast(
+        alreadySaved ? 'Removed formula bookmark.' : 'Formula saved to bookmarks.',
+        alreadySaved ? 'info' : 'success'
+      );
+    },
+    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, showToast]
   );
 
   const toggleSaveTest = useCallback(
@@ -1303,6 +1594,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
         showToast('Could not update target exam.', 'error');
+      }
+    },
+    [user, showToast]
+  );
+
+  const updateUserProfile = useCallback(
+    async (updates: { displayName: string; targetExamId: string; phoneNumber?: string }) => {
+      if (!user) return;
+      const cleanName = clampString(updates.displayName.trim(), 120);
+      if (!cleanName) {
+        showToast('Display name cannot be empty.', 'error');
+        throw new Error('Display name cannot be empty.');
+      }
+      const cleanPhone = clampString((updates.phoneNumber || '').trim(), 20);
+      if (cleanPhone && !/^\+?[0-9\s\-()]{7,20}$/.test(cleanPhone)) {
+        const msg = 'Enter a valid mobile number (7–20 digits, optional + country code).';
+        showToast(msg, 'error');
+        throw new Error(msg);
+      }
+      const cleanTargetExam = sanitizeId(updates.targetExamId, 'exam');
+      try {
+        await updateDoc(doc(db, 'users', user.uid), {
+          displayName: cleanName,
+          phoneNumber: cleanPhone,
+          targetExamId: cleanTargetExam,
+          updatedAt: serverTimestamp(),
+        });
+        setProfile((prev) =>
+          prev
+            ? {
+                ...prev,
+                displayName: cleanName,
+                phoneNumber: cleanPhone,
+                targetExamId: cleanTargetExam,
+              }
+            : prev
+        );
+        showToast('Account profile updated.', 'success');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `users/${user.uid}`);
+        showToast('Could not update account profile.', 'error');
+        throw err;
       }
     },
     [user, showToast]
@@ -1777,10 +2110,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     getSeriesForExam,
     hasTestAccess,
     hasQuestionAccess,
+    completedChapterIds,
+    bookmarkedFormulaKeys,
+    isChapterCompleted,
+    isFormulaBookmarked,
+    toggleChapterCompleted,
+    toggleFormulaBookmark,
     toggleSaveTest,
     enrollInSeries,
     saveOrUpdateAttempt,
     updateTargetExam,
+    updateUserProfile,
     seedCatalogToFirestore,
     upsertExam,
     deleteExam,
