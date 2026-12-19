@@ -1934,9 +1934,16 @@ const RAW_SEED_TESTS: ExamTest[] = [
   JEE_ADV_2017_P2_TEST,
 ];
 
+export const FREE_SAMPLE_TEST_IDS = new Set<string>([
+  'jee-main-full-mock-1',
+  JEE_2026_08APR_S2_TEST_ID,
+  JEE_2026_21JAN_S1_TEST_ID,
+  JEE_ADV_2026_P1_TEST_ID,
+]);
+
 export const SEED_TESTS: ExamTest[] = RAW_SEED_TESTS.map((t) => ({
   ...t,
-  isFree: false,
+  isFree: FREE_SAMPLE_TEST_IDS.has(t.id),
   seriesId:
     t.seriesId ||
     (t.examId === 'jee-advanced' ? 'jee-adv-iit-ranker-2026' : 'jee-main-complete-2026'),

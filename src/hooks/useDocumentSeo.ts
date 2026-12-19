@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useApp } from '../context/AppContext';
+import { serializeRouteToPath, useApp } from '../context/AppContext';
+import { JEE_CHAPTER_NOTES } from '../data/jeeNotesData';
 
 const SITE_NAME = 'Famral Practice';
 const LOGO_PATH = '/assets/aistudio/famral_b297effa.webp';
@@ -47,13 +48,10 @@ export function useDocumentSeo() {
 
   useEffect(() => {
     const origin = window.location.origin;
-    const baseUrl = origin + window.location.pathname;
+    const baseUrl = `${origin}/`;
     const absoluteLogoUrl = origin + LOGO_PATH;
-    const currentHash = window.location.hash;
-    const canonicalUrl =
-      route.view === 'home' || !currentHash || currentHash === '#/'
-        ? baseUrl
-        : `${baseUrl}${currentHash}`;
+    const routePath = serializeRouteToPath(route);
+    const canonicalUrl = route.view === 'home' ? baseUrl : `${origin}${routePath}`;
 
     let title = DEFAULT_TITLE;
     let description = DEFAULT_DESCRIPTION;
@@ -74,7 +72,7 @@ export function useDocumentSeo() {
         title = 'JEE Main & Advanced 2027 Exam Tracks — Famral Practice';
         description =
           'Explore JEE Main 2027 and JEE Advanced 2027 exam tracks with full-length CBT mocks, official 2017–2026 previous-year papers, and chapter-wise question bank.';
-        breadcrumbs.push({ name: 'Exams', item: `${baseUrl}#/exams` });
+        breadcrumbs.push({ name: 'Exams', item: `${origin}/exams` });
         pageEntity = {
           '@type': 'ItemList',
           name: 'Engineering Entrance Exam Tracks',
@@ -83,7 +81,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: exam.name,
-            url: `${baseUrl}#/exams/${exam.id}`,
+            url: `${origin}/exams/${exam.id}`,
           })),
         };
         break;
@@ -98,10 +96,10 @@ export function useDocumentSeo() {
               160
             )
           : DEFAULT_DESCRIPTION;
-        breadcrumbs.push({ name: 'Exams', item: `${baseUrl}#/exams` });
+        breadcrumbs.push({ name: 'Exams', item: `${origin}/exams` });
         breadcrumbs.push({
           name: examName,
-          item: `${baseUrl}#/exams/${route.examId}`,
+          item: `${origin}/exams/${route.examId}`,
         });
         if (exam) {
           pageEntity = {
@@ -124,7 +122,7 @@ export function useDocumentSeo() {
         title = 'JEE Main & Advanced 2027 Mock Tests — Famral Practice';
         description =
           'Attempt full-syllabus and subject-wise JEE Main 2027 & JEE Advanced 2027 CBT mock tests with NTA marking rules, question papers, and instant score analytics.';
-        breadcrumbs.push({ name: 'Mock Tests', item: `${baseUrl}#/mock-tests` });
+        breadcrumbs.push({ name: 'Mock Tests', item: `${origin}/mock-tests` });
         pageEntity = {
           '@type': 'ItemList',
           name: 'JEE Main & Advanced 2027 Mock Tests',
@@ -133,7 +131,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: mock.title,
-            url: `${baseUrl}#/test/${mock.id}`,
+            url: `${origin}/test/${mock.id}`,
           })),
         };
         break;
@@ -142,7 +140,7 @@ export function useDocumentSeo() {
         title = 'JEE Main & Advanced 2027 Test Series — Famral Practice';
         description =
           'Enroll in curated JEE Main & JEE Advanced 2027 CBT mock test series with NTA pattern scoring, percentile benchmarking, and chapter-wise drills.';
-        breadcrumbs.push({ name: 'Test Series', item: `${baseUrl}#/test-series` });
+        breadcrumbs.push({ name: 'Test Series', item: `${origin}/test-series` });
         pageEntity = {
           '@type': 'ItemList',
           name: 'JEE Mock Test Series',
@@ -151,7 +149,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: series.title,
-            url: `${baseUrl}#/exams/${series.examId}`,
+            url: `${origin}/exams/${series.examId}`,
           })),
         };
         break;
@@ -161,7 +159,7 @@ export function useDocumentSeo() {
         title = 'JEE Main & Advanced Previous Year Papers (2017–2026 PYQs) — Famral Practice';
         description =
           'Solve official JEE previous-year papers with NTA CBT interface, verified answer keys, and step-by-step solutions.';
-        breadcrumbs.push({ name: 'PYQ Archive', item: `${baseUrl}#/pyqs` });
+        breadcrumbs.push({ name: 'PYQ Archive', item: `${origin}/pyqs` });
         pageEntity = {
           '@type': 'ItemList',
           name: 'Official JEE Previous Year Question Papers',
@@ -170,7 +168,7 @@ export function useDocumentSeo() {
             '@type': 'ListItem',
             position: index + 1,
             name: paper.title,
-            url: `${baseUrl}#/test/${paper.id}`,
+            url: `${origin}/test/${paper.id}`,
           })),
         };
         break;
@@ -179,7 +177,38 @@ export function useDocumentSeo() {
         title = 'Chapter-Wise JEE Question Bank — Famral Practice';
         description =
           'Master Physics, Chemistry, and Mathematics with a chapter-wise JEE question bank, instant official solutions, and difficulty filters.';
-        breadcrumbs.push({ name: 'Question Bank', item: `${baseUrl}#/practice` });
+        breadcrumbs.push({ name: 'Question Bank', item: `${origin}/practice` });
+        break;
+      }
+      case 'notes': {
+        const matchedNote = route.slug
+          ? JEE_CHAPTER_NOTES.find(
+              (n) => n.slug === route.slug || n.chapterSlug === route.slug || n.id === route.slug
+            )
+          : undefined;
+        if (matchedNote) {
+          title = `${matchedNote.notesTitle} — ${SITE_NAME}`;
+          description = matchedNote.notesDescription.slice(0, 160);
+          breadcrumbs.push({ name: 'Study Notes', item: `${origin}/notes` });
+          breadcrumbs.push({
+            name: `${matchedNote.number}. ${matchedNote.title}`,
+            item: `${origin}/notes/${encodeURIComponent(matchedNote.slug)}`,
+          });
+          pageEntity = {
+            '@type': 'LearningResource',
+            name: matchedNote.notesTitle,
+            description: matchedNote.notesDescription,
+            educationalLevel: 'JEE Main & JEE Advanced',
+            teaches: matchedNote.topics,
+            isAccessibleForFree: true,
+            inLanguage: 'en-IN',
+          };
+        } else {
+          title = 'JEE Physics, Chemistry & Mathematics Study Notes (63 Chapters) — Famral Practice';
+          description =
+            'Browse free chapter-wise JEE Main & Advanced study notes across all 63 Physics, Chemistry, and Mathematics chapters with formulas, tables, and practice prompts.';
+          breadcrumbs.push({ name: 'Study Notes', item: `${origin}/notes` });
+        }
         break;
       }
       case 'test-runner': {
@@ -194,12 +223,12 @@ export function useDocumentSeo() {
             name: activeTest.type === 'pyq' ? 'PYQ Archive' : 'Mock Tests',
             item:
               activeTest.type === 'pyq'
-                ? `${baseUrl}#/pyqs`
-                : `${baseUrl}#/mock-tests`,
+                ? `${origin}/pyqs`
+                : `${origin}/mock-tests`,
           });
           breadcrumbs.push({
             name: activeTest.title,
-            item: `${baseUrl}#/test/${activeTest.id}`,
+            item: `${origin}/test/${activeTest.id}`,
           });
           pageEntity = {
             '@type': 'Quiz',
@@ -224,8 +253,8 @@ export function useDocumentSeo() {
             0,
             160
           );
-          breadcrumbs.push({ name: 'Mock Tests', item: `${baseUrl}#/mock-tests` });
-          breadcrumbs.push({ name: mockTest.title, item: `${baseUrl}#/paper/${mockTest.id}` });
+          breadcrumbs.push({ name: 'Mock Tests', item: `${origin}/mock-tests` });
+          breadcrumbs.push({ name: mockTest.title, item: `${origin}/paper/${mockTest.id}` });
         }
         break;
       }
@@ -242,7 +271,7 @@ export function useDocumentSeo() {
         description =
           'Track your JEE mock test history, saved previous-year papers, subject accuracy trends, and enrolled test series on Famral Practice.';
         robots = 'noindex, nofollow';
-        breadcrumbs.push({ name: 'Dashboard', item: `${baseUrl}#/dashboard` });
+        breadcrumbs.push({ name: 'Dashboard', item: `${origin}/dashboard` });
         break;
       }
       case 'account': {
@@ -250,7 +279,7 @@ export function useDocumentSeo() {
         description =
           'Manage your Famral Practice profile, target exam preferences, active test series subscriptions, and payment receipts.';
         robots = 'noindex, nofollow';
-        breadcrumbs.push({ name: 'Account & Purchases', item: `${baseUrl}#/account` });
+        breadcrumbs.push({ name: 'Account & Purchases', item: `${origin}/account` });
         break;
       }
       case 'admin': {

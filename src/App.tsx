@@ -13,6 +13,7 @@ import { ExamsPage } from './pages/ExamsPage';
 import { HomePage } from './pages/HomePage';
 import { MockPaperPage } from './pages/MockPaperPage';
 import { MockTestsPage } from './pages/MockTestsPage';
+import { NotesPage } from './pages/NotesPage';
 import { PracticePage } from './pages/PracticePage';
 import { PyqPapersPage } from './pages/PyqPapersPage';
 import { ResultsPage } from './pages/ResultsPage';
@@ -43,6 +44,9 @@ function AppShell() {
           initialChapter={route.chapter}
           initialTopic={route.topic}
         />
+      )}
+      {route.view === 'notes' && (
+        <NotesPage initialSubject={route.subject} initialSlug={route.slug} />
       )}
       {route.view === 'mock-paper' && <MockPaperPage testId={route.testId} />}
       {route.view === 'results' && <ResultsPage attemptId={route.attemptId} />}

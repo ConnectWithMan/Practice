@@ -31,7 +31,10 @@ export function PyqPapersPage() {
     () =>
       tests
         .filter((t) => t.type === 'pyq')
-        .sort((a, b) => (b.year || 0) - (a.year || 0))
+        .sort((a, b) => {
+          if (a.isFree !== b.isFree) return a.isFree ? -1 : 1;
+          return (b.year || 0) - (a.year || 0);
+        })
         .map((paper) => {
           const paperQuestions = getQuestionsForTest(paper, questions);
           const meta = resolveTestMetadata(paper, exams, paperQuestions);
@@ -136,7 +139,7 @@ export function PyqPapersPage() {
                         {meta.questionCount} questions · {paper.durationMinutes} min · {paper.totalMarks} marks ·{' '}
                         {meta.markingRuleDetailed} ·{' '}
                         <span className={canAccess ? 'font-semibold text-[#107C10] dark:text-[#54B054]' : 'font-semibold text-[#0F6CBD] dark:text-[#479EF5]'}>
-                          {canAccess ? 'Unlocked' : 'Purchase Required'}
+                          {paper.isFree ? 'Free Sample' : canAccess ? 'Unlocked' : 'Purchase Required'}
                         </span>
                       </p>
                     </div>

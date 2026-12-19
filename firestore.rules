@@ -265,6 +265,21 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidNoteProgress(data, userId) {
+      return data.keys().hasAll(['userId', 'completedChapterIds', 'bookmarkedFormulaKeys', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'completedChapterIds', 'bookmarkedFormulaKeys', 'createdAt', 'updatedAt']) &&
+        isValidId(data.userId) &&
+        data.userId == userId &&
+        data.completedChapterIds is list &&
+        data.completedChapterIds.size() <= 100 &&
+        (data.completedChapterIds.size() == 0 || (data.completedChapterIds[0] is string && data.completedChapterIds[0].size() >= 1 && data.completedChapterIds[0].size() <= 100)) &&
+        data.bookmarkedFormulaKeys is list &&
+        data.bookmarkedFormulaKeys.size() <= 200 &&
+        (data.bookmarkedFormulaKeys.size() == 0 || (data.bookmarkedFormulaKeys[0] is string && data.bookmarkedFormulaKeys[0].size() >= 1 && data.bookmarkedFormulaKeys[0].size() <= 140)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // Collection Rules
     // ---------------------------------------------------------
@@ -446,6 +461,22 @@ service cloud.firestore {
         isAdmin() &&
         incoming().diff(existing()).affectedKeys().hasOnly(['seriesId', 'seriesTitle', 'examId', 'amount', 'currency', 'status', 'paymentMethod', 'expiresAt', 'updatedAt']);
       allow delete: if isVerifiedUser() && isValidId(paymentId) && isAdmin();
+    }
+
+    match /noteProgress/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrapAdmin());
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidNoteProgress(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isOwner(userId) || isAdmin());
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidNoteProgress(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        ((isOwner(userId) || isAdmin()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completedChapterIds', 'bookmarkedFormulaKeys', 'updatedAt']));
+      allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
     }
   }
 }

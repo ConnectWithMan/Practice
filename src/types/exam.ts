@@ -162,6 +162,14 @@ export interface SavedTest {
   createdAt?: unknown;
 }
 
+export interface NoteProgress {
+  userId: string;
+  completedChapterIds: string[];
+  bookmarkedFormulaKeys: string[];
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export interface PaymentRecord {
   id: string;
   userId: string;
@@ -211,9 +219,13 @@ export type AppRoute =
   | { view: 'test-series' }
   | { view: 'pyqs' }
   | { view: 'practice'; examId?: string; subject?: string; chapter?: string; topic?: string }
+  | { view: 'notes'; subject?: 'Physics' | 'Chemistry' | 'Mathematics'; slug?: string }
   | { view: 'test-runner'; testId: string; resumeAttemptId?: string }
   | { view: 'mock-paper'; testId: string }
   | { view: 'results'; attemptId: string }
-  | { view: 'dashboard'; tab?: 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled' }
+  | {
+      view: 'dashboard';
+      tab?: 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled' | 'mistakes';
+    }
   | { view: 'account'; tab?: 'profile' | 'purchases' }
   | { view: 'admin'; section?: AdminSection };

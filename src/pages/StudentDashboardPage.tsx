@@ -54,8 +54,12 @@ import {
   ChapterMasteryStatus,
   formatSecondsShort,
 } from '../utils/performanceAnalytics';
+import {
+  extractStudentMistakes,
+  MistakeNotebookPanel,
+} from '../components/MistakeNotebookPanel';
 
-type DashTab = 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled';
+type DashTab = 'overview' | 'analysis' | 'mistakes' | 'history' | 'saved' | 'enrolled';
 
 interface StudentDashboardPageProps {
   initialTab?: DashTab;
@@ -177,6 +181,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     [attempts, tests, questions, exams]
   );
 
+  const mistakes = useMemo(
+    () => extractStudentMistakes(completedAttempts, tests, questions),
+    [completedAttempts, tests, questions]
+  );
+
   const weakestSubject = useMemo(() => {
     const attempted = analytics.subjectPerformance.filter((s) => s.attempted > 0);
     if (attempted.length === 0) return null;
@@ -245,6 +254,12 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
       label: 'Performance & Analysis',
       count: analytics.allChapters.length > 0 ? analytics.allChapters.length : undefined,
       icon: Activity,
+    },
+    {
+      id: 'mistakes',
+      label: 'Mistake Notebook',
+      count: mistakes.length > 0 ? mistakes.length : undefined,
+      icon: BookOpen,
     },
     { id: 'history', label: 'Attempt History', count: attempts.length, icon: Clock },
     { id: 'saved', label: 'Saved Tests', count: savedTests.length, icon: Bookmark },
@@ -1281,6 +1296,17 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {mistakes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setTab('mistakes')}
+                        className="fluent-btn-secondary inline-flex items-center gap-1.5 h-8 px-2.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+                        <span>Mistake Notebook ({mistakes.length})</span>
+                      </button>
+                    )}
+
                     <select
                       value={chapterSubjectFilter}
                       onChange={(e) => setChapterSubjectFilter(e.target.value)}
@@ -1387,6 +1413,15 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             </>
           )}
         </div>
+      )}
+
+      {/* ================= TAB: MISTAKE NOTEBOOK ================= */}
+      {tab === 'mistakes' && (
+        <MistakeNotebookPanel
+          mistakes={mistakes}
+          completedTestCount={completedAttempts.length}
+          targetExamId={targetExamId}
+        />
       )}
 
       {/* ================= TAB: COMPLETE ATTEMPT HISTORY ================= */}

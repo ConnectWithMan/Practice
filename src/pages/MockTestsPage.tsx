@@ -470,7 +470,19 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                       <span aria-hidden="true">·</span>
                       <span>{meta.testTypeLabel}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{canAttempt ? 'Unlocked · Series' : 'Series Required'}</span>
+                      <span
+                        className={
+                          mock.isFree
+                            ? 'font-semibold text-[#107C10] dark:text-[#54B054]'
+                            : ''
+                        }
+                      >
+                        {mock.isFree
+                          ? 'Free Sample'
+                          : canAttempt
+                          ? 'Unlocked · Series'
+                          : 'Series Required'}
+                      </span>
                       {activeAttempt && (
                         <>
                           <span aria-hidden="true">·</span>
@@ -591,7 +603,7 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                         className="fluent-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Play className="w-3 h-3 fill-current" />
-                        <span>Start CBT</span>
+                        <span>{mock.isFree ? 'Start Free Mock' : 'Start CBT'}</span>
                       </button>
                     )}
                   </div>

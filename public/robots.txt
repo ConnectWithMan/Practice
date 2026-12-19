@@ -1,8 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /#/admin
-Disallow: /#/dashboard
-Disallow: /#/results
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /results
+Disallow: /account
 
 Sitemap: https://practice.famral.com/sitemap.xml
 
