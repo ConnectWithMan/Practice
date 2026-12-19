@@ -236,6 +236,19 @@ function parsePathToRoute(input: string): AppRoute {
       slug: seg2 || (subject ? undefined : seg1),
     };
   }
+  if (head === 'notes') {
+    const seg1 = parts[1] ? decodeURIComponent(parts[1]) : undefined;
+    const seg2 = parts[2] ? decodeURIComponent(parts[2]) : undefined;
+    const subject = normalizeNoteSubject(seg1);
+    if (subject && !seg2) {
+      return { view: 'notes', subject };
+    }
+    return {
+      view: 'notes',
+      subject,
+      slug: seg2 || (subject ? undefined : seg1),
+    };
+  }
   if (head === 'test' && parts[1]) {
     return {
       view: 'test-runner',

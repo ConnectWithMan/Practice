@@ -211,6 +211,37 @@ export function useDocumentSeo() {
         }
         break;
       }
+      case 'notes': {
+        const matchedNote = route.slug
+          ? JEE_CHAPTER_NOTES.find(
+              (n) => n.slug === route.slug || n.chapterSlug === route.slug || n.id === route.slug
+            )
+          : undefined;
+        if (matchedNote) {
+          title = `${matchedNote.notesTitle} — ${SITE_NAME}`;
+          description = matchedNote.notesDescription.slice(0, 160);
+          breadcrumbs.push({ name: 'Study Notes', item: `${baseUrl}#/notes` });
+          breadcrumbs.push({
+            name: `${matchedNote.number}. ${matchedNote.title}`,
+            item: `${baseUrl}#/notes/${encodeURIComponent(matchedNote.slug)}`,
+          });
+          pageEntity = {
+            '@type': 'LearningResource',
+            name: matchedNote.notesTitle,
+            description: matchedNote.notesDescription,
+            educationalLevel: 'JEE Main & JEE Advanced',
+            teaches: matchedNote.topics,
+            isAccessibleForFree: true,
+            inLanguage: 'en-IN',
+          };
+        } else {
+          title = 'JEE Physics, Chemistry & Mathematics Study Notes (63 Chapters) — Famral Practice';
+          description =
+            'Browse free chapter-wise JEE Main & Advanced study notes across all 63 Physics, Chemistry, and Mathematics chapters with formulas, tables, and practice prompts.';
+          breadcrumbs.push({ name: 'Study Notes', item: `${baseUrl}#/notes` });
+        }
+        break;
+      }
       case 'test-runner': {
         const activeTest = tests.find((t) => t.id === route.testId);
         if (activeTest) {
