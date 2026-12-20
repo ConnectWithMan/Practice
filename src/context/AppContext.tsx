@@ -107,6 +107,8 @@ interface AppContextValue {
   questions: Question[];
   attempts: TestAttempt[];
   customQuizzes: CustomQuiz[];
+  customQuizzesLoaded: boolean;
+  customQuizzesError: string | null;
   savedTests: SavedTest[];
   payments: PaymentRecord[];
   adminUsers: UserProfile[];
@@ -166,6 +168,9 @@ interface AppContextValue {
     >
   ) => Promise<void>;
   deleteCustomQuiz: (quizId: string) => Promise<void>;
+  fetchCustomQuizById: (
+    quizId: string
+  ) => Promise<{ quiz: CustomQuiz | null; error: string | null }>;
   updateTargetExam: (examId: string) => Promise<void>;
   updateUserProfile: (updates: {
     displayName: string;
@@ -409,6 +414,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [dbAttempts, setDbAttempts] = useState<TestAttempt[]>([]);
   const [dbCustomQuizzes, setDbCustomQuizzes] = useState<CustomQuiz[]>([]);
+  const [pendingCustomQuizzes, setPendingCustomQuizzes] = useState<Record<string, CustomQuiz>>({});
+  const [customQuizzesLoaded, setCustomQuizzesLoaded] = useState<boolean>(false);
+  const [customQuizzesError, setCustomQuizzesError] = useState<string | null>(null);
   const [dbSavedTests, setDbSavedTests] = useState<SavedTest[]>([]);
   const [dbPayments, setDbPayments] = useState<PaymentRecord[]>([]);
 
@@ -699,10 +707,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!authReady || !userUid) {
       setDbAttempts([]);
       setDbCustomQuizzes([]);
+      setPendingCustomQuizzes({});
+      setCustomQuizzesLoaded(false);
+      setCustomQuizzesError(null);
       setDbSavedTests([]);
       setDbPayments([]);
       return;
     }
+
+    setCustomQuizzesLoaded(false);
+    setCustomQuizzesError(null);
 
     const unsubAttempts = onSnapshot(
       query(collection(db, 'attempts'), where('userId', '==', userUid), limit(200)),
@@ -715,9 +729,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const unsubCustomQuizzes = onSnapshot(
       query(collection(db, 'customQuizzes'), where('userId', '==', userUid), limit(100)),
       (snap) => {
-        setDbCustomQuizzes(snap.docs.map((d) => ({ ...(d.data() as CustomQuiz), id: d.id })));
+        const docs = snap.docs.map((d) => ({ ...(d.data() as CustomQuiz), id: d.id }));
+        const syncedIds = new Set(docs.map((item) => item.id));
+        setDbCustomQuizzes(docs);
+        setPendingCustomQuizzes((prev) => {
+          let changed = false;
+          const next = { ...prev };
+          for (const id of Object.keys(next)) {
+            if (syncedIds.has(id)) {
+              delete next[id];
+              changed = true;
+            }
+          }
+          return changed ? next : prev;
+        });
+        setCustomQuizzesLoaded(true);
+        setCustomQuizzesError(null);
       },
-      (err) => handleFirestoreError(err, OperationType.LIST, 'customQuizzes')
+      (err) => {
+        const info = handleFirestoreError(err, OperationType.LIST, 'customQuizzes');
+        setCustomQuizzesLoaded(true);
+        setCustomQuizzesError(info.error);
+      }
     );
 
     const unsubSaved = onSnapshot(
@@ -1191,18 +1224,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const customQuizzes = useMemo(() => {
     if (!user) return [];
-    return [...dbCustomQuizzes].sort((a, b) => {
-      const aTime =
-        typeof a.updatedAt === 'object' && a.updatedAt !== null && 'seconds' in a.updatedAt
-          ? (a.updatedAt as { seconds: number }).seconds
-          : new Date(String(a.updatedAt || 0)).getTime() / 1000;
-      const bTime =
-        typeof b.updatedAt === 'object' && b.updatedAt !== null && 'seconds' in b.updatedAt
-          ? (b.updatedAt as { seconds: number }).seconds
-          : new Date(String(b.updatedAt || 0)).getTime() / 1000;
-      return bTime - aTime;
+    const byId = new Map<string, CustomQuiz>();
+    Object.values(pendingCustomQuizzes).forEach((item) => {
+      if (item.userId === user.uid) {
+        byId.set(item.id, item);
+      }
     });
-  }, [user, dbCustomQuizzes]);
+    dbCustomQuizzes.forEach((item) => {
+      byId.set(item.id, item);
+    });
+    const toSeconds = (val: unknown): number => {
+      if (typeof val === 'object' && val !== null && 'seconds' in val) {
+        const s = (val as { seconds: number }).seconds;
+        return Number.isFinite(s) ? s : 0;
+      }
+      const ms = val ? new Date(String(val)).getTime() : 0;
+      return Number.isFinite(ms) ? ms / 1000 : 0;
+    };
+    return Array.from(byId.values()).sort((a, b) => toSeconds(b.updatedAt ?? b.createdAt) - toSeconds(a.updatedAt ?? a.createdAt));
+  }, [user, dbCustomQuizzes, pendingCustomQuizzes]);
 
   const savedTests = useMemo(() => (user ? dbSavedTests : []), [user, dbSavedTests]);
   const payments = useMemo(() => (user ? dbPayments : []), [user, dbPayments]);
@@ -1737,7 +1777,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-        return {
+        const nowIso = new Date().toISOString();
+        const createdQuiz: CustomQuiz = {
           id: quizId,
           userId: user!.uid,
           title: safeTitle,
@@ -1759,10 +1800,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           incorrectCount: 0,
           unansweredCount: cleanIds.length,
           accuracy: 0,
+          createdAt: nowIso,
+          updatedAt: nowIso,
         };
+        setPendingCustomQuizzes((prev) => ({ ...prev, [quizId]: createdQuiz }));
+        setDbCustomQuizzes((prev) => [createdQuiz, ...prev.filter((item) => item.id !== quizId)]);
+        return createdQuiz;
       } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, `customQuizzes/${quizId}`);
-        showToast('Unable to create custom quiz right now.', 'error');
+        const info = handleFirestoreError(err, OperationType.CREATE, `customQuizzes/${quizId}`);
+        showToast(`Unable to create custom quiz: ${info.error}`, 'error');
         return null;
       }
     },
@@ -1809,20 +1855,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         });
 
       const safeQuizId = sanitizeId(quizId, 'quiz');
+      const sanitizedPatch = {
+        status: updates.status,
+        answers: sanitizedAnswers,
+        markedIds: updates.markedIds.slice(0, 60),
+        questionTimes: sanitizedTimes,
+        elapsedSeconds: Math.min(21600, Math.max(0, Math.round(updates.elapsedSeconds))),
+        score: Math.min(500, Math.max(-200, Number(updates.score.toFixed(2)))),
+        maxScore: Math.min(500, Math.max(1, updates.maxScore)),
+        correctCount: Math.min(60, Math.max(0, Math.round(updates.correctCount))),
+        incorrectCount: Math.min(60, Math.max(0, Math.round(updates.incorrectCount))),
+        unansweredCount: Math.min(60, Math.max(0, Math.round(updates.unansweredCount))),
+        accuracy: Math.min(100, Math.max(0, Number(updates.accuracy.toFixed(1)))),
+      };
       try {
         await updateDoc(doc(db, 'customQuizzes', safeQuizId), {
-          status: updates.status,
-          answers: sanitizedAnswers,
-          markedIds: updates.markedIds.slice(0, 60),
-          questionTimes: sanitizedTimes,
-          elapsedSeconds: Math.min(21600, Math.max(0, Math.round(updates.elapsedSeconds))),
-          score: Math.min(500, Math.max(-200, Number(updates.score.toFixed(2)))),
-          maxScore: Math.min(500, Math.max(1, updates.maxScore)),
-          correctCount: Math.min(60, Math.max(0, Math.round(updates.correctCount))),
-          incorrectCount: Math.min(60, Math.max(0, Math.round(updates.incorrectCount))),
-          unansweredCount: Math.min(60, Math.max(0, Math.round(updates.unansweredCount))),
-          accuracy: Math.min(100, Math.max(0, Number(updates.accuracy.toFixed(1)))),
+          ...sanitizedPatch,
           updatedAt: serverTimestamp(),
+        });
+        const nowIso = new Date().toISOString();
+        setDbCustomQuizzes((prev) =>
+          prev.map((item) =>
+            item.id === safeQuizId ? { ...item, ...sanitizedPatch, updatedAt: nowIso } : item
+          )
+        );
+        setPendingCustomQuizzes((prev) => {
+          if (!prev[safeQuizId]) return prev;
+          return {
+            ...prev,
+            [safeQuizId]: { ...prev[safeQuizId], ...sanitizedPatch, updatedAt: nowIso },
+          };
         });
       } catch (err) {
         handleFirestoreError(err, OperationType.UPDATE, `customQuizzes/${safeQuizId}`);
@@ -1838,6 +1900,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const safeQuizId = sanitizeId(quizId, 'quiz');
       try {
         await deleteDoc(doc(db, 'customQuizzes', safeQuizId));
+        setDbCustomQuizzes((prev) => prev.filter((item) => item.id !== safeQuizId));
+        setPendingCustomQuizzes((prev) => {
+          if (!prev[safeQuizId]) return prev;
+          const next = { ...prev };
+          delete next[safeQuizId];
+          return next;
+        });
         showToast('Custom quiz deleted.', 'info');
       } catch (err) {
         handleFirestoreError(err, OperationType.DELETE, `customQuizzes/${safeQuizId}`);
@@ -1845,6 +1914,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     },
     [requireAuth, showToast]
+  );
+
+  const fetchCustomQuizById = useCallback(
+    async (quizId: string): Promise<{ quiz: CustomQuiz | null; error: string | null }> => {
+      if (!user) return { quiz: null, error: 'Sign in required to load this quiz.' };
+      const safeQuizId = sanitizeId(quizId, 'quiz');
+      try {
+        const snap = await getDoc(doc(db, 'customQuizzes', safeQuizId));
+        if (!snap.exists()) {
+          return { quiz: null, error: null };
+        }
+        const loaded = { ...(snap.data() as CustomQuiz), id: snap.id };
+        setPendingCustomQuizzes((prev) => ({ ...prev, [loaded.id]: loaded }));
+        return { quiz: loaded, error: null };
+      } catch (err) {
+        const info = handleFirestoreError(err, OperationType.GET, `customQuizzes/${safeQuizId}`);
+        return { quiz: null, error: info.error };
+      }
+    },
+    [user]
   );
 
   const updateTargetExam = useCallback(
@@ -2364,6 +2453,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     questions,
     attempts,
     customQuizzes,
+    customQuizzesLoaded,
+    customQuizzesError,
     savedTests,
     payments,
     adminUsers,
@@ -2388,6 +2479,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     createCustomQuiz,
     updateCustomQuiz,
     deleteCustomQuiz,
+    fetchCustomQuizById,
     updateTargetExam,
     updateUserProfile,
     seedCatalogToFirestore,

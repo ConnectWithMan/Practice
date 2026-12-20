@@ -78,6 +78,9 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
     user,
     signInWithGoogle,
     customQuizzes,
+    customQuizzesLoaded,
+    customQuizzesError,
+    fetchCustomQuizById,
     questions,
     hasQuestionAccess,
     getSeriesForExam,
@@ -89,10 +92,35 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
     showToast,
   } = useApp();
 
+  const [directFetchState, setDirectFetchState] = useState<{
+    checkedQuizId: string | null;
+    loading: boolean;
+    error: string | null;
+  }>({ checkedQuizId: null, loading: false, error: null });
+  const [retryToken, setRetryToken] = useState(0);
+
   const quiz = useMemo(
     () => customQuizzes.find((item) => item.id === quizId),
     [customQuizzes, quizId]
   );
+
+  // If the quiz isn't in the live list yet (e.g., direct page refresh or >100 quizzes), fetch it directly via getDoc
+  useEffect(() => {
+    if (!authReady || !user || quiz || !customQuizzesLoaded) return;
+    let active = true;
+    setDirectFetchState({ checkedQuizId: quizId, loading: true, error: null });
+    void fetchCustomQuizById(quizId).then(({ error }) => {
+      if (!active) return;
+      setDirectFetchState({
+        checkedQuizId: quizId,
+        loading: false,
+        error,
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, [authReady, user, quiz, quizId, customQuizzesLoaded, fetchCustomQuizById, retryToken]);
 
   const quizQuestions = useMemo(() => {
     if (!quiz) return [];
@@ -366,17 +394,54 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
     );
   }
 
+  if (
+    !quiz &&
+    (!customQuizzesLoaded ||
+      directFetchState.loading ||
+      directFetchState.checkedQuizId !== quizId)
+  ) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16">
+        <div className="fluent-card p-8 text-center space-y-3">
+          <div className="w-6 h-6 mx-auto rounded-full border-2 border-[#0F6CBD] border-t-transparent animate-spin" />
+          <p className="text-sm font-semibold text-[#242424] dark:text-white">
+            Loading your custom quiz...
+          </p>
+          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+            Syncing quiz questions and timer from your account.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!quiz) {
+    const loadError = directFetchState.error || customQuizzesError;
     return (
       <div className="max-w-lg mx-auto px-4 py-16">
         <div className="fluent-card p-8 text-center space-y-4">
           <h1 className="text-lg font-bold text-[#242424] dark:text-white">
-            Custom quiz not found
+            {loadError ? 'Unable to load custom quiz' : 'Custom quiz not found'}
           </h1>
           <p className="text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            This quiz may still be syncing or may have been deleted from your account.
+            {loadError
+              ? 'We hit a connection or permission error while loading this quiz from your account. Please retry.'
+              : 'This quiz may still be syncing or may have been deleted from your account.'}
           </p>
+          {loadError && (
+            <p className="text-[11px] font-mono text-[#C50F1F] dark:text-[#F1707B] break-words">
+              {loadError}
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => setRetryToken((prev) => prev + 1)}
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
             <button
               type="button"
               onClick={() => openQuizBuilder()}
@@ -386,10 +451,10 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
             </button>
             <button
               type="button"
-              onClick={() => navigate({ view: 'dashboard', tab: 'history' })}
+              onClick={() => navigate({ view: 'quizzes' })}
               className="fluent-btn-secondary h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Dashboard History
+              Custom Quizzes
             </button>
           </div>
         </div>
