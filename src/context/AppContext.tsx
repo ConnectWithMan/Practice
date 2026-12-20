@@ -65,6 +65,7 @@ import {
 import type {
   AdminSection,
   AppRoute,
+  CustomQuiz,
   Exam,
   ExamTest,
   PaymentRecord,
@@ -105,6 +106,7 @@ interface AppContextValue {
   tests: ExamTest[];
   questions: Question[];
   attempts: TestAttempt[];
+  customQuizzes: CustomQuiz[];
   savedTests: SavedTest[];
   payments: PaymentRecord[];
   adminUsers: UserProfile[];
@@ -135,6 +137,35 @@ interface AppContextValue {
     }
   ) => Promise<void>;
   saveOrUpdateAttempt: (attempt: TestAttempt, isNew: boolean) => Promise<TestAttempt>;
+  createCustomQuiz: (input: {
+    title: string;
+    examId: string;
+    subject: string;
+    chapter: string;
+    topic: string;
+    difficulty: 'All' | Question['difficulty'];
+    questionIds: string[];
+    durationMinutes: number;
+    maxScore: number;
+  }) => Promise<CustomQuiz | null>;
+  updateCustomQuiz: (
+    quizId: string,
+    updates: Pick<
+      CustomQuiz,
+      | 'status'
+      | 'answers'
+      | 'markedIds'
+      | 'questionTimes'
+      | 'elapsedSeconds'
+      | 'score'
+      | 'maxScore'
+      | 'correctCount'
+      | 'incorrectCount'
+      | 'unansweredCount'
+      | 'accuracy'
+    >
+  ) => Promise<void>;
+  deleteCustomQuiz: (quizId: string) => Promise<void>;
   updateTargetExam: (examId: string) => Promise<void>;
   updateUserProfile: (updates: {
     displayName: string;
@@ -182,6 +213,23 @@ interface AppContextValue {
   packageModal: { open: boolean; series?: TestSeries | null; test?: ExamTest | null };
   openPackageModal: (options?: { series?: TestSeries | null; test?: ExamTest | null }) => void;
   closePackageModal: () => void;
+  signInModal: { open: boolean; reason: string };
+  requireAuth: (reason?: string) => boolean;
+  closeSignInModal: () => void;
+  quizBuilderModal: {
+    open: boolean;
+    examId?: string;
+    subject?: string;
+    chapter?: string;
+    topic?: string;
+  };
+  openQuizBuilder: (defaults?: {
+    examId?: string;
+    subject?: string;
+    chapter?: string;
+    topic?: string;
+  }) => void;
+  closeQuizBuilder: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -236,18 +284,9 @@ function parsePathToRoute(input: string): AppRoute {
       slug: seg2 || (subject ? undefined : seg1),
     };
   }
-  if (head === 'notes') {
-    const seg1 = parts[1] ? decodeURIComponent(parts[1]) : undefined;
-    const seg2 = parts[2] ? decodeURIComponent(parts[2]) : undefined;
-    const subject = normalizeNoteSubject(seg1);
-    if (subject && !seg2) {
-      return { view: 'notes', subject };
-    }
-    return {
-      view: 'notes',
-      subject,
-      slug: seg2 || (subject ? undefined : seg1),
-    };
+  if (head === 'quizzes' || head === 'quiz') {
+    if (parts[1]) return { view: 'custom-quiz', quizId: safeDecodeSegment(parts[1]) };
+    return { view: 'quizzes' };
   }
   if (head === 'test' && parts[1]) {
     return {
@@ -324,6 +363,10 @@ export function serializeRouteToPath(route: AppRoute): string {
       if (route.slug) return `/notes/${encodeURIComponent(route.slug)}`;
       if (route.subject) return `/notes/${encodeURIComponent(route.subject.toLowerCase())}`;
       return '/notes';
+    case 'quizzes':
+      return '/quizzes';
+    case 'custom-quiz':
+      return `/quiz/${encodeURIComponent(route.quizId)}`;
     case 'test-runner':
       return route.resumeAttemptId
         ? `/test/${encodeURIComponent(route.testId)}/${encodeURIComponent(route.resumeAttemptId)}`
@@ -365,36 +408,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [dbQuestions, setDbQuestions] = useState<Question[]>([]);
 
   const [dbAttempts, setDbAttempts] = useState<TestAttempt[]>([]);
-  const [localAttempts, setLocalAttempts] = useState<TestAttempt[]>([]);
+  const [dbCustomQuizzes, setDbCustomQuizzes] = useState<CustomQuiz[]>([]);
   const [dbSavedTests, setDbSavedTests] = useState<SavedTest[]>([]);
-  const [localSavedTests, setLocalSavedTests] = useState<SavedTest[]>([]);
   const [dbPayments, setDbPayments] = useState<PaymentRecord[]>([]);
 
-  const [localNoteProgress, setLocalNoteProgress] = useState<{
-    completedChapterIds: string[];
-    bookmarkedFormulaKeys: string[];
-  }>(() => {
-    try {
-      const raw = localStorage.getItem('famral_note_progress_v1');
-      if (raw) {
-        const parsed = JSON.parse(raw) as {
-          completedChapterIds?: unknown;
-          bookmarkedFormulaKeys?: unknown;
-        };
-        return {
-          completedChapterIds: Array.isArray(parsed.completedChapterIds)
-            ? parsed.completedChapterIds.filter((x): x is string => typeof x === 'string').slice(0, 100)
-            : [],
-          bookmarkedFormulaKeys: Array.isArray(parsed.bookmarkedFormulaKeys)
-            ? parsed.bookmarkedFormulaKeys.filter((x): x is string => typeof x === 'string').slice(0, 200)
-            : [],
-        };
-      }
-    } catch {
-      // ignore localStorage read errors
-    }
-    return { completedChapterIds: [], bookmarkedFormulaKeys: [] };
-  });
   const [dbNoteProgress, setDbNoteProgress] = useState<{
     completedChapterIds: string[];
     bookmarkedFormulaKeys: string[];
@@ -410,6 +427,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     open: boolean;
     series?: TestSeries | null;
     test?: ExamTest | null;
+  }>({ open: false });
+  const [signInModal, setSignInModal] = useState<{ open: boolean; reason: string }>({
+    open: false,
+    reason: '',
+  });
+  const [quizBuilderModal, setQuizBuilderModal] = useState<{
+    open: boolean;
+    examId?: string;
+    subject?: string;
+    chapter?: string;
+    topic?: string;
   }>({ open: false });
   const [catalogVersion, setCatalogVersion] = useState(0);
   const sessionDeletedTestIdsRef = useRef<Set<string>>(new Set());
@@ -434,6 +462,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const closePackageModal = useCallback(() => {
     setPackageModal({ open: false, series: null, test: null });
+  }, []);
+
+  const closeSignInModal = useCallback(() => {
+    setSignInModal({ open: false, reason: '' });
+  }, []);
+
+  const closeQuizBuilder = useCallback(() => {
+    setQuizBuilderModal({ open: false });
   }, []);
 
   const showToast = useCallback(
@@ -662,6 +698,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!authReady || !userUid) {
       setDbAttempts([]);
+      setDbCustomQuizzes([]);
       setDbSavedTests([]);
       setDbPayments([]);
       return;
@@ -673,6 +710,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDbAttempts(snap.docs.map((d) => ({ ...(d.data() as TestAttempt), id: d.id })));
       },
       (err) => handleFirestoreError(err, OperationType.LIST, 'attempts')
+    );
+
+    const unsubCustomQuizzes = onSnapshot(
+      query(collection(db, 'customQuizzes'), where('userId', '==', userUid), limit(100)),
+      (snap) => {
+        setDbCustomQuizzes(snap.docs.map((d) => ({ ...(d.data() as CustomQuiz), id: d.id })));
+      },
+      (err) => handleFirestoreError(err, OperationType.LIST, 'customQuizzes')
     );
 
     const unsubSaved = onSnapshot(
@@ -693,6 +738,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       unsubAttempts();
+      unsubCustomQuizzes();
       unsubSaved();
       unsubPayments();
     };
@@ -730,28 +776,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           });
         } else {
           noteProgressDocExistsRef.current = false;
-          // Seed initial Firestore doc if guest already completed or bookmarked items locally
-          if (
-            localNoteProgress.completedChapterIds.length > 0 ||
-            localNoteProgress.bookmarkedFormulaKeys.length > 0
-          ) {
-            const initialCompleted = localNoteProgress.completedChapterIds.slice(0, 100);
-            const initialBookmarked = localNoteProgress.bookmarkedFormulaKeys.slice(0, 200);
-            setDbNoteProgress({
-              completedChapterIds: initialCompleted,
-              bookmarkedFormulaKeys: initialBookmarked,
-            });
-            await setDoc(ref, {
-              userId: userUid,
-              completedChapterIds: initialCompleted,
-              bookmarkedFormulaKeys: initialBookmarked,
-              createdAt: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            });
-            noteProgressDocExistsRef.current = true;
-          } else {
-            setDbNoteProgress({ completedChapterIds: [], bookmarkedFormulaKeys: [] });
-          }
+          setDbNoteProgress({ completedChapterIds: [], bookmarkedFormulaKeys: [] });
         }
       } catch (err) {
         if (!cancelled) {
@@ -1150,8 +1175,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [dbQuestions]);
 
   const attempts = useMemo(() => {
-    const merged = user ? dbAttempts : localAttempts;
-    return [...merged].sort((a, b) => {
+    if (!user) return [];
+    return [...dbAttempts].sort((a, b) => {
       const aTime =
         typeof a.updatedAt === 'object' && a.updatedAt !== null && 'seconds' in a.updatedAt
           ? (a.updatedAt as { seconds: number }).seconds
@@ -1162,15 +1187,61 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           : new Date(String(b.updatedAt || 0)).getTime() / 1000;
       return bTime - aTime;
     });
-  }, [user, dbAttempts, localAttempts]);
+  }, [user, dbAttempts]);
 
-  const savedTests = user ? dbSavedTests : localSavedTests;
+  const customQuizzes = useMemo(() => {
+    if (!user) return [];
+    return [...dbCustomQuizzes].sort((a, b) => {
+      const aTime =
+        typeof a.updatedAt === 'object' && a.updatedAt !== null && 'seconds' in a.updatedAt
+          ? (a.updatedAt as { seconds: number }).seconds
+          : new Date(String(a.updatedAt || 0)).getTime() / 1000;
+      const bTime =
+        typeof b.updatedAt === 'object' && b.updatedAt !== null && 'seconds' in b.updatedAt
+          ? (b.updatedAt as { seconds: number }).seconds
+          : new Date(String(b.updatedAt || 0)).getTime() / 1000;
+      return bTime - aTime;
+    });
+  }, [user, dbCustomQuizzes]);
+
+  const savedTests = useMemo(() => (user ? dbSavedTests : []), [user, dbSavedTests]);
   const payments = useMemo(() => (user ? dbPayments : []), [user, dbPayments]);
+
+  const requireAuth = useCallback(
+    (reason = 'save your progress, attempts, and bookmarks to your account') => {
+      if (user) {
+        return true;
+      }
+      setSignInModal({ open: true, reason });
+      return false;
+    },
+    [user]
+  );
+
+  const openQuizBuilder = useCallback(
+    (defaults?: {
+      examId?: string;
+      subject?: string;
+      chapter?: string;
+      topic?: string;
+    }) => {
+      if (!requireAuth('build and save a custom timed chapter quiz')) return;
+      setQuizBuilderModal({
+        open: true,
+        examId: defaults?.examId,
+        subject: defaults?.subject,
+        chapter: defaults?.chapter,
+        topic: defaults?.topic,
+      });
+    },
+    [requireAuth]
+  );
 
   const signInWithGoogle = useCallback(async () => {
     try {
       await signInWithPopup(auth, googleProvider);
       trackAnalyticsEvent('login', { method: 'google' });
+      setSignInModal({ open: false, reason: '' });
       showToast('Signed in successfully.', 'success');
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Sign-in cancelled.';
@@ -1293,9 +1364,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [freeSampleQuestionIds, hasTestAccess, isSeriesEnrolled, isSuspended, testSeries, tests]
   );
 
-  const activeNoteProgress = user && dbNoteProgress ? dbNoteProgress : localNoteProgress;
-  const completedChapterIds = activeNoteProgress.completedChapterIds;
-  const bookmarkedFormulaKeys = activeNoteProgress.bookmarkedFormulaKeys;
+  const completedChapterIds = useMemo(
+    () => (user && dbNoteProgress ? dbNoteProgress.completedChapterIds : []),
+    [user, dbNoteProgress]
+  );
+  const bookmarkedFormulaKeys = useMemo(
+    () => (user && dbNoteProgress ? dbNoteProgress.bookmarkedFormulaKeys : []),
+    [user, dbNoteProgress]
+  );
 
   const isChapterCompleted = useCallback(
     (noteId: string) => completedChapterIds.includes(noteId),
@@ -1308,7 +1384,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const persistNoteProgress = useCallback(
-    async (nextCompleted: string[], nextBookmarked: string[]) => {
+    async (nextCompleted: string[], nextBookmarked: string[]): Promise<boolean> => {
+      if (!requireAuth('save your chapter progress and formula bookmarks to your account')) {
+        return false;
+      }
       const clampedCompleted = Array.from(new Set(nextCompleted))
         .map((id) => clampString(id, 100))
         .filter(Boolean)
@@ -1318,30 +1397,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         .filter(Boolean)
         .slice(0, 200);
 
-      if (!user) {
-        const nextLocal = {
-          completedChapterIds: clampedCompleted,
-          bookmarkedFormulaKeys: clampedBookmarked,
-        };
-        setLocalNoteProgress(nextLocal);
-        try {
-          localStorage.setItem('famral_note_progress_v1', JSON.stringify(nextLocal));
-        } catch {
-          // ignore localStorage quota errors
-        }
-        return;
-      }
-
       setDbNoteProgress({
         completedChapterIds: clampedCompleted,
         bookmarkedFormulaKeys: clampedBookmarked,
       });
 
-      const ref = doc(db, 'noteProgress', user.uid);
+      const ref = doc(db, 'noteProgress', user!.uid);
       try {
         if (!noteProgressDocExistsRef.current) {
           await setDoc(ref, {
-            userId: user.uid,
+            userId: user!.uid,
             completedChapterIds: clampedCompleted,
             bookmarkedFormulaKeys: clampedBookmarked,
             createdAt: serverTimestamp(),
@@ -1355,73 +1420,61 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updatedAt: serverTimestamp(),
           });
         }
+        return true;
       } catch (err) {
         handleFirestoreError(
           err,
           noteProgressDocExistsRef.current ? OperationType.UPDATE : OperationType.CREATE,
-          `noteProgress/${user.uid}`
+          `noteProgress/${user!.uid}`
         );
         showToast('Unable to sync notes progress right now.', 'error');
+        return false;
       }
     },
-    [showToast, user]
+    [requireAuth, showToast, user]
   );
 
   const toggleChapterCompleted = useCallback(
     async (noteId: string) => {
+      if (!requireAuth('mark chapters completed and track your revision progress')) return;
       const alreadyDone = completedChapterIds.includes(noteId);
       const nextCompleted = alreadyDone
         ? completedChapterIds.filter((id) => id !== noteId)
         : [...completedChapterIds, noteId];
-      await persistNoteProgress(nextCompleted, bookmarkedFormulaKeys);
-      showToast(
-        alreadyDone ? 'Marked chapter as in progress.' : 'Chapter marked completed.',
-        alreadyDone ? 'info' : 'success'
-      );
+      const ok = await persistNoteProgress(nextCompleted, bookmarkedFormulaKeys);
+      if (ok) {
+        showToast(
+          alreadyDone ? 'Marked chapter as in progress.' : 'Chapter marked completed.',
+          alreadyDone ? 'info' : 'success'
+        );
+      }
     },
-    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, showToast]
+    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, requireAuth, showToast]
   );
 
   const toggleFormulaBookmark = useCallback(
     async (bookmarkKey: string) => {
+      if (!requireAuth('bookmark formulas to your account')) return;
       const alreadySaved = bookmarkedFormulaKeys.includes(bookmarkKey);
       const nextBookmarked = alreadySaved
         ? bookmarkedFormulaKeys.filter((k) => k !== bookmarkKey)
         : [...bookmarkedFormulaKeys, bookmarkKey];
-      await persistNoteProgress(completedChapterIds, nextBookmarked);
-      showToast(
-        alreadySaved ? 'Removed formula bookmark.' : 'Formula saved to bookmarks.',
-        alreadySaved ? 'info' : 'success'
-      );
+      const ok = await persistNoteProgress(completedChapterIds, nextBookmarked);
+      if (ok) {
+        showToast(
+          alreadySaved ? 'Removed formula bookmark.' : 'Formula saved to your account.',
+          alreadySaved ? 'info' : 'success'
+        );
+      }
     },
-    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, showToast]
+    [bookmarkedFormulaKeys, completedChapterIds, persistNoteProgress, requireAuth, showToast]
   );
 
   const toggleSaveTest = useCallback(
     async (test: ExamTest) => {
+      if (!requireAuth('save tests to your Student Dashboard')) return;
       const existingSave = savedTests.find((s) => s.testId === test.id);
-      if (!user) {
-        if (existingSave) {
-          setLocalSavedTests((prev) => prev.filter((s) => s.testId !== test.id));
-          showToast('Removed from saved tests.', 'info');
-        } else {
-          setLocalSavedTests((prev) => [
-            {
-              id: `local-save-${test.id}`,
-              userId: 'guest',
-              testId: test.id,
-              examId: test.examId,
-              testTitle: test.title,
-              createdAt: new Date().toISOString(),
-            },
-            ...prev,
-          ]);
-          showToast('Test saved for this session. Sign in to sync across devices.', 'success');
-        }
-        return;
-      }
-
-      const saveDocId = sanitizeId(`${user.uid}_${test.id}`, 'save');
+      const saveDocId = sanitizeId(`${user!.uid}_${test.id}`, 'save');
       const saveRef = doc(db, 'savedTests', saveDocId);
       try {
         if (existingSave) {
@@ -1429,7 +1482,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           showToast('Removed from saved tests.', 'info');
         } else {
           await setDoc(saveRef, {
-            userId: user.uid,
+            userId: user!.uid,
             testId: test.id,
             examId: test.examId,
             testTitle: clampString(test.title, 180),
@@ -1442,7 +1495,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast('Could not update saved test.', 'error');
       }
     },
-    [savedTests, user, showToast]
+    [requireAuth, savedTests, user, showToast]
   );
 
   const enrollInSeries = useCallback(
@@ -1547,26 +1600,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         showToast('Please purchase the corresponding Test Series to attempt this test.', 'error');
         throw new Error('Test series purchase required before attempting test.');
       }
-      if (!user) {
-        const localAttempt: TestAttempt = {
-          ...attempt,
-          id: attempt.id || `local-att-${Date.now()}`,
-          userId: 'guest',
-          createdAt: attempt.createdAt || new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-        setLocalAttempts((prev) => {
-          const exists = prev.some((a) => a.id === localAttempt.id);
-          if (exists) {
-            return prev.map((a) => (a.id === localAttempt.id ? localAttempt : a));
-          }
-          return [localAttempt, ...prev];
-        });
-        return localAttempt;
+      if (!requireAuth('start a test and save your attempt directly to your account')) {
+        throw new Error('Sign in required before attempting test.');
       }
-
       const attemptId = sanitizeId(
-        attempt.id || `att_${user.uid.slice(0, 8)}_${Date.now()}`,
+        attempt.id || `att_${user!.uid.slice(0, 8)}_${Date.now()}`,
         'att'
       );
       const ref = doc(db, 'attempts', attemptId);
@@ -1585,7 +1623,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       try {
         if (isNew) {
           await setDoc(ref, {
-            userId: user.uid,
+            userId: user!.uid,
             testId: attempt.testId,
             examId: attempt.examId,
             testTitle: clampString(attempt.testTitle, 180),
@@ -1624,7 +1662,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             updatedAt: serverTimestamp(),
           });
         }
-        return { ...attempt, id: attemptId, userId: user.uid };
+        return { ...attempt, id: attemptId, userId: user!.uid };
       } catch (err) {
         handleFirestoreError(
           err,
@@ -1634,7 +1672,179 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         throw err;
       }
     },
-    [user, tests, hasTestAccess, showToast]
+    [user, tests, hasTestAccess, isSuspended, requireAuth, showToast]
+  );
+
+  const createCustomQuiz = useCallback(
+    async (input: {
+      title: string;
+      examId: string;
+      subject: string;
+      chapter: string;
+      topic: string;
+      difficulty: 'All' | Question['difficulty'];
+      questionIds: string[];
+      durationMinutes: number;
+      maxScore: number;
+    }): Promise<CustomQuiz | null> => {
+      if (!requireAuth('build and save a custom timed chapter quiz')) return null;
+      if (isSuspended) {
+        showToast('Your account is suspended. Please contact support.', 'error');
+        return null;
+      }
+      const cleanIds = Array.from(new Set(input.questionIds))
+        .map((id) => clampString(id, 128))
+        .filter(Boolean)
+        .slice(0, 50);
+      if (cleanIds.length === 0) {
+        showToast('Select at least 1 matching question to start a quiz.', 'error');
+        return null;
+      }
+
+      const quizId = sanitizeId(`quiz_${user!.uid.slice(0, 8)}_${Date.now()}`, 'quiz');
+      const durationMinutes = Math.min(180, Math.max(1, Math.round(input.durationMinutes)));
+      const maxScore = Math.min(500, Math.max(1, Math.round(input.maxScore)));
+      const safeTitle = clampString(input.title.trim() || 'Custom Timed Quiz', 160);
+      const safeExamId = clampString(input.examId || 'all', 128);
+      const safeSubject = clampString(input.subject || 'All', 100);
+      const safeChapter = clampString(input.chapter || 'All', 120);
+      const safeTopic = clampString(input.topic || 'All', 120);
+
+      const ref = doc(db, 'customQuizzes', quizId);
+      try {
+        await setDoc(ref, {
+          id: quizId,
+          userId: user!.uid,
+          title: safeTitle,
+          examId: safeExamId,
+          subject: safeSubject,
+          chapter: safeChapter,
+          topic: safeTopic,
+          difficulty: input.difficulty,
+          questionIds: cleanIds,
+          durationMinutes,
+          status: 'in_progress',
+          answers: {},
+          markedIds: [],
+          questionTimes: {},
+          elapsedSeconds: 0,
+          score: 0,
+          maxScore,
+          correctCount: 0,
+          incorrectCount: 0,
+          unansweredCount: cleanIds.length,
+          accuracy: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+        return {
+          id: quizId,
+          userId: user!.uid,
+          title: safeTitle,
+          examId: safeExamId,
+          subject: safeSubject,
+          chapter: safeChapter,
+          topic: safeTopic,
+          difficulty: input.difficulty,
+          questionIds: cleanIds,
+          durationMinutes,
+          status: 'in_progress',
+          answers: {},
+          markedIds: [],
+          questionTimes: {},
+          elapsedSeconds: 0,
+          score: 0,
+          maxScore,
+          correctCount: 0,
+          incorrectCount: 0,
+          unansweredCount: cleanIds.length,
+          accuracy: 0,
+        };
+      } catch (err) {
+        handleFirestoreError(err, OperationType.CREATE, `customQuizzes/${quizId}`);
+        showToast('Unable to create custom quiz right now.', 'error');
+        return null;
+      }
+    },
+    [isSuspended, requireAuth, showToast, user]
+  );
+
+  const updateCustomQuiz = useCallback(
+    async (
+      quizId: string,
+      updates: Pick<
+        CustomQuiz,
+        | 'status'
+        | 'answers'
+        | 'markedIds'
+        | 'questionTimes'
+        | 'elapsedSeconds'
+        | 'score'
+        | 'maxScore'
+        | 'correctCount'
+        | 'incorrectCount'
+        | 'unansweredCount'
+        | 'accuracy'
+      >
+    ) => {
+      if (!requireAuth('save your quiz progress to your account')) return;
+      if (isSuspended) {
+        showToast('Your account is suspended. Please contact support.', 'error');
+        return;
+      }
+      const sanitizedAnswers: Record<string, number | string> = {};
+      Object.entries(updates.answers)
+        .slice(0, 60)
+        .forEach(([k, v]) => {
+          if (typeof v === 'number' && v >= 0 && v <= 3) sanitizedAnswers[k] = v;
+          else if (typeof v === 'string' && v.trim().length > 0) {
+            sanitizedAnswers[k] = clampString(v.trim(), 40);
+          }
+        });
+      const sanitizedTimes: Record<string, number> = {};
+      Object.entries(updates.questionTimes)
+        .slice(0, 60)
+        .forEach(([k, v]) => {
+          if (typeof v === 'number' && v >= 0) sanitizedTimes[k] = Math.round(v);
+        });
+
+      const safeQuizId = sanitizeId(quizId, 'quiz');
+      try {
+        await updateDoc(doc(db, 'customQuizzes', safeQuizId), {
+          status: updates.status,
+          answers: sanitizedAnswers,
+          markedIds: updates.markedIds.slice(0, 60),
+          questionTimes: sanitizedTimes,
+          elapsedSeconds: Math.min(21600, Math.max(0, Math.round(updates.elapsedSeconds))),
+          score: Math.min(500, Math.max(-200, Number(updates.score.toFixed(2)))),
+          maxScore: Math.min(500, Math.max(1, updates.maxScore)),
+          correctCount: Math.min(60, Math.max(0, Math.round(updates.correctCount))),
+          incorrectCount: Math.min(60, Math.max(0, Math.round(updates.incorrectCount))),
+          unansweredCount: Math.min(60, Math.max(0, Math.round(updates.unansweredCount))),
+          accuracy: Math.min(100, Math.max(0, Number(updates.accuracy.toFixed(1)))),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `customQuizzes/${safeQuizId}`);
+        throw err;
+      }
+    },
+    [isSuspended, requireAuth, showToast]
+  );
+
+  const deleteCustomQuiz = useCallback(
+    async (quizId: string) => {
+      if (!requireAuth('delete a saved quiz')) return;
+      const safeQuizId = sanitizeId(quizId, 'quiz');
+      try {
+        await deleteDoc(doc(db, 'customQuizzes', safeQuizId));
+        showToast('Custom quiz deleted.', 'info');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `customQuizzes/${safeQuizId}`);
+        showToast('Could not delete custom quiz.', 'error');
+      }
+    },
+    [requireAuth, showToast]
   );
 
   const updateTargetExam = useCallback(
@@ -2153,6 +2363,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     tests,
     questions,
     attempts,
+    customQuizzes,
     savedTests,
     payments,
     adminUsers,
@@ -2174,6 +2385,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toggleSaveTest,
     enrollInSeries,
     saveOrUpdateAttempt,
+    createCustomQuiz,
+    updateCustomQuiz,
+    deleteCustomQuiz,
     updateTargetExam,
     updateUserProfile,
     seedCatalogToFirestore,
@@ -2197,6 +2411,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     packageModal,
     openPackageModal,
     closePackageModal,
+    signInModal,
+    requireAuth,
+    closeSignInModal,
+    quizBuilderModal,
+    openQuizBuilder,
+    closeQuizBuilder,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

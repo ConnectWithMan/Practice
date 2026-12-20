@@ -211,35 +211,20 @@ export function useDocumentSeo() {
         }
         break;
       }
-      case 'notes': {
-        const matchedNote = route.slug
-          ? JEE_CHAPTER_NOTES.find(
-              (n) => n.slug === route.slug || n.chapterSlug === route.slug || n.id === route.slug
-            )
-          : undefined;
-        if (matchedNote) {
-          title = `${matchedNote.notesTitle} — ${SITE_NAME}`;
-          description = matchedNote.notesDescription.slice(0, 160);
-          breadcrumbs.push({ name: 'Study Notes', item: `${baseUrl}#/notes` });
-          breadcrumbs.push({
-            name: `${matchedNote.number}. ${matchedNote.title}`,
-            item: `${baseUrl}#/notes/${encodeURIComponent(matchedNote.slug)}`,
-          });
-          pageEntity = {
-            '@type': 'LearningResource',
-            name: matchedNote.notesTitle,
-            description: matchedNote.notesDescription,
-            educationalLevel: 'JEE Main & JEE Advanced',
-            teaches: matchedNote.topics,
-            isAccessibleForFree: true,
-            inLanguage: 'en-IN',
-          };
-        } else {
-          title = 'JEE Physics, Chemistry & Mathematics Study Notes (63 Chapters) — Famral Practice';
-          description =
-            'Browse free chapter-wise JEE Main & Advanced study notes across all 63 Physics, Chemistry, and Mathematics chapters with formulas, tables, and practice prompts.';
-          breadcrumbs.push({ name: 'Study Notes', item: `${baseUrl}#/notes` });
-        }
+      case 'quizzes': {
+        title = 'Custom Timed Quizzes — Famral Practice';
+        description =
+          'Build and attempt custom timed chapter or topic quizzes across Physics, Chemistry, and Mathematics with instant solutions and account-synced analytics.';
+        breadcrumbs.push({ name: 'Custom Quizzes', item: `${origin}/quizzes` });
+        break;
+      }
+      case 'custom-quiz': {
+        title = 'Custom Timed Quiz — Famral Practice';
+        description =
+          'Attempt your custom timed chapter or topic quiz with instant solutions and account-synced scoring on Famral Practice.';
+        robots = 'noindex, nofollow';
+        breadcrumbs.push({ name: 'Question Bank', item: `${origin}/practice` });
+        breadcrumbs.push({ name: 'Custom Timed Quiz', item: canonicalUrl });
         break;
       }
       case 'test-runner': {

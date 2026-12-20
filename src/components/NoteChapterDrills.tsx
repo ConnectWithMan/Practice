@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Lock,
   RotateCcw,
+  Timer,
   XCircle,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -34,6 +35,8 @@ export function NoteChapterDrills({ note }: NoteChapterDrillsProps) {
     hasQuestionAccess,
     getSeriesForExam,
     openPackageModal,
+    requireAuth,
+    openQuizBuilder,
     navigate,
   } = useApp();
 
@@ -109,6 +112,19 @@ export function NoteChapterDrills({ note }: NoteChapterDrillsProps) {
               </span>
             </button>
           )}
+          <button
+            type="button"
+            onClick={() =>
+              openQuizBuilder({
+                subject: note.subject,
+                chapter: bestBankChapter,
+              })
+            }
+            className="fluent-btn-primary h-8 px-3 text-xs inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Timer className="w-3.5 h-3.5" />
+            <span>Timed Quiz</span>
+          </button>
           <button
             type="button"
             onClick={handleOpenBank}
@@ -285,7 +301,10 @@ export function NoteChapterDrills({ note }: NoteChapterDrillsProps) {
                     <button
                       type="button"
                       disabled={!isQuestionAnswered(selected)}
-                      onClick={() => setCheckedIds((prev) => ({ ...prev, [q.id]: true }))}
+                      onClick={() => {
+                        if (!requireAuth('check answers and track your chapter drill')) return;
+                        setCheckedIds((prev) => ({ ...prev, [q.id]: true }));
+                      }}
                       className="fluent-btn-primary h-8 px-3.5 text-xs disabled:opacity-45 whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Check Answer

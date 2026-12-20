@@ -19,6 +19,7 @@ import {
   Search,
   Shield,
   Sun,
+  Timer,
   User,
   X,
 } from 'lucide-react';
@@ -123,6 +124,12 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           activeViews: ['practice'],
         },
         {
+          label: 'Custom Quizzes',
+          icon: Timer,
+          target: { view: 'quizzes' },
+          activeViews: ['quizzes', 'custom-quiz'],
+        },
+        {
           label: 'Study Notes',
           icon: NotebookText,
           target: { view: 'notes' },
@@ -197,6 +204,9 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         crumbs.push({ label: 'Study Notes' });
         break;
       }
+      case 'quizzes':
+        crumbs.push({ label: 'Custom Quizzes' });
+        break;
       case 'dashboard':
         crumbs.push({ label: 'My Dashboard' });
         break;
@@ -858,6 +868,13 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
               className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
             >
               Question Bank
+            </button>
+            <button
+              type="button"
+              onClick={() => handleNav({ view: 'quizzes' })}
+              className="hover:text-[#0F6CBD] dark:hover:text-[#479EF5] cursor-pointer"
+            >
+              Quizzes
             </button>
             <button
               type="button"

@@ -130,6 +130,10 @@ export function getRouteAnalyticsPath(route: AppRoute): string {
       if (route.slug) return `/notes/${encodeURIComponent(route.slug)}`;
       if (route.subject) return `/notes/${encodeURIComponent(route.subject.toLowerCase())}`;
       return '/notes';
+    case 'quizzes':
+      return '/quizzes';
+    case 'custom-quiz':
+      return `/quiz/${encodeURIComponent(route.quizId)}`;
     case 'test-runner':
       return `/test/${encodeURIComponent(route.testId)}`;
     case 'mock-paper':

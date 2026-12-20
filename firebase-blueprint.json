@@ -755,6 +755,151 @@
         }
       },
       "required": ["userId", "completedChapterIds", "bookmarkedFormulaKeys", "createdAt", "updatedAt"]
+    },
+    "CustomQuiz": {
+      "title": "CustomQuiz",
+      "description": "User-built custom timed chapter/topic practice quiz persisted directly to the student account.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["All", "Easy", "Moderate", "Challenging"]
+        },
+        "questionIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed"]
+        },
+        "answers": {
+          "type": "object"
+        },
+        "markedIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "questionTimes": {
+          "type": "object"
+        },
+        "elapsedSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 21600
+        },
+        "score": {
+          "type": "number",
+          "minimum": -200,
+          "maximum": 500
+        },
+        "maxScore": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "correctCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "incorrectCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "unansweredCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "accuracy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "title",
+        "examId",
+        "subject",
+        "chapter",
+        "topic",
+        "difficulty",
+        "questionIds",
+        "durationMinutes",
+        "status",
+        "answers",
+        "markedIds",
+        "questionTimes",
+        "elapsedSeconds",
+        "score",
+        "maxScore",
+        "correctCount",
+        "incorrectCount",
+        "unansweredCount",
+        "accuracy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -805,6 +950,10 @@
     "/payments/{paymentId}": {
       "schema": { "$ref": "#/entities/PaymentRecord" },
       "description": "Test series enrollment and payment transactions."
+    },
+    "/customQuizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/CustomQuiz" },
+      "description": "Student custom timed chapter and topic quizzes isolated per owner."
     }
   }
 }

@@ -61,6 +61,58 @@ export interface QuestionTimingPoint {
   seconds: number;
 }
 
+export interface DifficultyPerformanceMetric {
+  difficulty: string;
+  total: number;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  attempted: number;
+  accuracy: number;
+  score: number;
+  maxScore: number;
+  avgTimeSec: number;
+}
+
+export interface QuestionTypePerformanceMetric {
+  typeKey: string;
+  label: string;
+  total: number;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  attempted: number;
+  accuracy: number;
+  score: number;
+  maxScore: number;
+  avgTimeSec: number;
+}
+
+export interface CumulativeScorePoint {
+  index: number;
+  label: string;
+  subject: string;
+  chapter: string;
+  outcome: QuestionOutcome;
+  marksAwarded: number;
+  runningScore: number;
+  maxPossibleSoFar: number;
+}
+
+export interface TimeBucketMetric {
+  bucket: string;
+  correct: number;
+  incorrect: number;
+  unanswered: number;
+  total: number;
+}
+
+export interface MasteryDistributionSlice {
+  name: ChapterMasteryStatus;
+  value: number;
+  color: string;
+}
+
 export interface AttemptPerformanceAnalysis {
   summary: {
     netScore: number;
@@ -87,6 +139,11 @@ export interface AttemptPerformanceAnalysis {
   weakChapters: ChapterPerformanceMetric[];
   strongChapters: ChapterPerformanceMetric[];
   questionTimings: QuestionTimingPoint[];
+  difficultyBreakdown: DifficultyPerformanceMetric[];
+  questionTypeBreakdown: QuestionTypePerformanceMetric[];
+  cumulativeScoreCurve: CumulativeScorePoint[];
+  timeBuckets: TimeBucketMetric[];
+  masteryDistribution: MasteryDistributionSlice[];
 }
 
 export interface AttemptProgressPoint {
@@ -134,6 +191,10 @@ export interface OverallPerformanceAnalysis {
     avgSkippedSec: number;
     wastedTimeSec: number;
   };
+  difficultyBreakdown: DifficultyPerformanceMetric[];
+  questionTypeBreakdown: QuestionTypePerformanceMetric[];
+  timeBuckets: TimeBucketMetric[];
+  masteryDistribution: MasteryDistributionSlice[];
 }
 
 export function formatSecondsShort(seconds: number): string {
@@ -172,6 +233,167 @@ function formatShortDate(ts: unknown): string {
   return new Date(ms).toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
+  });
+}
+
+const DIFFICULTY_ORDER = ['Easy', 'Moderate', 'Challenging'];
+
+function getQuestionTypeInfo(q: Question): { key: string; label: string } {
+  if (q.questionType === 'multi_mcq') return { key: 'multi_mcq', label: 'Multi-Correct' };
+  if (q.questionType === 'numerical') return { key: 'numerical', label: 'Numerical' };
+  return { key: 'mcq', label: 'Single MCQ' };
+}
+
+function getTimeBucketLabel(seconds: number): string {
+  if (seconds < 30) return '0–30s';
+  if (seconds < 60) return '30–60s';
+  if (seconds < 120) return '1–2m';
+  if (seconds < 180) return '2–3m';
+  return '3m+';
+}
+
+const TIME_BUCKET_ORDER = ['0–30s', '30–60s', '1–2m', '2–3m', '3m+'];
+
+function buildMasteryDistribution(chapters: ChapterPerformanceMetric[]): MasteryDistributionSlice[] {
+  const counts: Record<ChapterMasteryStatus, number> = {
+    Strong: 0,
+    Developing: 0,
+    Weak: 0,
+    Unattempted: 0,
+  };
+  for (const ch of chapters) {
+    counts[ch.status] += 1;
+  }
+  const palette: Record<ChapterMasteryStatus, string> = {
+    Strong: '#107C10',
+    Developing: '#BC4B09',
+    Weak: '#C50F1F',
+    Unattempted: '#9CA3AF',
+  };
+  return (['Strong', 'Developing', 'Weak', 'Unattempted'] as ChapterMasteryStatus[])
+    .map((name) => ({ name, value: counts[name], color: palette[name] }))
+    .filter((s) => s.value > 0);
+}
+
+function createEmptyTimeBuckets(): Map<string, TimeBucketMetric> {
+  const map = new Map<string, TimeBucketMetric>();
+  for (const bucket of TIME_BUCKET_ORDER) {
+    map.set(bucket, { bucket, correct: 0, incorrect: 0, unanswered: 0, total: 0 });
+  }
+  return map;
+}
+
+function finalizeDifficultyMap(
+  map: Map<
+    string,
+    {
+      difficulty: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >
+): DifficultyPerformanceMetric[] {
+  return Array.from(map.values())
+    .map((d) => {
+      const attempted = d.correct + d.incorrect;
+      return {
+        difficulty: d.difficulty,
+        total: d.total,
+        correct: d.correct,
+        incorrect: d.incorrect,
+        unanswered: d.unanswered,
+        attempted,
+        accuracy: attempted > 0 ? Math.round((d.correct / attempted) * 100) : 0,
+        score: Number(d.score.toFixed(2)),
+        maxScore: d.maxScore,
+        avgTimeSec: d.total > 0 ? Math.round(d.totalTimeSec / d.total) : 0,
+      };
+    })
+    .sort((a, b) => {
+      const ai = DIFFICULTY_ORDER.indexOf(a.difficulty);
+      const bi = DIFFICULTY_ORDER.indexOf(b.difficulty);
+      return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi);
+    });
+}
+
+function finalizeQuestionTypeMap(
+  map: Map<
+    string,
+    {
+      typeKey: string;
+      label: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >
+): QuestionTypePerformanceMetric[] {
+  const order = ['mcq', 'multi_mcq', 'numerical'];
+  return Array.from(map.values())
+    .map((t) => {
+      const attempted = t.correct + t.incorrect;
+      return {
+        typeKey: t.typeKey,
+        label: t.label,
+        total: t.total,
+        correct: t.correct,
+        incorrect: t.incorrect,
+        unanswered: t.unanswered,
+        attempted,
+        accuracy: attempted > 0 ? Math.round((t.correct / attempted) * 100) : 0,
+        score: Number(t.score.toFixed(2)),
+        maxScore: t.maxScore,
+        avgTimeSec: t.total > 0 ? Math.round(t.totalTimeSec / t.total) : 0,
+      };
+    })
+    .sort((a, b) => order.indexOf(a.typeKey) - order.indexOf(b.typeKey));
+}
+
+export function buildCumulativeScoreCurve(
+  orderedQuestions: Question[],
+  answers: Record<string, number | string>
+): CumulativeScorePoint[] {
+  let running = 0;
+  let maxSoFar = 0;
+  return orderedQuestions.map((q, idx) => {
+    const pos = getQuestionPositiveMarks(q);
+    const neg = getQuestionNegativeMarks(q);
+    maxSoFar += pos;
+    const chosen = answers[q.id];
+    let outcome: QuestionOutcome = 'unanswered';
+    let marksAwarded = 0;
+    if (q.isDropped) {
+      outcome = 'correct';
+      marksAwarded = pos;
+    } else if (isQuestionAnswered(chosen)) {
+      if (isAnswerCorrect(q, chosen)) {
+        outcome = 'correct';
+        marksAwarded = pos;
+      } else {
+        outcome = 'incorrect';
+        marksAwarded = -neg;
+      }
+    }
+    running = Number((running + marksAwarded).toFixed(2));
+    return {
+      index: idx + 1,
+      label: `Q${idx + 1}`,
+      subject: q.subject || q.section || 'General',
+      chapter: q.chapter || 'General Concepts',
+      outcome,
+      marksAwarded,
+      runningScore: running,
+      maxPossibleSoFar: maxSoFar,
+    };
   });
 }
 
@@ -226,6 +448,36 @@ export function analyzeAttemptPerformance(
   >();
 
   const questionTimings: QuestionTimingPoint[] = [];
+  const cumulativeScoreCurve: CumulativeScorePoint[] = [];
+  let runningCumulativeScore = 0;
+  const difficultyMap = new Map<
+    string,
+    {
+      difficulty: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >();
+  const questionTypeMap = new Map<
+    string,
+    {
+      typeKey: string;
+      label: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >();
+  const timeBucketMap = createEmptyTimeBuckets();
 
   testQuestions.forEach((q, idx) => {
     const pos = getQuestionPositiveMarks(q, test);
@@ -340,6 +592,68 @@ export function analyzeAttemptPerformance(
       marksAwarded,
       seconds: timeSec,
     });
+
+    runningCumulativeScore = Number((runningCumulativeScore + marksAwarded).toFixed(2));
+    cumulativeScoreCurve.push({
+      index: idx + 1,
+      label: `Q${idx + 1}`,
+      subject: subjKey,
+      chapter: chapName,
+      outcome,
+      marksAwarded,
+      runningScore: runningCumulativeScore,
+      maxPossibleSoFar: computedMaxScore,
+    });
+
+    const diffKey = q.difficulty || 'Moderate';
+    const dRow = difficultyMap.get(diffKey) || {
+      difficulty: diffKey,
+      total: 0,
+      correct: 0,
+      incorrect: 0,
+      unanswered: 0,
+      score: 0,
+      maxScore: 0,
+      totalTimeSec: 0,
+    };
+    dRow.total += 1;
+    dRow.score += marksAwarded;
+    dRow.maxScore += pos;
+    dRow.totalTimeSec += timeSec;
+    if (outcome === 'correct') dRow.correct += 1;
+    else if (outcome === 'incorrect') dRow.incorrect += 1;
+    else dRow.unanswered += 1;
+    difficultyMap.set(diffKey, dRow);
+
+    const qtInfo = getQuestionTypeInfo(q);
+    const tRow = questionTypeMap.get(qtInfo.key) || {
+      typeKey: qtInfo.key,
+      label: qtInfo.label,
+      total: 0,
+      correct: 0,
+      incorrect: 0,
+      unanswered: 0,
+      score: 0,
+      maxScore: 0,
+      totalTimeSec: 0,
+    };
+    tRow.total += 1;
+    tRow.score += marksAwarded;
+    tRow.maxScore += pos;
+    tRow.totalTimeSec += timeSec;
+    if (outcome === 'correct') tRow.correct += 1;
+    else if (outcome === 'incorrect') tRow.incorrect += 1;
+    else tRow.unanswered += 1;
+    questionTypeMap.set(qtInfo.key, tRow);
+
+    const bucketLabel = getTimeBucketLabel(timeSec);
+    const bRow = timeBucketMap.get(bucketLabel);
+    if (bRow) {
+      bRow.total += 1;
+      if (outcome === 'correct') bRow.correct += 1;
+      else if (outcome === 'incorrect') bRow.incorrect += 1;
+      else bRow.unanswered += 1;
+    }
   });
 
   const totalQuestions = testQuestions.length || attempt.correctCount + attempt.incorrectCount + attempt.unansweredCount;
@@ -464,6 +778,11 @@ export function analyzeAttemptPerformance(
     weakChapters,
     strongChapters,
     questionTimings,
+    difficultyBreakdown: finalizeDifficultyMap(difficultyMap),
+    questionTypeBreakdown: finalizeQuestionTypeMap(questionTypeMap),
+    cumulativeScoreCurve,
+    timeBuckets: TIME_BUCKET_ORDER.map((b) => timeBucketMap.get(b)!),
+    masteryDistribution: buildMasteryDistribution(chapters),
   };
 }
 
@@ -514,6 +833,34 @@ export function analyzeOverallPerformance(
   >();
 
   const progressSeries: AttemptProgressPoint[] = [];
+  const overallDifficultyMap = new Map<
+    string,
+    {
+      difficulty: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >();
+  const overallTypeMap = new Map<
+    string,
+    {
+      typeKey: string;
+      label: string;
+      total: number;
+      correct: number;
+      incorrect: number;
+      unanswered: number;
+      score: number;
+      maxScore: number;
+      totalTimeSec: number;
+    }
+  >();
+  const overallTimeBucketMap = createEmptyTimeBuckets();
 
   let totalQuestionsSeen = 0;
   let totalCorrect = 0;
@@ -541,6 +888,59 @@ export function analyzeOverallPerformance(
       if (qt.outcome === 'correct') totalCorrectTime += qt.seconds;
       else if (qt.outcome === 'incorrect') totalWrongTime += qt.seconds;
       else totalSkippedTime += qt.seconds;
+    }
+
+    for (const d of analysis.difficultyBreakdown) {
+      const cur = overallDifficultyMap.get(d.difficulty) || {
+        difficulty: d.difficulty,
+        total: 0,
+        correct: 0,
+        incorrect: 0,
+        unanswered: 0,
+        score: 0,
+        maxScore: 0,
+        totalTimeSec: 0,
+      };
+      cur.total += d.total;
+      cur.correct += d.correct;
+      cur.incorrect += d.incorrect;
+      cur.unanswered += d.unanswered;
+      cur.score += d.score;
+      cur.maxScore += d.maxScore;
+      cur.totalTimeSec += d.avgTimeSec * d.total;
+      overallDifficultyMap.set(d.difficulty, cur);
+    }
+
+    for (const t of analysis.questionTypeBreakdown) {
+      const cur = overallTypeMap.get(t.typeKey) || {
+        typeKey: t.typeKey,
+        label: t.label,
+        total: 0,
+        correct: 0,
+        incorrect: 0,
+        unanswered: 0,
+        score: 0,
+        maxScore: 0,
+        totalTimeSec: 0,
+      };
+      cur.total += t.total;
+      cur.correct += t.correct;
+      cur.incorrect += t.incorrect;
+      cur.unanswered += t.unanswered;
+      cur.score += t.score;
+      cur.maxScore += t.maxScore;
+      cur.totalTimeSec += t.avgTimeSec * t.total;
+      overallTypeMap.set(t.typeKey, cur);
+    }
+
+    for (const tb of analysis.timeBuckets) {
+      const cur = overallTimeBucketMap.get(tb.bucket);
+      if (cur) {
+        cur.correct += tb.correct;
+        cur.incorrect += tb.incorrect;
+        cur.unanswered += tb.unanswered;
+        cur.total += tb.total;
+      }
     }
 
     for (const s of analysis.subjects) {
@@ -737,5 +1137,9 @@ export function analyzeOverallPerformance(
       avgSkippedSec: totalUnanswered > 0 ? Math.round(totalSkippedTime / totalUnanswered) : 0,
       wastedTimeSec: totalWrongTime + totalSkippedTime,
     },
+    difficultyBreakdown: finalizeDifficultyMap(overallDifficultyMap),
+    questionTypeBreakdown: finalizeQuestionTypeMap(overallTypeMap),
+    timeBuckets: TIME_BUCKET_ORDER.map((b) => overallTimeBucketMap.get(b)!),
+    masteryDistribution: buildMasteryDistribution(allChapters),
   };
 }

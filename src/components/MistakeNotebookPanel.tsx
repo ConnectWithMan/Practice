@@ -22,7 +22,7 @@ import {
 import { MathText } from './MathText';
 import { QuestionMedia } from './QuestionMedia';
 import { findChapterNoteForQuestion } from '../utils/noteQuestionMatcher';
-import type { ExamTest, Question, TestAttempt } from '../types/exam';
+import type { CustomQuiz, ExamTest, Question, TestAttempt } from '../types/exam';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
@@ -32,6 +32,7 @@ export interface MistakeEntry {
   question: Question;
   status: MistakeStatus;
   userAnswerLabel: string;
+  sourceKind: 'attempt' | 'quiz';
   latestAttemptId: string;
   latestTestId: string;
   latestTestTitle: string;
@@ -89,25 +90,76 @@ function formatUserAnswer(q: Question, chosen: number | string | undefined): str
 export function extractStudentMistakes(
   completedAttempts: TestAttempt[],
   tests: ExamTest[],
-  questions: Question[]
+  questions: Question[],
+  completedQuizzes: CustomQuiz[] = []
 ): MistakeEntry[] {
-  if (completedAttempts.length === 0) return [];
+  if (completedAttempts.length === 0 && completedQuizzes.length === 0) return [];
 
   const testById = new Map(tests.map((t) => [t.id, t]));
-  const sortedAttempts = [...completedAttempts].sort(
-    (a, b) => getAttemptTimestamp(b) - getAttemptTimestamp(a)
-  );
+  const questionById = new Map(questions.map((q) => [q.id, q]));
+
+  type UnifiedSource =
+    | { kind: 'attempt'; ts: number; data: TestAttempt }
+    | { kind: 'quiz'; ts: number; data: CustomQuiz };
+
+  const sources: UnifiedSource[] = [
+    ...completedAttempts.map((data) => ({
+      kind: 'attempt' as const,
+      ts: getAttemptTimestamp(data),
+      data,
+    })),
+    ...completedQuizzes.map((data) => {
+      const raw = data.updatedAt ?? data.createdAt;
+      let ts = 0;
+      if (raw && typeof raw === 'object' && 'seconds' in raw) {
+        ts = (raw as { seconds: number }).seconds * 1000;
+      } else if (raw) {
+        const parsed = new Date(String(raw)).getTime();
+        ts = Number.isNaN(parsed) ? 0 : parsed;
+      }
+      return { kind: 'quiz' as const, ts, data };
+    }),
+  ].sort((a, b) => b.ts - a.ts);
 
   const byQuestionId = new Map<string, MistakeEntry>();
 
-  for (const att of sortedAttempts) {
-    const testObj = testById.get(att.testId);
-    if (!testObj) continue;
-    const testQuestions = getQuestionsForTest(testObj, questions);
+  for (const src of sources) {
+    let qList: Question[] = [];
+    let answers: Record<string, number | string> = {};
+    let qTimes: Record<string, number> = {};
+    let refId = '';
+    let testId = '';
+    let title = '';
+    let examId = '';
+    let rawDate: unknown = null;
 
-    for (const q of testQuestions) {
+    if (src.kind === 'attempt') {
+      const testObj = testById.get(src.data.testId);
+      if (!testObj) continue;
+      qList = getQuestionsForTest(testObj, questions);
+      answers = src.data.answers || {};
+      qTimes = src.data.questionTimes || {};
+      refId = src.data.id;
+      testId = src.data.testId;
+      title = src.data.testTitle;
+      examId = src.data.examId;
+      rawDate = src.data.updatedAt ?? src.data.createdAt;
+    } else {
+      qList = src.data.questionIds
+        .map((qid) => questionById.get(qid))
+        .filter((q): q is Question => Boolean(q));
+      answers = src.data.answers || {};
+      qTimes = src.data.questionTimes || {};
+      refId = src.data.id;
+      testId = src.data.id;
+      title = src.data.title;
+      examId = src.data.examId;
+      rawDate = src.data.updatedAt ?? src.data.createdAt;
+    }
+
+    for (const q of qList) {
       if (q.isDropped) continue;
-      const chosen = att.answers?.[q.id];
+      const chosen = answers[q.id];
       const answered = isQuestionAnswered(chosen);
       if (answered && isAnswerCorrect(q, chosen)) continue;
 
@@ -119,12 +171,13 @@ export function extractStudentMistakes(
           question: q,
           status,
           userAnswerLabel: formatUserAnswer(q, chosen),
-          latestAttemptId: att.id,
-          latestTestId: att.testId,
-          latestTestTitle: att.testTitle,
-          latestExamId: att.examId,
-          latestDate: att.updatedAt ?? att.createdAt,
-          timeSpentSeconds: att.questionTimes?.[q.id] ?? 0,
+          sourceKind: src.kind,
+          latestAttemptId: refId,
+          latestTestId: testId,
+          latestTestTitle: title,
+          latestExamId: examId,
+          latestDate: rawDate,
+          timeSpentSeconds: qTimes[q.id] ?? 0,
           wrongCount: status === 'wrong' ? 1 : 0,
           skippedCount: status === 'skipped' ? 1 : 0,
           totalOccurrences: 1,
@@ -556,12 +609,14 @@ export function MistakeNotebookPanel({
                   <button
                     type="button"
                     onClick={() =>
-                      navigate({ view: 'results', attemptId: entry.latestAttemptId })
+                      entry.sourceKind === 'quiz'
+                        ? navigate({ view: 'custom-quiz', quizId: entry.latestAttemptId })
+                        : navigate({ view: 'results', attemptId: entry.latestAttemptId })
                     }
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <FileText className="w-3.5 h-3.5" />
-                    <span>Open Scorecard</span>
+                    <span>{entry.sourceKind === 'quiz' ? 'Open Quiz Review' : 'Open Scorecard'}</span>
                   </button>
                 </div>
 

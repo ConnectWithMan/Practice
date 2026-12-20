@@ -45,6 +45,17 @@ import {
   formatSecondsShort,
   QuestionTimingPoint,
 } from '../utils/performanceAnalytics';
+import {
+  ChapterQuadrantScatterChart,
+  CumulativeScoreAreaChart,
+  DifficultyComposedChart,
+  MarksBreakdownChart,
+  MasteryDistributionDonut,
+  QuestionTypeBarChart,
+  ResponseSplitDonut,
+  SubjectRadarChart,
+  TimeOutcomeBucketChart,
+} from '../components/PerformanceCharts';
 import { downloadScorecardPdf } from '../utils/scorecardPdf';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
@@ -142,6 +153,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     questions,
     user,
     profile,
+    theme,
     signInWithGoogle,
     navigate,
     hasTestAccess,
@@ -217,7 +229,21 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     );
   }
 
-  const { summary, subjects, weakChapters, strongChapters, questionTimings } = analysis;
+  const {
+    summary,
+    subjects,
+    weakChapters,
+    strongChapters,
+    questionTimings,
+    difficultyBreakdown,
+    questionTypeBreakdown,
+    cumulativeScoreCurve,
+    timeBuckets,
+    masteryDistribution,
+  } = analysis;
+  const isDark = theme === 'dark';
+  const gridStroke = isDark ? '#333333' : '#E0E0E0';
+  const axisFill = isDark ? '#ADADAD' : '#616161';
 
   const canViewSolutions = test ? hasTestAccess(test) : true;
   const candidateName = profile?.displayName || user?.displayName || undefined;
@@ -417,6 +443,64 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
         </div>
       </section>
 
+      {/* 1B. Visual Score Overview: Response Donut + Cumulative Score Curve */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 print-avoid-break">
+        <div className="lg:col-span-4 fluent-card p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Response Distribution
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Share of correct, incorrect, and skipped questions with net accuracy.
+            </p>
+          </div>
+          <ResponseSplitDonut
+            correct={summary.correctCount}
+            incorrect={summary.incorrectCount}
+            unanswered={summary.unansweredCount}
+          />
+        </div>
+
+        <div className="lg:col-span-8 fluent-card p-5 space-y-3 flex flex-col justify-between">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Cumulative Score Curve (Q1 to Q{summary.totalQuestions})
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Track where your score climbed steadily and where negative marks caused dips.
+            </p>
+          </div>
+          <CumulativeScoreAreaChart data={cumulativeScoreCurve} height={260} />
+        </div>
+      </section>
+
+      {/* 1C. Subject Balance Radar + Marks Breakdown */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 print-avoid-break">
+        <div className="lg:col-span-5 fluent-card p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Subject Balance Profile
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Compare accuracy, score %, and attempt rate side by side across subjects.
+            </p>
+          </div>
+          <SubjectRadarChart subjects={subjects} height={250} />
+        </div>
+
+        <div className="lg:col-span-7 fluent-card p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Marks Earned vs Lost vs Unscored
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              See positive marks earned, negative penalties lost, and remaining score potential.
+            </p>
+          </div>
+          <MarksBreakdownChart subjects={subjects} height={250} />
+        </div>
+      </section>
+
       {/* 2. Subject-Wise Performance & 3. Time Spent per Question */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Subject-Wise Performance */}
@@ -433,13 +517,15 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={subjects} barGap={4}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
-                <XAxis dataKey="subject" tick={{ fontSize: 11, fill: '#616161' }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#616161' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
+                <XAxis dataKey="subject" tick={{ fontSize: 11, fill: axisFill }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: axisFill }} />
                 <Tooltip
                   contentStyle={{
                     borderRadius: 6,
-                    border: '1px solid #D1D1D1',
+                    border: `1px solid ${isDark ? '#424242' : '#D1D1D1'}`,
+                    backgroundColor: isDark ? '#242424' : '#FFFFFF',
+                    color: isDark ? '#FFFFFF' : '#242424',
                     fontSize: 12,
                   }}
                 />
@@ -525,14 +611,14 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           <div className="h-56">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={questionTimings}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 10, fill: '#616161' }}
+                  tick={{ fontSize: 10, fill: axisFill }}
                   interval={questionTimings.length > 30 ? 4 : 'preserveStartEnd'}
                 />
                 <YAxis
-                  tick={{ fontSize: 11, fill: '#616161' }}
+                  tick={{ fontSize: 11, fill: axisFill }}
                   unit="s"
                 />
                 <Tooltip content={<TimingTooltip />} />
@@ -598,6 +684,84 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           </div>
         </div>
       </section>
+
+      {/* 3B. Difficulty Breakdown, Time Buckets & Question Format */}
+      <section
+        className={`grid grid-cols-1 ${
+          questionTypeBreakdown.length > 1 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
+        } gap-5 print-avoid-break`}
+      >
+        <div className="fluent-card p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Difficulty-Wise Accuracy
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Stacked outcomes with accuracy % curve across Easy, Moderate, and Challenging.
+            </p>
+          </div>
+          <DifficultyComposedChart data={difficultyBreakdown} height={240} />
+        </div>
+
+        <div className="fluent-card p-5 space-y-3">
+          <div>
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Time-to-Outcome Distribution
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Spot if rushing under 30s or stalling past 3m causes more wrong answers.
+            </p>
+          </div>
+          <TimeOutcomeBucketChart data={timeBuckets} height={240} />
+        </div>
+
+        {questionTypeBreakdown.length > 1 && (
+          <div className="fluent-card p-5 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                Question Format Accuracy
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Compare accuracy across Single MCQ, Multi-Correct, and Numerical items.
+              </p>
+            </div>
+            <QuestionTypeBarChart data={questionTypeBreakdown} height={240} />
+          </div>
+        )}
+      </section>
+
+      {/* 3C. Chapter Mastery Donut + Speed vs Accuracy Quadrant */}
+      {analysis.chapters.length > 0 && (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 print-avoid-break">
+          <div className="lg:col-span-4 fluent-card p-5 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                Chapter Mastery Mix
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Proportion of strong, developing, weak, and unattempted chapters.
+              </p>
+            </div>
+            <MasteryDistributionDonut slices={masteryDistribution} height={220} />
+          </div>
+
+          <div className="lg:col-span-8 fluent-card p-5 space-y-3">
+            <div>
+              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                Chapter Speed vs Accuracy Matrix
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Hover any chapter bubble to inspect accuracy, time per question, and status.
+              </p>
+            </div>
+            <ChapterQuadrantScatterChart
+              chapters={analysis.chapters}
+              avgTimeBenchmarkSec={summary.avgTimePerQuestion}
+              height={250}
+            />
+          </div>
+        </section>
+      )}
 
       {/* 4. Weak & Strong Chapters Diagnostic */}
       <section className="space-y-4">

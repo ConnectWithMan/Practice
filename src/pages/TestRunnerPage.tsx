@@ -8,9 +8,11 @@ import {
   Clock,
   Flag,
   Lock,
+  LogIn,
   Moon,
   PauseCircle,
   Send,
+  ShieldCheck,
   Sun,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -121,10 +123,12 @@ function formatTimer(totalSeconds: number): string {
 
 export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps) {
   const {
+    authReady,
     tests,
     questions,
     attempts,
     user,
+    signInWithGoogle,
     theme,
     toggleTheme,
     navigate,
@@ -418,6 +422,54 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
           >
             Browse Exams
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authReady) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] dark:bg-[#141414] p-6 text-sm text-[#616161] dark:text-[#ADADAD]">
+        Loading your account...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6">
+        <div className="fluent-card max-w-md w-full p-6 sm:p-8 text-center space-y-4">
+          <div className="w-11 h-11 rounded-lg bg-[#EBF3FC] dark:bg-[#0E2A47] border border-[#B4D6FA] dark:border-[#1E4B7A] flex items-center justify-center text-[#0F6CBD] dark:text-[#479EF5] mx-auto">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+              Account Sign-In Required
+            </p>
+            <h1 className="mt-1 text-lg font-bold text-[#242424] dark:text-white leading-snug">
+              {test.title}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD] leading-relaxed">
+              Sign in with Google before starting this test so your answers, timer, scorecard, and mistake history save directly to your account.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button
+              type="button"
+              onClick={() => void signInWithGoogle()}
+              className="fluent-btn-primary inline-flex items-center gap-1.5 h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In with Google</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ view: test.type === 'pyq' ? 'pyqs' : 'mock-tests' })}
+              className="fluent-btn-secondary h-9 px-4 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Back to Papers
+            </button>
+          </div>
         </div>
       </div>
     );

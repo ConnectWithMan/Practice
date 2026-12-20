@@ -211,6 +211,32 @@ export type AdminSection =
   | 'users'
   | 'payments';
 
+export interface CustomQuiz {
+  id: string;
+  userId: string;
+  title: string;
+  examId: string;
+  subject: string;
+  chapter: string;
+  topic: string;
+  difficulty: 'All' | DifficultyLevel;
+  questionIds: string[];
+  durationMinutes: number;
+  status: AttemptStatus;
+  answers: Record<string, number | string>;
+  markedIds: string[];
+  questionTimes: Record<string, number>;
+  elapsedSeconds: number;
+  score: number;
+  maxScore: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  accuracy: number;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export type AppRoute =
   | { view: 'home' }
   | { view: 'exams' }
@@ -220,6 +246,8 @@ export type AppRoute =
   | { view: 'pyqs' }
   | { view: 'practice'; examId?: string; subject?: string; chapter?: string; topic?: string }
   | { view: 'notes'; subject?: 'Physics' | 'Chemistry' | 'Mathematics'; slug?: string }
+  | { view: 'quizzes' }
+  | { view: 'custom-quiz'; quizId: string }
   | { view: 'test-runner'; testId: string; resumeAttemptId?: string }
   | { view: 'mock-paper'; testId: string }
   | { view: 'results'; attemptId: string }

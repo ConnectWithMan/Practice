@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Lock, RotateCcw, XCircle } from 'lucide-react';
+import { CheckCircle2, Lock, RotateCcw, Timer, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
   formatOfficialAnswerKey,
@@ -39,6 +39,8 @@ export function PracticePage({
     hasQuestionAccess,
     getSeriesForExam,
     openPackageModal,
+    requireAuth,
+    openQuizBuilder,
   } = useApp();
 
   const [selectedExamId, setSelectedExamId] = useState<string>(initialExamId || 'all');
@@ -246,6 +248,22 @@ export function PracticePage({
               <span>Reset</span>
             </button>
           )}
+          <div className="h-7 w-px bg-[#E0E0E0] dark:bg-[#383838]" />
+          <button
+            type="button"
+            onClick={() =>
+              openQuizBuilder({
+                examId: selectedExamId === 'all' ? undefined : selectedExamId,
+                subject: selectedSubject === 'All' ? undefined : selectedSubject,
+                chapter: selectedChapter === 'All' ? undefined : selectedChapter,
+                topic: selectedTopic === 'All' ? undefined : selectedTopic,
+              })
+            }
+            className="fluent-btn-primary inline-flex items-center gap-1.5 h-8 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Timer className="w-3.5 h-3.5" />
+            <span>Start Timed Quiz</span>
+          </button>
         </div>
       </div>
 
@@ -612,7 +630,10 @@ export function PracticePage({
                     <button
                       type="button"
                       disabled={!isQuestionAnswered(chosen)}
-                      onClick={() => setCheckedIds((prev) => ({ ...prev, [q.id]: true }))}
+                      onClick={() => {
+                        if (!requireAuth('check answers and save your practice activity')) return;
+                        setCheckedIds((prev) => ({ ...prev, [q.id]: true }));
+                      }}
                       className="fluent-btn-primary px-4 py-1.5 text-xs disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
                     >
                       Check Answer

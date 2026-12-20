@@ -280,6 +280,36 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidCustomQuiz(data, quizId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'examId', 'subject', 'chapter', 'topic', 'difficulty', 'questionIds', 'durationMinutes', 'status', 'answers', 'markedIds', 'questionTimes', 'elapsedSeconds', 'score', 'maxScore', 'correctCount', 'incorrectCount', 'unansweredCount', 'accuracy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'userId', 'title', 'examId', 'subject', 'chapter', 'topic', 'difficulty', 'questionIds', 'durationMinutes', 'status', 'answers', 'markedIds', 'questionTimes', 'elapsedSeconds', 'score', 'maxScore', 'correctCount', 'incorrectCount', 'unansweredCount', 'accuracy', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == quizId &&
+        isValidId(data.userId) &&
+        data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+        data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 100 &&
+        data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 120 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 120 &&
+        data.difficulty in ['All', 'Easy', 'Moderate', 'Challenging'] &&
+        data.questionIds is list && data.questionIds.size() >= 1 && data.questionIds.size() <= 50 &&
+        data.questionIds[0] is string && data.questionIds[0].size() >= 1 && data.questionIds[0].size() <= 128 &&
+        data.durationMinutes is int && data.durationMinutes >= 1 && data.durationMinutes <= 180 &&
+        data.status in ['in_progress', 'completed'] &&
+        data.answers is map && data.answers.size() <= 60 &&
+        data.markedIds is list && data.markedIds.size() <= 60 && (data.markedIds.size() == 0 || data.markedIds[0] is string) &&
+        data.questionTimes is map && data.questionTimes.size() <= 60 &&
+        data.elapsedSeconds is number && data.elapsedSeconds >= 0 && data.elapsedSeconds <= 21600 &&
+        data.score is number && data.score >= -200 && data.score <= 500 &&
+        data.maxScore is number && data.maxScore >= 1 && data.maxScore <= 500 &&
+        data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 60 &&
+        data.incorrectCount is int && data.incorrectCount >= 0 && data.incorrectCount <= 60 &&
+        data.unansweredCount is int && data.unansweredCount >= 0 && data.unansweredCount <= 60 &&
+        data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // Collection Rules
     // ---------------------------------------------------------
@@ -477,6 +507,34 @@ service cloud.firestore {
         ((isOwner(userId) || isAdmin()) &&
           incoming().diff(existing()).affectedKeys().hasOnly(['completedChapterIds', 'bookmarkedFormulaKeys', 'updatedAt']));
       allow delete: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /customQuizzes/{quizId} {
+      allow get: if isSignedIn() && isValidId(quizId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isBootstrapAdmin());
+      allow create: if isVerifiedUser() && isValidId(quizId) && isValidCustomQuiz(incoming(), quizId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(quizId) && isValidCustomQuiz(incoming(), quizId) &&
+        incoming().id == existing().id &&
+        incoming().userId == existing().userId &&
+        incoming().title == existing().title &&
+        incoming().examId == existing().examId &&
+        incoming().subject == existing().subject &&
+        incoming().chapter == existing().chapter &&
+        incoming().topic == existing().topic &&
+        incoming().difficulty == existing().difficulty &&
+        incoming().questionIds == existing().questionIds &&
+        incoming().durationMinutes == existing().durationMinutes &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'answers', 'markedIds', 'questionTimes', 'elapsedSeconds', 'score', 'maxScore', 'correctCount', 'incorrectCount', 'unansweredCount', 'accuracy', 'updatedAt'])) ||
+          (existing().userId == request.auth.uid && existing().status == 'in_progress' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'answers', 'markedIds', 'questionTimes', 'elapsedSeconds', 'score', 'maxScore', 'correctCount', 'incorrectCount', 'unansweredCount', 'accuracy', 'updatedAt']))
+        );
+      allow delete: if isVerifiedUser() && isValidId(quizId) && (existing().userId == request.auth.uid || isAdmin());
     }
   }
 }

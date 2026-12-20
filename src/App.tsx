@@ -1,13 +1,16 @@
 import React from 'react';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { AppShellLayout } from './components/AppShellLayout';
+import { CustomQuizModal } from './components/CustomQuizModal';
 import { EnrollModal } from './components/EnrollModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SignInRequiredModal } from './components/SignInRequiredModal';
 import { AppProvider, useApp } from './context/AppContext';
 import { useDocumentSeo } from './hooks/useDocumentSeo';
 import { useGoogleAnalytics } from './hooks/useGoogleAnalytics';
 import { AccountPage } from './pages/AccountPage';
 import { AdminPanelPage } from './pages/AdminPanelPage';
+import { CustomQuizPage } from './pages/CustomQuizPage';
 import { ExamDetailPage } from './pages/ExamDetailPage';
 import { ExamsPage } from './pages/ExamsPage';
 import { HomePage } from './pages/HomePage';
@@ -16,6 +19,7 @@ import { MockTestsPage } from './pages/MockTestsPage';
 import { NotesPage } from './pages/NotesPage';
 import { PracticePage } from './pages/PracticePage';
 import { PyqPapersPage } from './pages/PyqPapersPage';
+import { QuizzesPage } from './pages/QuizzesPage';
 import { ResultsPage } from './pages/ResultsPage';
 import { StudentDashboardPage } from './pages/StudentDashboardPage';
 import { TestRunnerPage } from './pages/TestRunnerPage';
@@ -25,7 +29,8 @@ function AppShell() {
   useDocumentSeo();
   useGoogleAnalytics();
   const { route, toast } = useApp();
-  const isDistractionFree = route.view === 'test-runner';
+  const isDistractionFree =
+    route.view === 'test-runner' || route.view === 'custom-quiz';
 
   const pageContent = (
     <>
@@ -48,6 +53,7 @@ function AppShell() {
       {route.view === 'notes' && (
         <NotesPage initialSubject={route.subject} initialSlug={route.slug} />
       )}
+      {route.view === 'quizzes' && <QuizzesPage />}
       {route.view === 'mock-paper' && <MockPaperPage testId={route.testId} />}
       {route.view === 'results' && <ResultsPage attemptId={route.attemptId} />}
       {route.view === 'dashboard' && <StudentDashboardPage initialTab={route.tab} />}
@@ -60,13 +66,18 @@ function AppShell() {
     <>
       {isDistractionFree ? (
         <div className="min-h-screen bg-[#F5F5F5] dark:bg-[#141414] text-[#242424] dark:text-white">
-          <TestRunnerPage testId={route.testId} resumeAttemptId={route.resumeAttemptId} />
+          {route.view === 'test-runner' && (
+            <TestRunnerPage testId={route.testId} resumeAttemptId={route.resumeAttemptId} />
+          )}
+          {route.view === 'custom-quiz' && <CustomQuizPage quizId={route.quizId} />}
         </div>
       ) : (
         <AppShellLayout>{pageContent}</AppShellLayout>
       )}
 
       <EnrollModal />
+      <SignInRequiredModal />
+      <CustomQuizModal />
 
       {toast && (
         <div

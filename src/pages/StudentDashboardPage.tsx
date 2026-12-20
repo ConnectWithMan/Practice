@@ -58,6 +58,17 @@ import {
   extractStudentMistakes,
   MistakeNotebookPanel,
 } from '../components/MistakeNotebookPanel';
+import {
+  ChapterQuadrantScatterChart,
+  DifficultyComposedChart,
+  MasteryDistributionDonut,
+  QuestionTypeBarChart,
+  ResponseSplitDonut,
+  ScoreProgressComposedChart,
+  SubjectRadarChart,
+  SubjectTimeShareChart,
+  TimeOutcomeBucketChart,
+} from '../components/PerformanceCharts';
 
 type DashTab = 'overview' | 'analysis' | 'mistakes' | 'history' | 'saved' | 'enrolled';
 
@@ -132,6 +143,9 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     questions,
     testSeries,
     attempts,
+    customQuizzes,
+    deleteCustomQuiz,
+    openQuizBuilder,
     savedTests,
     payments,
     isTestSaved,
@@ -175,6 +189,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     [attempts]
   );
 
+  const completedQuizzes = useMemo(
+    () => customQuizzes.filter((q) => q.status === 'completed'),
+    [customQuizzes]
+  );
+
   // Unified performance engine across all completed attempts
   const analytics = useMemo(
     () => analyzeOverallPerformance(attempts, tests, questions, exams),
@@ -182,8 +201,8 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
   );
 
   const mistakes = useMemo(
-    () => extractStudentMistakes(completedAttempts, tests, questions),
-    [completedAttempts, tests, questions]
+    () => extractStudentMistakes(completedAttempts, tests, questions, completedQuizzes),
+    [completedAttempts, tests, questions, completedQuizzes]
   );
 
   const weakestSubject = useMemo(() => {
@@ -261,7 +280,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
       count: mistakes.length > 0 ? mistakes.length : undefined,
       icon: BookOpen,
     },
-    { id: 'history', label: 'Attempt History', count: attempts.length, icon: Clock },
+    { id: 'history', label: 'Attempt History', count: attempts.length + customQuizzes.length, icon: Clock },
     { id: 'saved', label: 'Saved Tests', count: savedTests.length, icon: Bookmark },
     { id: 'enrolled', label: 'Enrolled Series', count: enrolledSeriesList.length, icon: FolderKanban },
   ];
@@ -354,6 +373,15 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
               </button>
             )
           ) : null}
+
+          <button
+            type="button"
+            onClick={() => openQuizBuilder({ examId: targetExamId })}
+            className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Timer className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+            <span>Build Custom Quiz</span>
+          </button>
 
           {isAdmin && (
             <button
@@ -1116,115 +1144,140 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 </div>
               </section>
 
-              {/* 2. Progress Trajectory + Subject-Wise Pacing Comparison */}
+              {/* 2. Progress Trajectory (Composed) + Subject Balance Radar */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <section className="lg:col-span-7 fluent-card p-5 space-y-3">
                   <div>
                     <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Attempt Progress Trajectory
+                      Score Trend vs Negative Marks Lost
                     </h2>
                     <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Chronological progression of Score %, Accuracy %, and Avg Seconds / Question.
+                      Chronological Score % and Accuracy % lines overlaid with negative-mark penalty bars.
                     </p>
                   </div>
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <LineChart data={analytics.progressSeries}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
-                        <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: '#616161' }} />
-                        <YAxis
-                          yAxisId="pct"
-                          domain={[0, 100]}
-                          unit="%"
-                          tick={{ fontSize: 11, fill: '#616161' }}
-                        />
-                        <YAxis
-                          yAxisId="sec"
-                          orientation="right"
-                          unit="s"
-                          tick={{ fontSize: 11, fill: '#616161' }}
-                        />
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: 6,
-                            border: '1px solid #D1D1D1',
-                            fontSize: 12,
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Line
-                          yAxisId="pct"
-                          type="monotone"
-                          dataKey="scorePercent"
-                          name="Score %"
-                          stroke="#0F6CBD"
-                          strokeWidth={2}
-                          dot={{ r: 3.5 }}
-                        />
-                        <Line
-                          yAxisId="pct"
-                          type="monotone"
-                          dataKey="accuracy"
-                          name="Accuracy %"
-                          stroke="#107C10"
-                          strokeWidth={2}
-                          dot={{ r: 3.5 }}
-                        />
-                        <Line
-                          yAxisId="sec"
-                          type="monotone"
-                          dataKey="avgTimePerQuestion"
-                          name="Avg Sec / Q"
-                          stroke="#BC4B09"
-                          strokeDasharray="4 4"
-                          strokeWidth={1.8}
-                          dot={{ r: 3 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </div>
+                  <ScoreProgressComposedChart data={analytics.progressSeries} height={264} />
                 </section>
 
                 <section className="lg:col-span-5 fluent-card p-5 space-y-3">
                   <div>
                     <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Subject-Wise Accuracy vs Score %
+                      Subject Balance Profile
                     </h2>
                     <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Aggregated across all completed JEE papers.
+                      Accuracy %, Score %, and Attempt Rate % across all completed papers.
                     </p>
                   </div>
-                  <div className="h-64">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={analytics.subjectPerformance} barGap={6}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E0E0E0" vertical={false} />
-                        <XAxis dataKey="subject" tick={{ fontSize: 11, fill: '#616161' }} />
-                        <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#616161' }} />
-                        <Tooltip
-                          contentStyle={{
-                            borderRadius: 6,
-                            border: '1px solid #D1D1D1',
-                            fontSize: 12,
-                          }}
-                        />
-                        <Legend wrapperStyle={{ fontSize: 11 }} />
-                        <Bar
-                          dataKey="accuracy"
-                          name="Accuracy %"
-                          fill="#107C10"
-                          radius={[3, 3, 0, 0]}
-                        />
-                        <Bar
-                          dataKey="scorePercent"
-                          name="Net Score %"
-                          fill="#0F6CBD"
-                          radius={[3, 3, 0, 0]}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
+                  <SubjectRadarChart subjects={analytics.subjectPerformance} height={264} />
                 </section>
               </div>
+
+              {/* 2B. Response Split Donut + Chapter Mastery Donut + Subject Time Allocation */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <section className="fluent-card p-5 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Cumulative Response Split
+                    </h2>
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      All answers across {analytics.overall.completedTests} completed test(s).
+                    </p>
+                  </div>
+                  <ResponseSplitDonut
+                    correct={analytics.overall.totalCorrect}
+                    incorrect={analytics.overall.totalIncorrect}
+                    unanswered={analytics.overall.totalUnanswered}
+                    height={210}
+                  />
+                </section>
+
+                <section className="fluent-card p-5 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Chapter Mastery Breakdown
+                    </h2>
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      Distribution across Strong, Developing, Weak &amp; Unattempted chapters.
+                    </p>
+                  </div>
+                  <MasteryDistributionDonut slices={analytics.masteryDistribution} height={210} />
+                </section>
+
+                <section className="fluent-card p-5 space-y-3 md:col-span-2 lg:col-span-1">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Time Allocated by Subject
+                    </h2>
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      Total minutes spent per subject across all attempts.
+                    </p>
+                  </div>
+                  <SubjectTimeShareChart subjects={analytics.subjectPerformance} height={220} />
+                </section>
+              </div>
+
+              {/* 2C. Difficulty Accuracy, Time-to-Outcome Buckets & Question Format */}
+              <div
+                className={`grid grid-cols-1 ${
+                  analytics.questionTypeBreakdown.length > 1
+                    ? 'lg:grid-cols-3'
+                    : 'lg:grid-cols-2'
+                } gap-5`}
+              >
+                <section className="fluent-card p-5 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Difficulty-Wise Accuracy
+                    </h2>
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      Outcome counts stacked by level with your accuracy trend line.
+                    </p>
+                  </div>
+                  <DifficultyComposedChart data={analytics.difficultyBreakdown} height={240} />
+                </section>
+
+                <section className="fluent-card p-5 space-y-3">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Time-to-Outcome Distribution
+                    </h2>
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      Identify the time range where your accuracy peaks vs drops off.
+                    </p>
+                  </div>
+                  <TimeOutcomeBucketChart data={analytics.timeBuckets} height={240} />
+                </section>
+
+                {analytics.questionTypeBreakdown.length > 1 && (
+                  <section className="fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Question Format Accuracy
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Performance across Single MCQ, Multi-Correct &amp; Numerical questions.
+                      </p>
+                    </div>
+                    <QuestionTypeBarChart data={analytics.questionTypeBreakdown} height={240} />
+                  </section>
+                )}
+              </div>
+
+              {/* 2D. Chapter Speed vs Accuracy Quadrant Scatter */}
+              <section className="fluent-card p-5 space-y-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                    Chapter Speed vs Accuracy Matrix
+                  </h2>
+                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                    Every attempted chapter plotted by average time per question vs accuracy %. Prioritize slow, weak chapters first.
+                  </p>
+                </div>
+                <ChapterQuadrantScatterChart
+                  chapters={analytics.allChapters}
+                  avgTimeBenchmarkSec={analytics.pacing.overallAvgSec}
+                  height={280}
+                />
+              </section>
 
               {/* 3. Detailed Subject-Wise Performance Table */}
               <section className="fluent-card overflow-hidden">
@@ -1419,14 +1472,102 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
       {tab === 'mistakes' && (
         <MistakeNotebookPanel
           mistakes={mistakes}
-          completedTestCount={completedAttempts.length}
+          completedTestCount={completedAttempts.length + completedQuizzes.length}
           targetExamId={targetExamId}
         />
       )}
 
       {/* ================= TAB: COMPLETE ATTEMPT HISTORY ================= */}
       {tab === 'history' && (
-        <section className="fluent-card overflow-hidden">
+        <div className="space-y-6">
+          {customQuizzes.length > 0 && (
+            <section className="fluent-card overflow-hidden">
+              <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                    Custom Timed Quizzes ({customQuizzes.length})
+                  </h2>
+                  <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
+                    Chapter and topic drills saved directly to your account
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openQuizBuilder({ examId: targetExamId })}
+                  className="fluent-btn-secondary inline-flex items-center gap-1.5 h-8 px-3 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Timer className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+                  <span>New Custom Quiz</span>
+                </button>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead>
+                    <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] text-xs text-[#616161] dark:text-[#ADADAD]">
+                      <th className="text-left px-5 py-2.5 font-semibold">Quiz Title &amp; Scope</th>
+                      <th className="text-left px-3 py-2.5 font-semibold">Status</th>
+                      <th className="text-right px-3 py-2.5 font-semibold">Score</th>
+                      <th className="text-right px-3 py-2.5 font-semibold">Accuracy</th>
+                      <th className="text-right px-3 py-2.5 font-semibold">Date</th>
+                      <th className="text-right px-5 py-2.5 font-semibold">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
+                    {customQuizzes.map((qz) => (
+                      <tr key={qz.id} className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E]">
+                        <td className="px-5 py-3">
+                          <p className="font-semibold text-[#242424] dark:text-white">{qz.title}</p>
+                          <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] tabular-nums">
+                            {qz.subject} · {qz.chapter} · {qz.questionIds.length} Qs · {qz.durationMinutes} min
+                          </p>
+                        </td>
+                        <td className="px-3 py-3 text-xs whitespace-nowrap">
+                          <span
+                            className={`font-semibold ${
+                              qz.status === 'completed'
+                                ? 'text-[#107C10] dark:text-[#54B054]'
+                                : 'text-[#BC4B09] dark:text-[#F4A261]'
+                            }`}
+                          >
+                            {qz.status === 'completed' ? 'Completed' : 'In Progress'}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono tabular-nums text-[#242424] dark:text-white">
+                          {qz.status === 'completed' ? `${qz.score}/${qz.maxScore}` : '—'}
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                          {qz.status === 'completed' ? `${qz.accuracy}%` : '—'}
+                        </td>
+                        <td className="px-3 py-3 text-right text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums whitespace-nowrap">
+                          {formatDate(qz.updatedAt ?? qz.createdAt)}
+                        </td>
+                        <td className="px-5 py-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => navigate({ view: 'custom-quiz', quizId: qz.id })}
+                              className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                            >
+                              {qz.status === 'completed' ? 'Review' : 'Resume'}
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${qz.title}`}
+                              onClick={() => void deleteCustomQuiz(qz.id)}
+                              className="text-[#616161] dark:text-[#ADADAD] hover:text-[#C50F1F] dark:hover:text-[#F1707B] cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
+          <section className="fluent-card overflow-hidden">
           <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
@@ -1670,6 +1811,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             </div>
           )}
         </section>
+        </div>
       )}
 
       {/* ================= TAB: SAVED TESTS ================= */}
