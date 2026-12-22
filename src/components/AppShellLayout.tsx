@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   CreditCard,
   FileText,
+  HelpCircle,
   Home,
   Layers,
   LayoutDashboard,
@@ -730,8 +731,19 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
             )}
           </div>
 
-          {/* Right: Single Primary Action / Fluent Persona Button */}
+          {/* Right: Help + Single Primary Action / Fluent Persona Button */}
           <div className="flex items-center gap-2 shrink-0" ref={accountRef}>
+            <a
+              href="https://www.famral.com/contact"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Help & Support"
+              title="Help & Support"
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#616161] dark:text-[#ADADAD] shrink-0" />
+              <span className="hidden sm:inline">Help</span>
+            </a>
             {user ? (
               <div className="relative">
                 <button
