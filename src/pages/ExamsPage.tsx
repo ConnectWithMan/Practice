@@ -37,7 +37,7 @@ export function ExamsPage() {
             Exam Directory
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Select JEE Main 2027 or JEE Advanced 2027 for full-length mocks, test series, solved PYQ papers, and chapter drills.
+            Select JEE Main 2027, JEE Advanced 2027, or BITSAT 2027 for full-length mocks, test series, solved PYQ papers, and chapter drills.
           </p>
         </div>
 
@@ -101,7 +101,11 @@ export function ExamsPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            filtered.length >= 3 ? 'lg:grid-cols-3' : ''
+          } gap-3.5`}
+        >
           {filtered.map((exam) => {
             const mockCount = tests.filter((t) => t.examId === exam.id && t.type !== 'pyq').length;
             const pyqCount = tests.filter((t) => t.examId === exam.id && t.type === 'pyq').length;
@@ -116,33 +120,34 @@ export function ExamsPage() {
                 onClick={() => navigate({ view: 'exam-detail', examId: exam.id })}
                 className="fluent-card-interactive overflow-hidden cursor-pointer flex flex-col group"
               >
-                <div className="aspect-[16/9] overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
+                <div className="h-28 overflow-hidden border-b border-[#E0E0E0] dark:border-[#383838]">
                   <ExamCardGraphic
                     examId={exam.id}
                     examName={exam.name}
+                    compact
                     className="w-full h-full group-hover:scale-[1.02] transition-transform duration-200"
                   />
                 </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
+                <div className="p-3.5 flex-1 flex flex-col justify-between">
                   <div>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                    <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] truncate">
                       {exam.category} · {exam.subjects.join(' / ')}
                     </p>
-                    <h2 className="mt-1 text-lg font-semibold text-[#242424] dark:text-white group-hover:text-[#0F6CBD] dark:group-hover:text-[#479EF5] transition-colors">
+                    <h2 className="mt-0.5 text-[15px] font-semibold leading-snug text-[#242424] dark:text-white group-hover:text-[#0F6CBD] dark:group-hover:text-[#479EF5] transition-colors">
                       {exam.name}
                     </h2>
-                    <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
+                    <p className="mt-1 text-[11.5px] text-[#616161] dark:text-[#ADADAD] leading-snug line-clamp-2">
                       {exam.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 pt-3.5 border-t border-[#EBEBEB] dark:border-[#333333] flex items-center justify-between gap-2 text-xs font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                    <span>
-                      {mockCount} mocks · {pyqCount} PYQs · {seriesCount} series · {qCount} Qs
+                  <div className="mt-3 pt-2.5 border-t border-[#EBEBEB] dark:border-[#333333] flex items-center justify-between gap-2 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                    <span className="truncate">
+                      {mockCount} mocks · {pyqCount} PYQs · {seriesCount} series · {qCount.toLocaleString()} Qs
                     </span>
-                    <span className="font-sans inline-flex items-center gap-1 font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                    <span className="font-sans inline-flex items-center gap-1 font-semibold text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
                       <span>Open</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-3 h-3" />
                     </span>
                   </div>
                 </div>

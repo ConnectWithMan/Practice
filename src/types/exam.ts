@@ -4,7 +4,7 @@ export type AttemptStatus = 'in_progress' | 'completed';
 export type UserRole = 'student' | 'admin';
 export type UserStatus = 'active' | 'suspended';
 export type PaymentStatus = 'completed' | 'refunded';
-export type SyllabusTrack = 'JEE Main' | 'JEE Advanced' | 'JEE Main & Advanced';
+export type SyllabusTrack = 'JEE Main' | 'JEE Advanced' | 'JEE Main & Advanced' | 'BITSAT';
 export type ClassLevel = 'Class 11' | 'Class 12' | 'Class 11 & 12';
 
 export interface Exam {
@@ -238,7 +238,7 @@ export interface CustomQuiz {
 }
 
 export type AppRoute =
-  | { view: 'home' }
+  | { view: 'home'; tab?: 'overview' | 'saved' }
   | { view: 'exams' }
   | { view: 'exam-detail'; examId: string; tab?: 'mocks' | 'series' | 'pyqs' | 'practice' }
   | { view: 'mock-tests'; examId?: string }
@@ -251,9 +251,6 @@ export type AppRoute =
   | { view: 'test-runner'; testId: string; resumeAttemptId?: string }
   | { view: 'mock-paper'; testId: string }
   | { view: 'results'; attemptId: string }
-  | {
-      view: 'dashboard';
-      tab?: 'overview' | 'analysis' | 'history' | 'saved' | 'enrolled' | 'mistakes';
-    }
+  | { view: 'performance'; tab?: 'analysis' | 'mistakes' | 'history' }
   | { view: 'account'; tab?: 'profile' | 'purchases' }
   | { view: 'admin'; section?: AdminSection };

@@ -7,9 +7,35 @@ import {
   isQuestionAnswered,
 } from '../data/seedCatalog';
 import { resolveSyllabusMapping } from '../data/jeeSyllabus';
+import { resolveBitsatSyllabusUnit } from '../data/bitsatSyllabus';
 
 export type QuestionOutcome = 'correct' | 'incorrect' | 'unanswered';
 export type ChapterMasteryStatus = 'Strong' | 'Developing' | 'Weak' | 'Unattempted';
+export type BlunderCategory =
+  | 'rush_blunder'
+  | 'time_trap'
+  | 'concept_gap'
+  | 'overtime_correct'
+  | 'fast_correct'
+  | 'skipped_drain'
+  | 'skipped_quick';
+
+export interface BlunderBucketStat {
+  category: BlunderCategory;
+  label: string;
+  description: string;
+  count: number;
+  totalTimeSec: number;
+  marksImpact: number;
+}
+
+export interface BlunderBreakdownSummary {
+  targetPaceSec: number;
+  totalTimedQuestions: number;
+  hasTimingData: boolean;
+  buckets: BlunderBucketStat[];
+  byCategory: Record<BlunderCategory, BlunderBucketStat>;
+}
 
 export interface SubjectPerformanceMetric {
   subject: string;
@@ -59,6 +85,7 @@ export interface QuestionTimingPoint {
   outcome: QuestionOutcome;
   marksAwarded: number;
   seconds: number;
+  blunderCategory: BlunderCategory;
 }
 
 export interface DifficultyPerformanceMetric {
@@ -144,6 +171,7 @@ export interface AttemptPerformanceAnalysis {
   cumulativeScoreCurve: CumulativeScorePoint[];
   timeBuckets: TimeBucketMetric[];
   masteryDistribution: MasteryDistributionSlice[];
+  blunderBreakdown: BlunderBreakdownSummary;
 }
 
 export interface AttemptProgressPoint {
@@ -195,6 +223,7 @@ export interface OverallPerformanceAnalysis {
   questionTypeBreakdown: QuestionTypePerformanceMetric[];
   timeBuckets: TimeBucketMetric[];
   masteryDistribution: MasteryDistributionSlice[];
+  blunderBreakdown: BlunderBreakdownSummary;
 }
 
 export function formatSecondsShort(seconds: number): string {
@@ -216,6 +245,110 @@ export function classifyChapterMastery(
   if (accuracy >= 75) return 'Strong';
   if (accuracy >= 45) return 'Developing';
   return 'Weak';
+}
+
+const BLUNDER_META: Record<BlunderCategory, { label: string; description: string }> = {
+  rush_blunder: {
+    label: 'Rush Blunder',
+    description: 'Wrong answer submitted too quickly — likely misread or skipped verification.',
+  },
+  time_trap: {
+    label: 'Time Trap',
+    description: 'Spent well over target pace and still got it wrong — cut losses earlier.',
+  },
+  concept_gap: {
+    label: 'Concept Gap',
+    description: 'Wrong answer at normal pace — revisit core theory and solved examples.',
+  },
+  overtime_correct: {
+    label: 'Overtime Correct',
+    description: 'Solved correctly but took too long — practice faster shortcuts.',
+  },
+  fast_correct: {
+    label: 'On-Pace Correct',
+    description: 'Accurate answer delivered within target exam pacing.',
+  },
+  skipped_drain: {
+    label: 'Skipped Time Drain',
+    description: 'Invested significant time before skipping — recognize blockers sooner.',
+  },
+  skipped_quick: {
+    label: 'Clean Skip',
+    description: 'Wisely skipped quickly to protect accuracy and pacing.',
+  },
+};
+
+const BLUNDER_ORDER: BlunderCategory[] = [
+  'rush_blunder',
+  'time_trap',
+  'concept_gap',
+  'overtime_correct',
+  'skipped_drain',
+  'fast_correct',
+  'skipped_quick',
+];
+
+export function getBlunderLabel(category: BlunderCategory): string {
+  return BLUNDER_META[category].label;
+}
+
+export function classifyQuestionBlunder(
+  outcome: QuestionOutcome,
+  seconds: number,
+  targetPaceSec: number
+): BlunderCategory {
+  const rushThreshold = Math.max(20, Math.round(targetPaceSec * 0.35));
+  const slowThreshold = Math.max(150, Math.round(targetPaceSec * 1.5));
+  const skipDrainThreshold = Math.max(45, Math.round(targetPaceSec * 0.55));
+
+  if (outcome === 'incorrect') {
+    if (seconds > 0 && seconds < rushThreshold) return 'rush_blunder';
+    if (seconds > slowThreshold) return 'time_trap';
+    return 'concept_gap';
+  }
+  if (outcome === 'correct') {
+    if (seconds > slowThreshold) return 'overtime_correct';
+    return 'fast_correct';
+  }
+  if (seconds >= skipDrainThreshold) return 'skipped_drain';
+  return 'skipped_quick';
+}
+
+function createEmptyBlunderMap(): Record<BlunderCategory, BlunderBucketStat> {
+  const map = {} as Record<BlunderCategory, BlunderBucketStat>;
+  for (const cat of BLUNDER_ORDER) {
+    map[cat] = {
+      category: cat,
+      label: BLUNDER_META[cat].label,
+      description: BLUNDER_META[cat].description,
+      count: 0,
+      totalTimeSec: 0,
+      marksImpact: 0,
+    };
+  }
+  return map;
+}
+
+function finalizeBlunderBreakdown(
+  byCategory: Record<BlunderCategory, BlunderBucketStat>,
+  targetPaceSec: number,
+  totalTimedQuestions: number
+): BlunderBreakdownSummary {
+  const buckets = BLUNDER_ORDER.map((cat) => ({
+    ...byCategory[cat],
+    marksImpact: Number(byCategory[cat].marksImpact.toFixed(2)),
+  }));
+  const normalized = {} as Record<BlunderCategory, BlunderBucketStat>;
+  for (const b of buckets) {
+    normalized[b.category] = b;
+  }
+  return {
+    targetPaceSec,
+    totalTimedQuestions,
+    hasTimingData: totalTimedQuestions > 0,
+    buckets,
+    byCategory: normalized,
+  };
 }
 
 function getTimestampMs(ts: unknown): number {
@@ -478,6 +611,14 @@ export function analyzeAttemptPerformance(
     }
   >();
   const timeBucketMap = createEmptyTimeBuckets();
+  const blunderMap = createEmptyBlunderMap();
+  const totalPaperQuestions =
+    testQuestions.length || attempt.correctCount + attempt.incorrectCount + attempt.unansweredCount || 1;
+  const targetPaceSec =
+    test && test.durationMinutes > 0
+      ? Math.max(40, Math.round((test.durationMinutes * 60) / totalPaperQuestions))
+      : 120;
+  let timedQuestionCount = 0;
 
   testQuestions.forEach((q, idx) => {
     const pos = getQuestionPositiveMarks(q, test);
@@ -555,15 +696,25 @@ export function analyzeAttemptPerformance(
       else existingChap.unanswered += 1;
       existingChap.totalTimeSec += timeSec;
     } else {
-      const syl = resolveSyllabusMapping({
-        subject: subjKey,
-        chapter: chapName,
-        topic: q.topic,
-        examId: q.examId,
-        explicitTrack: q.syllabusTrack,
-        explicitUnit: q.syllabusUnit,
-        explicitClassLevel: q.classLevel,
-      });
+      const isBitsatQ =
+        q.examId.toLowerCase().includes('bitsat') || q.syllabusTrack === 'BITSAT';
+      const syl = isBitsatQ
+        ? resolveBitsatSyllabusUnit({
+            subject: subjKey,
+            chapter: chapName,
+            topic: q.topic,
+            explicitUnit: q.syllabusUnit,
+            explicitClassLevel: q.classLevel,
+          })
+        : resolveSyllabusMapping({
+            subject: subjKey,
+            chapter: chapName,
+            topic: q.topic,
+            examId: q.examId,
+            explicitTrack: q.syllabusTrack,
+            explicitUnit: q.syllabusUnit,
+            explicitClassLevel: q.classLevel,
+          });
       chapterMap.set(chapKey, {
         key: chapKey,
         subject: subjKey,
@@ -580,6 +731,12 @@ export function analyzeAttemptPerformance(
       });
     }
 
+    const blunderCategory = classifyQuestionBlunder(outcome, timeSec, targetPaceSec);
+    if (timeSec > 0) timedQuestionCount += 1;
+    blunderMap[blunderCategory].count += 1;
+    blunderMap[blunderCategory].totalTimeSec += timeSec;
+    blunderMap[blunderCategory].marksImpact += marksAwarded;
+
     questionTimings.push({
       index: idx + 1,
       label: `Q${idx + 1}`,
@@ -591,6 +748,7 @@ export function analyzeAttemptPerformance(
       outcome,
       marksAwarded,
       seconds: timeSec,
+      blunderCategory,
     });
 
     runningCumulativeScore = Number((runningCumulativeScore + marksAwarded).toFixed(2));
@@ -684,7 +842,7 @@ export function analyzeAttemptPerformance(
       ? timedQuestions.reduce((max, cur) => (cur.seconds > max.seconds ? cur : max))
       : null;
 
-  const subjectOrder = ['Physics', 'Chemistry', 'Mathematics'];
+  const subjectOrder = ['Physics', 'Chemistry', 'Mathematics', 'English Proficiency', 'Logical Reasoning'];
   const subjects: SubjectPerformanceMetric[] = Array.from(subjectMap.values())
     .map((row) => {
       const attempted = row.correct + row.incorrect;
@@ -783,6 +941,7 @@ export function analyzeAttemptPerformance(
     cumulativeScoreCurve,
     timeBuckets: TIME_BUCKET_ORDER.map((b) => timeBucketMap.get(b)!),
     masteryDistribution: buildMasteryDistribution(chapters),
+    blunderBreakdown: finalizeBlunderBreakdown(blunderMap, targetPaceSec, timedQuestionCount),
   };
 }
 
@@ -861,6 +1020,10 @@ export function analyzeOverallPerformance(
     }
   >();
   const overallTimeBucketMap = createEmptyTimeBuckets();
+  const overallBlunderMap = createEmptyBlunderMap();
+  let overallTimedQuestions = 0;
+  let paceWeightedSum = 0;
+  let paceWeightCount = 0;
 
   let totalQuestionsSeen = 0;
   let totalCorrect = 0;
@@ -941,6 +1104,17 @@ export function analyzeOverallPerformance(
         cur.unanswered += tb.unanswered;
         cur.total += tb.total;
       }
+    }
+
+    overallTimedQuestions += analysis.blunderBreakdown.totalTimedQuestions;
+    if (analysis.summary.totalQuestions > 0) {
+      paceWeightedSum += analysis.blunderBreakdown.targetPaceSec * analysis.summary.totalQuestions;
+      paceWeightCount += analysis.summary.totalQuestions;
+    }
+    for (const b of analysis.blunderBreakdown.buckets) {
+      overallBlunderMap[b.category].count += b.count;
+      overallBlunderMap[b.category].totalTimeSec += b.totalTimeSec;
+      overallBlunderMap[b.category].marksImpact += b.marksImpact;
     }
 
     for (const s of analysis.subjects) {
@@ -1036,7 +1210,7 @@ export function analyzeOverallPerformance(
     accuracyTrendDelta = Number((latest.accuracy - prev.accuracy).toFixed(1));
   }
 
-  const subjectOrder = ['Physics', 'Chemistry', 'Mathematics'];
+  const subjectOrder = ['Physics', 'Chemistry', 'Mathematics', 'English Proficiency', 'Logical Reasoning'];
   const subjectPerformance: SubjectPerformanceMetric[] = Array.from(subjectAgg.values())
     .map((row) => {
       const attempted = row.correct + row.incorrect;
@@ -1141,5 +1315,10 @@ export function analyzeOverallPerformance(
     questionTypeBreakdown: finalizeQuestionTypeMap(overallTypeMap),
     timeBuckets: TIME_BUCKET_ORDER.map((b) => overallTimeBucketMap.get(b)!),
     masteryDistribution: buildMasteryDistribution(allChapters),
+    blunderBreakdown: finalizeBlunderBreakdown(
+      overallBlunderMap,
+      paceWeightCount > 0 ? Math.round(paceWeightedSum / paceWeightCount) : 120,
+      overallTimedQuestions
+    ),
   };
 }

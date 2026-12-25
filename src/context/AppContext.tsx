@@ -46,6 +46,8 @@ import {
   sanitizeId,
 } from '../firebase';
 import {
+  BITSAT_QUESTIONS,
+  BITSAT_TESTS,
   BUNDLED_2025_PYQ_PAPERS,
   COMBO_SERIES_ID,
   FREE_SAMPLE_TEST_IDS,
@@ -259,8 +261,25 @@ function safeDecodeSegment(raw: string): string {
 }
 
 function parsePathToRoute(input: string): AppRoute {
-  const clean = input.replace(/^#/, '').replace(/^\/+/, '').replace(/\/+$/, '').trim();
-  if (!clean) return { view: 'home' };
+  const withoutHash = input.replace(/^#/, '');
+  const qIdx = withoutHash.indexOf('?');
+  const rawPath = qIdx >= 0 ? withoutHash.slice(0, qIdx) : withoutHash;
+  const rawQuery = qIdx >= 0 ? withoutHash.slice(qIdx + 1) : '';
+  const searchParams = new URLSearchParams(rawQuery);
+  const clean = rawPath.replace(/^\/+/, '').replace(/\/+$/, '').trim();
+  if (!clean) {
+    const homeTab = searchParams.get('tab');
+    if (homeTab === 'history') {
+      return { view: 'performance', tab: 'history' };
+    }
+    if (homeTab === 'enrolled') {
+      return { view: 'account', tab: 'purchases' };
+    }
+    if (homeTab === 'saved' || homeTab === 'overview') {
+      return { view: 'home', tab: homeTab };
+    }
+    return { view: 'home' };
+  }
   const parts = clean.split('/').filter(Boolean);
   const head = parts[0];
   if ((head === 'exams' || head === 'exam') && parts[1]) {
@@ -306,19 +325,28 @@ function parsePathToRoute(input: string): AppRoute {
   if (head === 'results' && parts[1]) {
     return { view: 'results', attemptId: safeDecodeSegment(parts[1]) };
   }
+  if (head === 'performance') {
+    const perfTab = parts[1];
+    return {
+      view: 'performance',
+      tab:
+        perfTab === 'mistakes' || perfTab === 'history'
+          ? perfTab
+          : 'analysis',
+    };
+  }
   if (head === 'dashboard') {
     const dashTab = parts[1];
-    if (
-      dashTab === 'overview' ||
-      dashTab === 'analysis' ||
-      dashTab === 'history' ||
-      dashTab === 'saved' ||
-      dashTab === 'enrolled' ||
-      dashTab === 'mistakes'
-    ) {
-      return { view: 'dashboard', tab: dashTab };
+    if (dashTab === 'analysis' || dashTab === 'mistakes' || dashTab === 'history') {
+      return { view: 'performance', tab: dashTab };
     }
-    return { view: 'dashboard' };
+    if (dashTab === 'enrolled') {
+      return { view: 'account', tab: 'purchases' };
+    }
+    if (dashTab === 'saved' || dashTab === 'overview') {
+      return { view: 'home', tab: dashTab };
+    }
+    return { view: 'home' };
   }
   if (head === 'account') {
     return {
@@ -340,8 +368,8 @@ function getInitialRoute(): AppRoute {
     return parsePathToRoute(window.location.hash);
   }
   const pathname = window.location.pathname.replace(/\/+$/, '');
-  if (pathname && pathname !== '/') {
-    return parsePathToRoute(pathname);
+  if ((pathname && pathname !== '/') || window.location.search) {
+    return parsePathToRoute(`${pathname}${window.location.search}`);
   }
   return { view: 'home' };
 }
@@ -349,7 +377,7 @@ function getInitialRoute(): AppRoute {
 export function serializeRouteToPath(route: AppRoute): string {
   switch (route.view) {
     case 'home':
-      return '/';
+      return route.tab && route.tab !== 'overview' ? `/?tab=${route.tab}` : '/';
     case 'exams':
       return '/exams';
     case 'exam-detail':
@@ -380,8 +408,12 @@ export function serializeRouteToPath(route: AppRoute): string {
       return `/paper/${encodeURIComponent(route.testId)}`;
     case 'results':
       return `/results/${encodeURIComponent(route.attemptId)}`;
-    case 'dashboard':
-      return route.tab && route.tab !== 'overview' ? `/dashboard/${route.tab}` : '/dashboard';
+    case 'performance':
+      return route.tab === 'mistakes'
+        ? '/performance/mistakes'
+        : route.tab === 'history'
+        ? '/performance/history'
+        : '/performance';
     case 'account':
       return route.tab === 'purchases' ? '/account/purchases' : '/account';
     case 'admin':
@@ -527,7 +559,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const onPopState = () => {
       if (!syncLegacyHash()) {
-        setRoute(parsePathToRoute(window.location.pathname));
+        setRoute(parsePathToRoute(`${window.location.pathname}${window.location.search}`));
       }
       setPackageModal({ open: false, series: null, test: null });
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -552,7 +584,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setRoute(next);
     setPackageModal({ open: false, series: null, test: null });
     const nextPath = serializeRouteToPath(next);
-    const currentPath = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+    const currentPath = `${(window.location.pathname || '/').replace(/\/+$/, '') || '/'}${window.location.search}`;
     if (currentPath !== nextPath || window.location.hash) {
       try {
         window.history.pushState(null, '', nextPath);
@@ -979,6 +1011,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (t.seriesId) commonFields.seriesId = t.seriesId;
         if (t.subject) commonFields.subject = clampString(t.subject, 100);
         if (typeof t.year === 'number') commonFields.year = t.year;
+        if (t.source) commonFields.source = clampString(t.source, 140);
+        if (t.syllabusTrack) commonFields.syllabusTrack = t.syllabusTrack;
+        if (t.syllabusUnit) commonFields.syllabusUnit = clampString(t.syllabusUnit, 140);
         if (t.pdfUrl) commonFields.pdfUrl = clampString(t.pdfUrl, 300);
         if (existingTestIds.has(t.id)) {
           metaBatch.update(tRef, commonFields);
@@ -1019,6 +1054,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           };
           if (q.testId) commonFields.testId = q.testId;
           if (typeof q.year === 'number') commonFields.year = q.year;
+          if (q.source) commonFields.source = clampString(q.source, 140);
+          if (q.syllabusTrack) commonFields.syllabusTrack = q.syllabusTrack;
+          if (q.syllabusUnit) commonFields.syllabusUnit = clampString(q.syllabusUnit, 140);
+          if (q.classLevel) commonFields.classLevel = q.classLevel;
+          if (typeof q.positiveMarks === 'number') commonFields.positiveMarks = q.positiveMarks;
+          if (typeof q.negativeMarks === 'number') commonFields.negativeMarks = q.negativeMarks;
           if (q.questionType) {
             commonFields.questionType = q.questionType === 'multi_mcq' ? 'mcq' : q.questionType;
           }
@@ -1037,7 +1078,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       refreshCatalog();
-      showToast('JEE Main & JEE Advanced catalog synced to Firestore.', 'success');
+      showToast('JEE Main, JEE Advanced & BITSAT catalog synced to Firestore.', 'success');
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, 'catalog/seed');
       showToast('Unable to seed catalog. Please check permissions.', 'error');
@@ -1048,7 +1089,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const exams = useMemo(() => {
     if (dbExams.length === 0) return SEED_EXAMS;
     const seedExamMap = new Map(SEED_EXAMS.map((e) => [e.id, e]));
-    return dbExams
+    const hydrated = dbExams
       .filter((e) => !LEGACY_STARTER_EXAM_IDS.has(e.id))
       .map((e) => {
         const seed = seedExamMap.get(e.id);
@@ -1061,6 +1102,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           subjects: seed.subjects,
         };
       });
+    const missingSeedExams = SEED_EXAMS.filter(
+      (s) => !hydrated.some((item) => item.id === s.id)
+    );
+    return missingSeedExams.length > 0 ? [...hydrated, ...missingSeedExams] : hydrated;
   }, [dbExams]);
   const testSeries = useMemo(() => {
     if (dbSeries.length === 0) return SEED_TEST_SERIES;
@@ -1105,7 +1150,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const seed = seedTestMap.get(t.id);
         const fallbackSeriesId =
           t.seriesId ||
-          (t.examId === 'jee-advanced' ? 'jee-adv-iit-ranker-2026' : 'jee-main-complete-2026');
+          (t.examId === 'jee-advanced'
+            ? 'jee-adv-iit-ranker-2026'
+            : t.examId === 'bitsat'
+            ? 'bitsat-complete-2027'
+            : 'jee-main-complete-2026');
         if (!seed) {
           return {
             ...t,
@@ -1122,6 +1171,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           questionIds: seed.questionIds ?? t.questionIds,
           sectionBNegativeMarks: seed.sectionBNegativeMarks ?? t.sectionBNegativeMarks,
           mockPaperNumber: seed.mockPaperNumber ?? t.mockPaperNumber,
+          syllabusTrack: seed.syllabusTrack ?? t.syllabusTrack,
+          syllabusUnit: seed.syllabusUnit ?? t.syllabusUnit,
         };
       });
     const additions: ExamTest[] = [];
@@ -1130,6 +1181,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ...JEE_MAIN_SUBJECT_MOCK_TESTS,
       ...JEE_ADV_FULL_MOCK_TESTS,
       ...JEE_ADV_SUBJECT_MOCK_TESTS,
+      ...BITSAT_TESTS,
     ]) {
       if (
         !sessionDeletedTestIdsRef.current.has(mockTest.id) &&
@@ -1142,6 +1194,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             mockTest.seriesId ||
             (mockTest.examId === 'jee-advanced'
               ? 'jee-adv-iit-ranker-2026'
+              : mockTest.examId === 'bitsat'
+              ? 'bitsat-complete-2027'
               : 'jee-main-complete-2026'),
         });
       }
@@ -1158,6 +1212,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             paper.test.seriesId ||
             (paper.test.examId === 'jee-advanced'
               ? 'jee-adv-iit-ranker-2026'
+              : paper.test.examId === 'bitsat'
+              ? 'bitsat-complete-2027'
               : 'jee-main-complete-2026'),
         });
       }
@@ -1197,10 +1253,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
     const existingIds = new Set(base.map((q) => q.id));
     const additions: Question[] = [];
+    for (const q of BITSAT_QUESTIONS) {
+      if (!existingIds.has(q.id)) {
+        additions.push(q);
+        existingIds.add(q.id);
+      }
+    }
     for (const paper of BUNDLED_2025_PYQ_PAPERS) {
       if (!sessionDeletedTestIdsRef.current.has(paper.testId)) {
         for (const q of paper.questions) {
-          if (!existingIds.has(q.id)) additions.push(q);
+          if (!existingIds.has(q.id)) {
+            additions.push(q);
+            existingIds.add(q.id);
+          }
         }
       }
     }

@@ -4,6 +4,7 @@ import {
   getQuestionPositiveMarks,
 } from '../data/seedCatalog';
 import { ResolvedSyllabusMapping, resolveSyllabusMapping } from '../data/jeeSyllabus';
+import { resolveBitsatSyllabusUnit } from '../data/bitsatSyllabus';
 
 export interface ResolvedQuestionMetadata {
   examId: string;
@@ -59,13 +60,16 @@ function getExamDisplay(examId: string, exams: Exam[]): { name: string; shortNam
   if (found) {
     return { name: found.name, shortName: found.shortName };
   }
+  if (examId.toLowerCase().includes('bitsat')) {
+    return { name: 'BITSAT 2027', shortName: 'BITSAT' };
+  }
   if (examId.toLowerCase().includes('adv')) {
     return { name: 'JEE Advanced', shortName: 'JEE Adv' };
   }
   if (examId.toLowerCase().includes('main')) {
     return { name: 'JEE Main', shortName: 'JEE Main' };
   }
-  return { name: 'JEE Exam', shortName: 'JEE' };
+  return { name: 'Competitive Exam', shortName: examId };
 }
 
 export function formatQuestionTypeLabel(q: Pick<Question, 'questionType' | 'questionFormatLabel'>): string {
@@ -166,15 +170,25 @@ export function resolveQuestionMetadata(
     negativeMarks
   );
   const sourceInfo = resolveQuestionSource(q, parentTest, examName);
-  const syllabus = resolveSyllabusMapping({
-    subject: q.subject,
-    chapter: q.chapter,
-    topic: q.topic,
-    examId: q.examId,
-    explicitTrack: q.syllabusTrack,
-    explicitUnit: q.syllabusUnit,
-    explicitClassLevel: q.classLevel,
-  });
+  const isBitsatQ =
+    q.examId.toLowerCase().includes('bitsat') || q.syllabusTrack === 'BITSAT';
+  const syllabus = isBitsatQ
+    ? resolveBitsatSyllabusUnit({
+        subject: q.subject,
+        chapter: q.chapter,
+        topic: q.topic,
+        explicitUnit: q.syllabusUnit,
+        explicitClassLevel: q.classLevel,
+      })
+    : resolveSyllabusMapping({
+        subject: q.subject,
+        chapter: q.chapter,
+        topic: q.topic,
+        examId: q.examId,
+        explicitTrack: q.syllabusTrack,
+        explicitUnit: q.syllabusUnit,
+        explicitClassLevel: q.classLevel,
+      });
 
   return {
     examId: q.examId,
@@ -207,6 +221,7 @@ export function resolveTestMetadata(
   const { name: examName, shortName: examShortName } = getExamDisplay(test.examId, exams);
   const isPyq = test.type === 'pyq';
   const isAdv = test.examId.toLowerCase().includes('adv');
+  const isBitsat = test.examId.toLowerCase().includes('bitsat');
 
   const testTypeLabel =
     test.type === 'pyq'
@@ -227,7 +242,9 @@ export function resolveTestMetadata(
   const subjects = Array.from(subjectSet);
   const subjectSummary =
     subjects.length === 0
-      ? 'Physics, Chemistry & Mathematics'
+      ? isBitsat
+        ? 'Physics, Chemistry, English, LR & Mathematics'
+        : 'Physics, Chemistry & Mathematics'
       : subjects.length <= 3
       ? subjects.join(', ')
       : `${subjects.slice(0, 2).join(', ')} +${subjects.length - 2} more`;
@@ -286,6 +303,8 @@ export function resolveTestMetadata(
   const questionTypeBreakdown =
     typeParts.length > 0
       ? typeParts.join(' · ')
+      : isBitsat
+      ? 'Single Choice MCQ (+3 / -1)'
       : isAdv
       ? 'Single MCQ, Multi-MCQ & Numerical'
       : 'Single MCQ & Numerical Value';
@@ -315,8 +334,8 @@ export function resolveTestMetadata(
 
   // Syllabus mapping
   let syllabusTrack: SyllabusTrack =
-    test.syllabusTrack ?? (isAdv ? 'JEE Advanced' : 'JEE Main');
-  if (!test.syllabusTrack && testQuestions.length > 0) {
+    test.syllabusTrack ?? (isBitsat ? 'BITSAT' : isAdv ? 'JEE Advanced' : 'JEE Main');
+  if (!isBitsat && !test.syllabusTrack && testQuestions.length > 0) {
     let hasMainOnly = false;
     let hasAdvOnly = false;
     for (const q of testQuestions) {
@@ -336,6 +355,8 @@ export function resolveTestMetadata(
 
   const syllabusLabel = test.syllabusUnit
     ? `${syllabusTrack} · ${test.syllabusUnit}`
+    : isBitsat
+    ? 'BITSAT Official Syllabus (PCM, English & Logical Reasoning)'
     : isAdv
     ? `${syllabusTrack} Official Syllabus (Class 11 & 12 PCM)`
     : `${syllabusTrack} NTA Official Syllabus (Class 11 & 12 PCM)`;

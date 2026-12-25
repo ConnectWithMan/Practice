@@ -8,7 +8,6 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
-  FolderKanban,
   Lock,
   MinusCircle,
   Play,
@@ -36,19 +35,9 @@ import {
   YAxis,
 } from 'recharts';
 import { useApp } from '../context/AppContext';
-import {
-  getQuestionsForTest,
-  getSeriesCoveredExamIds,
-  getSeriesExamBadgeLabel,
-} from '../data/seedCatalog';
+import { getQuestionsForTest } from '../data/seedCatalog';
 import { TestMetadataStrip } from '../components/MetadataBar';
 import { resolveTestMetadata } from '../utils/examMetadata';
-import {
-  formatAccessDate,
-  getDaysRemaining,
-  getPaymentExpiryDate,
-  isPaymentActive,
-} from '../utils/access';
 import {
   analyzeOverallPerformance,
   ChapterMasteryStatus,
@@ -69,11 +58,15 @@ import {
   SubjectTimeShareChart,
   TimeOutcomeBucketChart,
 } from '../components/PerformanceCharts';
+import { BlunderBreakdownCard } from '../components/BlunderBreakdownCard';
 
-type DashTab = 'overview' | 'analysis' | 'mistakes' | 'history' | 'saved' | 'enrolled';
+type DashTab = 'overview' | 'analysis' | 'mistakes' | 'history' | 'saved';
+type DashboardMode = 'home' | 'performance';
 
 interface StudentDashboardPageProps {
   initialTab?: DashTab;
+  mode?: DashboardMode;
+  embedded?: boolean;
 }
 
 function formatDate(val: unknown): string {
@@ -132,7 +125,11 @@ function renderMasteryLabel(status: ChapterMasteryStatus) {
   );
 }
 
-export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboardPageProps) {
+export function StudentDashboardPage({
+  initialTab,
+  mode = 'home',
+  embedded = false,
+}: StudentDashboardPageProps) {
   const {
     user,
     profile,
@@ -141,13 +138,11 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     exams,
     tests,
     questions,
-    testSeries,
     attempts,
     customQuizzes,
     deleteCustomQuiz,
     openQuizBuilder,
     savedTests,
-    payments,
     isTestSaved,
     toggleSaveTest,
     updateTargetExam,
@@ -156,7 +151,18 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     navigate,
   } = useApp();
 
-  const [tab, setTab] = useState<DashTab>(initialTab);
+  const defaultTab: DashTab = mode === 'performance' ? 'analysis' : 'overview';
+  const normalizeTabForMode = (candidate?: DashTab): DashTab => {
+    if (mode === 'performance') {
+      return candidate === 'mistakes' || candidate === 'history' ? candidate : 'analysis';
+    }
+    if (candidate === 'overview' || candidate === 'saved') {
+      return candidate;
+    }
+    return 'overview';
+  };
+
+  const [tab, setTab] = useState<DashTab>(() => normalizeTabForMode(initialTab ?? defaultTab));
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyStatus, setHistoryStatus] = useState<'all' | 'completed' | 'in_progress'>('all');
   const [historyExam, setHistoryExam] = useState<string>('all');
@@ -164,8 +170,32 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
   const [chapterStatusFilter, setChapterStatusFilter] = useState<'All' | ChapterMasteryStatus>('All');
 
   useEffect(() => {
-    if (initialTab) setTab(initialTab);
-  }, [initialTab]);
+    setTab(normalizeTabForMode(initialTab ?? defaultTab));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTab, mode]);
+
+  const handleOpenPerformance = (nextTab: 'analysis' | 'mistakes' | 'history' = 'analysis') => {
+    if (mode === 'performance') {
+      setTab(nextTab);
+    } else {
+      navigate({ view: 'performance', tab: nextTab });
+    }
+  };
+
+  const handleSelectTab = (nextTab: DashTab) => {
+    setTab(nextTab);
+    if (
+      mode === 'performance' &&
+      (nextTab === 'analysis' || nextTab === 'mistakes' || nextTab === 'history')
+    ) {
+      navigate({ view: 'performance', tab: nextTab });
+    } else if (
+      mode === 'home' &&
+      (nextTab === 'overview' || nextTab === 'saved')
+    ) {
+      navigate({ view: 'home', tab: nextTab });
+    }
+  };
 
   const targetExamId = useMemo(() => {
     if (profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)) {
@@ -221,24 +251,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
 
   const nextActionTest = recommendedTests[0] || tests[0];
 
-  const { enrolledSeriesList, pastPurchases } = useMemo(() => {
-    const activeBySeries = new Map<string, Date | null>();
-    for (const p of payments) {
-      if (isPaymentActive(p)) {
-        const exp = getPaymentExpiryDate(p);
-        const existing = activeBySeries.get(p.seriesId);
-        if (!activeBySeries.has(p.seriesId) || (exp && (!existing || exp > existing))) {
-          activeBySeries.set(p.seriesId, exp);
-        }
-      }
-    }
-    const activeSeries = testSeries
-      .filter((s) => activeBySeries.has(s.id))
-      .map((s) => ({ series: s, expiresAt: activeBySeries.get(s.id) ?? null }));
-    const inactive = payments.filter((p) => !isPaymentActive(p));
-    return { enrolledSeriesList: activeSeries, pastPurchases: inactive };
-  }, [payments, testSeries]);
-
   const filteredHistory = useMemo(() => {
     const q = historyQuery.trim().toLowerCase();
     return attempts.filter((att) => {
@@ -261,7 +273,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     return ['All', ...Array.from(new Set(analytics.allChapters.map((c) => c.subject)))];
   }, [analytics.allChapters]);
 
-  const tabs: {
+  const allTabs: {
     id: DashTab;
     label: string;
     count?: number;
@@ -282,35 +294,59 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
     },
     { id: 'history', label: 'Attempt History', count: attempts.length + customQuizzes.length, icon: Clock },
     { id: 'saved', label: 'Saved Tests', count: savedTests.length, icon: Bookmark },
-    { id: 'enrolled', label: 'Enrolled Series', count: enrolledSeriesList.length, icon: FolderKanban },
   ];
 
+  const tabs = allTabs.filter((item) =>
+    mode === 'performance'
+      ? item.id === 'analysis' || item.id === 'mistakes' || item.id === 'history'
+      : item.id === 'overview' || item.id === 'saved'
+  );
+
+  const containerClass = embedded
+    ? 'space-y-6'
+    : 'max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6';
+
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <div className={containerClass}>
       {/* Top Command Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-            {targetExam?.name || 'JEE Preparation'} · {user ? user.email : 'Guest Session'}
-          </p>
-          <h1 className="mt-1 text-2xl sm:text-[28px] font-bold tracking-tight text-[#242424] dark:text-white truncate">
-            {user
-              ? `Welcome back, ${profile?.displayName || user.displayName || 'Student'}`
-              : 'My Dashboard'}
-          </h1>
+          {embedded ? (
+            <>
+              <h2 className="text-lg font-semibold text-[#242424] dark:text-white">
+                My Dashboard
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
+                {targetExam?.name || 'Exam Preparation'} · Resume attempts and manage saved tests.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                {targetExam?.name || 'Exam Preparation'} · {user ? user.email : 'Guest Session'}
+              </p>
+              <h1 className="mt-1 text-2xl sm:text-[28px] font-bold tracking-tight text-[#242424] dark:text-white truncate">
+                {mode === 'performance'
+                  ? 'Performance & Analysis'
+                  : user
+                  ? `Welcome back, ${profile?.displayName || user.displayName || 'Student'}`
+                  : 'My Dashboard'}
+              </h1>
+            </>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {user && exams.length > 0 && (
             <div className="flex items-center gap-2">
               <label
-                htmlFor="target-exam-select"
+                htmlFor={mode === 'performance' ? 'perf-target-exam-select' : 'target-exam-select'}
                 className="text-xs font-medium text-[#616161] dark:text-[#ADADAD] whitespace-nowrap"
               >
                 Target Track
               </label>
               <select
-                id="target-exam-select"
+                id={mode === 'performance' ? 'perf-target-exam-select' : 'target-exam-select'}
                 value={targetExamId}
                 onChange={(e) => void updateTargetExam(e.target.value)}
                 className="fluent-input h-9 px-3 text-xs font-medium cursor-pointer"
@@ -324,7 +360,16 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             </div>
           )}
 
-          {ongoingAttempts[0] ? (() => {
+          {mode === 'home' ? (
+            <button
+              type="button"
+              onClick={() => handleOpenPerformance('analysis')}
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Activity className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+              <span>Performance</span>
+            </button>
+          ) : ongoingAttempts[0] ? (() => {
             const ongoingObj = tests.find((t) => t.id === ongoingAttempts[0].testId);
             const canResume = !ongoingObj || hasTestAccess(ongoingObj);
             return canResume ? (
@@ -383,7 +428,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
             <span>Build Custom Quiz</span>
           </button>
 
-          {isAdmin && (
+          {!embedded && isAdmin && (
             <button
               type="button"
               onClick={() => navigate({ view: 'admin' })}
@@ -401,7 +446,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
         <div className="fluent-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#EBF3FC]/70 dark:bg-[#0E2A47]/60 border-[#B4D6FA] dark:border-[#1E4B7A]">
           <div>
             <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Sync your JEE preparation history across devices
+              Sync your preparation history across devices
             </h2>
             <p className="mt-0.5 text-xs text-[#424242] dark:text-[#D6D6D6]">
               Sign in with Google to permanently save test attempts, chapter mastery diagnostics, bookmarked papers, and enrolled series.
@@ -420,7 +465,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
       {/* Fluent 2 Horizontal Pivot Navigation */}
       <div
         role="tablist"
-        aria-label="Dashboard sections"
+        aria-label={mode === 'performance' ? 'Performance sections' : 'Dashboard sections'}
         className="flex items-center gap-1 overflow-x-auto border-b border-[#E0E0E0] dark:border-[#383838]"
       >
         {tabs.map((item) => {
@@ -432,7 +477,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
               role="tab"
               aria-selected={active}
               type="button"
-              onClick={() => setTab(item.id)}
+              onClick={() => handleSelectTab(item.id)}
               className={`relative inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] whitespace-nowrap transition-colors cursor-pointer ${
                 active
                   ? 'text-[#242424] dark:text-white font-semibold'
@@ -551,7 +596,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
               </p>
               <button
                 type="button"
-                onClick={() => setTab('analysis')}
+                onClick={() => handleOpenPerformance('analysis')}
                 className="mt-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
               >
                 Open full chapter matrix →
@@ -644,7 +689,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 </div>
                 <button
                   type="button"
-                  onClick={() => setTab('analysis')}
+                  onClick={() => handleOpenPerformance('analysis')}
                   className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap cursor-pointer"
                 >
                   Detailed Analysis
@@ -661,7 +706,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                     onClick={() => navigate({ view: 'pyqs' })}
                     className="fluent-btn-primary mt-4 h-9 px-4 text-xs cursor-pointer"
                   >
-                    Attempt a 2026 JEE PYQ
+                    Browse PYQ Papers
                   </button>
                 </div>
               ) : (
@@ -737,7 +782,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
 
               {analytics.subjectPerformance.length === 0 ? (
                 <div className="py-10 text-center text-xs text-[#616161] dark:text-[#ADADAD]">
-                  Attempt a mock test or PYQ paper to generate Physics, Chemistry, and Mathematics benchmarks.
+                  Attempt a mock test or PYQ paper to generate subject-wise accuracy and pacing benchmarks.
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -794,10 +839,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setChapterStatusFilter('Weak');
-                      setTab('analysis');
-                    }}
+                    onClick={() => handleOpenPerformance('analysis')}
                     className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
                   >
                     View all
@@ -857,10 +899,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setChapterStatusFilter('Strong');
-                      setTab('analysis');
-                    }}
+                    onClick={() => handleOpenPerformance('analysis')}
                     className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
                   >
                     View all
@@ -983,7 +1022,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 {attempts.length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setTab('history')}
+                    onClick={() => handleOpenPerformance('history')}
                     className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap cursor-pointer"
                   >
                     Full history
@@ -1072,7 +1111,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 Complete a test to unlock full Performance &amp; Analysis
               </h2>
               <p className="text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD] max-w-lg mx-auto">
-                Once you submit any JEE Main or JEE Advanced mock or PYQ paper, this cockpit computes your score progression, subject-wise benchmarks, time-per-question pacing audit, and strong/weak chapter mastery matrix.
+                Once you submit any JEE Main, JEE Advanced, or BITSAT mock or PYQ paper, this cockpit computes your score progression, subject-wise benchmarks, time-per-question pacing audit, and strong/weak chapter mastery matrix.
               </p>
               <div className="pt-2 flex items-center justify-center gap-3">
                 <button
@@ -1261,6 +1300,13 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                   </section>
                 )}
               </div>
+
+              {/* 2C-2. Cumulative Time-Spent & Blunder Breakdown */}
+              <BlunderBreakdownCard
+                breakdown={analytics.blunderBreakdown}
+                title="Time-Spent & Blunder Breakdown (All Completed Tests)"
+                subtitle={`Spotting recurring rush blunders, time traps, and concept gaps across ${analytics.overall.completedTests} attempt${analytics.overall.completedTests === 1 ? '' : 's'}.`}
+              />
 
               {/* 2D. Chapter Speed vs Accuracy Quadrant Scatter */}
               <section className="fluent-card p-5 space-y-3">
@@ -1838,7 +1884,7 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
                 No saved papers yet
               </p>
               <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-                Bookmark any JEE Main or JEE Advanced mock test or PYQ paper to keep it handy here.
+                Bookmark any JEE Main, JEE Advanced, or BITSAT mock test or PYQ paper to keep it handy here.
               </p>
               <button
                 type="button"
@@ -1914,128 +1960,6 @@ export function StudentDashboardPage({ initialTab = 'overview' }: StudentDashboa
         </section>
       )}
 
-      {/* ================= TAB: ENROLLED TEST SERIES ================= */}
-      {tab === 'enrolled' && (
-        <section className="fluent-card p-5">
-          <div className="pb-4 border-b border-[#E0E0E0] dark:border-[#383838] flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                Enrolled Test Series
-              </h2>
-              <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-                Active JEE Main and JEE Advanced test series unlocked on your account
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate({ view: 'test-series' })}
-              className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap cursor-pointer"
-            >
-              Browse all series
-            </button>
-          </div>
-
-          {enrolledSeriesList.length === 0 ? (
-            <div className="py-12 text-center">
-              <FolderKanban className="w-7 h-7 text-[#0F6CBD] dark:text-[#479EF5] mx-auto" />
-              <p className="mt-3 text-sm font-semibold text-[#242424] dark:text-white">
-                No active series enrollments
-              </p>
-              <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-                Purchase a JEE Main (₹299), JEE Advanced (₹299), or Combined Series (₹499) for 1-year access to all mock tests and PYQ papers.
-              </p>
-              <button
-                type="button"
-                onClick={() => navigate({ view: 'test-series' })}
-                className="fluent-btn-primary mt-4 h-9 px-4 text-xs cursor-pointer"
-              >
-                Browse Test Series
-              </button>
-            </div>
-          ) : (
-            <div className="mt-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {enrolledSeriesList.map(({ series: s, expiresAt }) => {
-                const isCombo = getSeriesCoveredExamIds(s).length > 1;
-                const examLabel = getSeriesExamBadgeLabel(s, exams);
-                const daysLeft = getDaysRemaining(expiresAt);
-                return (
-                  <div
-                    key={s.id}
-                    className="fluent-card-interactive p-5 flex flex-col justify-between"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
-                        {examLabel} · Active · {s.totalTests} tests
-                      </p>
-                      <h3 className="mt-1.5 text-base font-semibold text-[#242424] dark:text-white">
-                        {s.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD] leading-relaxed">
-                        {s.description}
-                      </p>
-                      {expiresAt && (
-                        <p className="mt-2.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                          Valid until {formatAccessDate(expiresAt)}
-                          {daysLeft !== null ? ` (${daysLeft}d remaining)` : ''}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        isCombo
-                          ? navigate({ view: 'mock-tests' })
-                          : navigate({ view: 'exam-detail', examId: s.examId, tab: 'mocks' })
-                      }
-                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
-                    >
-                      <span>Open Series Tests</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {pastPurchases.length > 0 && (
-            <div className="mt-6 pt-5 border-t border-[#E0E0E0] dark:border-[#383838]">
-              <h3 className="text-xs font-semibold text-[#616161] dark:text-[#ADADAD]">
-                Past / Expired Purchases
-              </h3>
-              <div className="mt-3 divide-y divide-[#EBEBEB] dark:divide-[#333333] border border-[#E0E0E0] dark:border-[#383838] rounded-md">
-                {pastPurchases.map((p) => {
-                  const exp = getPaymentExpiryDate(p);
-                  return (
-                    <div
-                      key={p.id}
-                      className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
-                    >
-                      <div>
-                        <p className="font-semibold text-[#242424] dark:text-white">
-                          {p.seriesTitle}
-                        </p>
-                        <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums mt-0.5">
-                          {p.status === 'refunded'
-                            ? 'Refunded'
-                            : `Expired on ${formatAccessDate(exp)}`}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => navigate({ view: 'test-series' })}
-                        className="fluent-btn-secondary px-3 py-1.5 text-xs cursor-pointer"
-                      >
-                        Renew 1-Year Access
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
     </div>
   );
 }

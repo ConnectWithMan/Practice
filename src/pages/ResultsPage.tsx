@@ -41,10 +41,13 @@ import { QuestionMetadataStrip, TestMetadataStrip } from '../components/Metadata
 import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetadata';
 import {
   analyzeAttemptPerformance,
+  BlunderCategory,
   ChapterMasteryStatus,
   formatSecondsShort,
+  getBlunderLabel,
   QuestionTimingPoint,
 } from '../utils/performanceAnalytics';
+import { BlunderBreakdownCard } from '../components/BlunderBreakdownCard';
 import {
   ChapterQuadrantScatterChart,
   CumulativeScoreAreaChart,
@@ -161,7 +164,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     showToast,
   } = useApp();
   const [reviewFilter, setReviewFilter] = useState<
-    'all' | 'correct' | 'incorrect' | 'unanswered' | 'marked'
+    'all' | 'correct' | 'incorrect' | 'unanswered' | 'marked' | BlunderCategory
   >('all');
   const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -183,6 +186,15 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     [attempt, test, testQuestions]
   );
 
+  const timingByQuestionId = useMemo(() => {
+    const map = new Map<string, QuestionTimingPoint>();
+    if (!analysis) return map;
+    for (const pt of analysis.questionTimings) {
+      map.set(pt.questionId, pt);
+    }
+    return map;
+  }, [analysis]);
+
   const filteredQuestions = useMemo(() => {
     if (!attempt) return [];
     return testQuestions.filter((q) => {
@@ -192,9 +204,13 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
         return isQuestionAnswered(chosen) && !isAnswerCorrect(q, chosen);
       if (reviewFilter === 'unanswered') return !isQuestionAnswered(chosen) && !q.isDropped;
       if (reviewFilter === 'marked') return attempt.markedIds.includes(q.id);
+      if (reviewFilter !== 'all') {
+        const pt = timingByQuestionId.get(q.id);
+        return pt?.blunderCategory === reviewFilter;
+      }
       return true;
     });
-  }, [attempt, testQuestions, reviewFilter]);
+  }, [attempt, testQuestions, reviewFilter, timingByQuestionId]);
 
   const chapterSubjects = useMemo(() => {
     if (!analysis) return ['All'];
@@ -215,14 +231,14 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
             Result report not found
           </h1>
           <p className="mt-1.5 text-xs text-[#616161] dark:text-[#ADADAD]">
-            Return to your dashboard to inspect completed attempts.
+            Return to your performance page to inspect completed attempts.
           </p>
           <button
             type="button"
-            onClick={() => navigate({ view: 'dashboard' })}
+            onClick={() => navigate({ view: 'performance' })}
             className="fluent-btn-primary mt-4 px-4 py-2 text-xs cursor-pointer"
           >
-            Go to My Dashboard
+            Go to Performance
           </button>
         </div>
       </div>
@@ -240,6 +256,7 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     cumulativeScoreCurve,
     timeBuckets,
     masteryDistribution,
+    blunderBreakdown,
   } = analysis;
   const isDark = theme === 'dark';
   const gridStroke = isDark ? '#333333' : '#E0E0E0';
@@ -300,11 +317,11 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
           <div className="min-w-0">
             <button
               type="button"
-              onClick={() => navigate({ view: 'dashboard', tab: 'analysis' })}
+              onClick={() => navigate({ view: 'performance', tab: 'analysis' })}
               className="print:hidden inline-flex items-center gap-1.5 text-xs font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Performance Dashboard</span>
+              <span>Performance &amp; Analysis</span>
             </button>
             <h1 className="mt-1.5 text-xl sm:text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
               {attempt.testTitle}
@@ -730,6 +747,26 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
         )}
       </section>
 
+      {/* 3B-2. Time-Spent & Blunder Breakdown */}
+      <BlunderBreakdownCard
+        breakdown={blunderBreakdown}
+        subtitle={`Click any category to filter the question review below (target ${formatSecondsShort(blunderBreakdown.targetPaceSec)}/Q).`}
+        activeCategory={
+          reviewFilter !== 'all' &&
+          reviewFilter !== 'correct' &&
+          reviewFilter !== 'incorrect' &&
+          reviewFilter !== 'unanswered' &&
+          reviewFilter !== 'marked'
+            ? reviewFilter
+            : null
+        }
+        onSelectCategory={(cat) => {
+          setReviewFilter((prev) => (prev === cat ? 'all' : cat));
+          const el = document.getElementById('question-review-section');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
+
       {/* 3C. Chapter Mastery Donut + Speed vs Accuracy Quadrant */}
       {analysis.chapters.length > 0 && (
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 print-avoid-break">
@@ -884,7 +921,8 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                   Chapter-Wise Mastery Breakdown
                 </h2>
                 <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                  Every chapter in this paper mapped to its official JEE syllabus unit.
+                  Every chapter in this paper mapped to its official{' '}
+                  {attempt.examId === 'bitsat' ? 'BITSAT' : 'JEE'} syllabus unit.
                 </p>
               </div>
               <div className="print:hidden flex items-center gap-1.5">
@@ -968,18 +1006,18 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
       </section>
 
       {/* 5. Question-by-Question Review & Solutions */}
-      <section className="space-y-4">
+      <section id="question-review-section" className="space-y-4 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E0E0E0] dark:border-[#383838] pb-2.5">
           <div>
             <h2 className="text-base font-semibold text-[#242424] dark:text-white">
               Question-by-Question Review &amp; Solutions
             </h2>
             <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-              Full question metadata, syllabus mapping, time spent, and verified explanations.
+              Full question metadata, syllabus mapping, time spent, blunder tags, and verified explanations.
             </p>
           </div>
 
-          <div className="print:hidden flex items-center gap-5 overflow-x-auto -mb-[11px]">
+          <div className="print:hidden flex items-center gap-4 overflow-x-auto -mb-[11px]">
             {(
               [
                 { id: 'all', label: `All (${testQuestions.length})` },
@@ -987,6 +1025,38 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                 { id: 'incorrect', label: `Incorrect (${summary.incorrectCount})` },
                 { id: 'unanswered', label: `Skipped (${summary.unansweredCount})` },
                 { id: 'marked', label: `Marked (${attempt.markedIds.length})` },
+                ...(blunderBreakdown.byCategory.rush_blunder.count > 0
+                  ? [
+                      {
+                        id: 'rush_blunder' as const,
+                        label: `Rush Blunder (${blunderBreakdown.byCategory.rush_blunder.count})`,
+                      },
+                    ]
+                  : []),
+                ...(blunderBreakdown.byCategory.time_trap.count > 0
+                  ? [
+                      {
+                        id: 'time_trap' as const,
+                        label: `Time Trap (${blunderBreakdown.byCategory.time_trap.count})`,
+                      },
+                    ]
+                  : []),
+                ...(blunderBreakdown.byCategory.overtime_correct.count > 0
+                  ? [
+                      {
+                        id: 'overtime_correct' as const,
+                        label: `Overtime (${blunderBreakdown.byCategory.overtime_correct.count})`,
+                      },
+                    ]
+                  : []),
+                ...(blunderBreakdown.byCategory.skipped_drain.count > 0
+                  ? [
+                      {
+                        id: 'skipped_drain' as const,
+                        label: `Time Drain (${blunderBreakdown.byCategory.skipped_drain.count})`,
+                      },
+                    ]
+                  : []),
               ] as const
             ).map((tab) => {
               const active = reviewFilter === tab.id;
@@ -1072,6 +1142,29 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
                           <Clock className="w-3.5 h-3.5" />
                           {formatSecondsShort(timeSpent)}
                         </span>
+                        {(() => {
+                          const timing = timingByQuestionId.get(q.id);
+                          if (!timing || !blunderBreakdown.hasTimingData) return null;
+                          if (timing.blunderCategory === 'fast_correct' || timing.blunderCategory === 'skipped_quick') {
+                            return null;
+                          }
+                          const isDanger =
+                            timing.blunderCategory === 'rush_blunder' ||
+                            timing.blunderCategory === 'time_trap';
+                          return (
+                            <span
+                              className={`font-sans text-[11px] font-semibold ${
+                                isDanger
+                                  ? 'text-[#C50F1F] dark:text-[#F1707B]'
+                                  : timing.blunderCategory === 'skipped_drain'
+                                  ? 'text-[#0F6CBD] dark:text-[#479EF5]'
+                                  : 'text-[#BC4B09] dark:text-[#F4A261]'
+                              }`}
+                            >
+                              {getBlunderLabel(timing.blunderCategory)}
+                            </span>
+                          );
+                        })()}
                         {isCorrect ? (
                           <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#107C10] dark:text-[#54B054]">
                             <CheckCircle2 className="w-3.5 h-3.5" />

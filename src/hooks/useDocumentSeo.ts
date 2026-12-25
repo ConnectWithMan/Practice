@@ -4,9 +4,9 @@ import { JEE_CHAPTER_NOTES } from '../data/jeeNotesData';
 
 const SITE_NAME = 'Famral Practice';
 const LOGO_PATH = '/assets/aistudio/famral_b297effa.webp';
-const DEFAULT_TITLE = 'Famral Practice — JEE 2027 Mock Tests, Test Series & PYQs';
+const DEFAULT_TITLE = 'Famral Practice — JEE & BITSAT 2027 Mock Tests, Test Series & PYQs';
 const DEFAULT_DESCRIPTION =
-  'Attempt timed JEE Main & Advanced 2027 mock tests, official 2017–2026 previous-year papers with answer keys, question bank, and score analytics on Famral Practice.';
+  'Attempt timed JEE Main, JEE Advanced & BITSAT 2027 mock tests, official 2017–2026 previous-year papers with answer keys, question bank, and score analytics on Famral Practice.';
 
 function upsertMetaTag(
   attribute: 'name' | 'property',
@@ -69,9 +69,9 @@ export function useDocumentSeo() {
         break;
       }
       case 'exams': {
-        title = 'JEE Main & Advanced 2027 Exam Tracks — Famral Practice';
+        title = 'JEE Main, JEE Advanced & BITSAT 2027 Exam Tracks — Famral Practice';
         description =
-          'Explore JEE Main 2027 and JEE Advanced 2027 exam tracks with full-length CBT mocks, official 2017–2026 previous-year papers, and chapter-wise question bank.';
+          'Explore JEE Main 2027, JEE Advanced 2027, and BITSAT 2027 exam tracks with full-length CBT mocks, official previous-year papers, and chapter-wise question bank.';
         breadcrumbs.push({ name: 'Exams', item: `${origin}/exams` });
         pageEntity = {
           '@type': 'ItemList',
@@ -119,13 +119,13 @@ export function useDocumentSeo() {
       }
       case 'mock-tests': {
         const mockTests = tests.filter((t) => t.type !== 'pyq');
-        title = 'JEE Main & Advanced 2027 Mock Tests — Famral Practice';
+        title = 'JEE Main, JEE Advanced & BITSAT 2027 Mock Tests — Famral Practice';
         description =
-          'Attempt full-syllabus and subject-wise JEE Main 2027 & JEE Advanced 2027 CBT mock tests with NTA marking rules, question papers, and instant score analytics.';
+          'Attempt full-syllabus and subject-wise JEE Main, JEE Advanced, and BITSAT 2027 CBT mock tests with exam-pattern marking, question papers, and instant score analytics.';
         breadcrumbs.push({ name: 'Mock Tests', item: `${origin}/mock-tests` });
         pageEntity = {
           '@type': 'ItemList',
-          name: 'JEE Main & Advanced 2027 Mock Tests',
+          name: 'JEE & BITSAT 2027 Mock Tests',
           numberOfItems: mockTests.length,
           itemListElement: mockTests.map((mock, index) => ({
             '@type': 'ListItem',
@@ -137,13 +137,13 @@ export function useDocumentSeo() {
         break;
       }
       case 'test-series': {
-        title = 'JEE Main & Advanced 2027 Test Series — Famral Practice';
+        title = 'JEE Main, JEE Advanced & BITSAT 2027 Test Series — Famral Practice';
         description =
-          'Enroll in curated JEE Main & JEE Advanced 2027 CBT mock test series with NTA pattern scoring, percentile benchmarking, and chapter-wise drills.';
+          'Enroll in curated JEE Main, JEE Advanced, and BITSAT 2027 CBT mock test series with official marking patterns, percentile benchmarking, and section-wise drills.';
         breadcrumbs.push({ name: 'Test Series', item: `${origin}/test-series` });
         pageEntity = {
           '@type': 'ItemList',
-          name: 'JEE Mock Test Series',
+          name: 'JEE & BITSAT Mock Test Series',
           numberOfItems: testSeries.length,
           itemListElement: testSeries.map((series, index) => ({
             '@type': 'ListItem',
@@ -156,13 +156,13 @@ export function useDocumentSeo() {
       }
       case 'pyqs': {
         const pyqTests = tests.filter((t) => t.type === 'pyq');
-        title = 'JEE Main & Advanced Previous Year Papers (2017–2026 PYQs) — Famral Practice';
+        title = 'JEE Main, JEE Advanced & BITSAT Previous Year Papers (2017–2026 PYQs) — Famral Practice';
         description =
-          'Solve official JEE previous-year papers with NTA CBT interface, verified answer keys, and step-by-step solutions.';
+          'Solve official JEE Main, JEE Advanced, and BITSAT previous-year papers with timed CBT interface, verified answer keys, and step-by-step solutions.';
         breadcrumbs.push({ name: 'PYQ Archive', item: `${origin}/pyqs` });
         pageEntity = {
           '@type': 'ItemList',
-          name: 'Official JEE Previous Year Question Papers',
+          name: 'Official JEE & BITSAT Previous Year Question Papers',
           numberOfItems: pyqTests.length,
           itemListElement: pyqTests.map((paper, index) => ({
             '@type': 'ListItem',
@@ -282,12 +282,25 @@ export function useDocumentSeo() {
         breadcrumbs.push({ name: 'Results', item: canonicalUrl });
         break;
       }
-      case 'dashboard': {
-        title = 'Student Performance Dashboard — Famral Practice';
+      case 'performance': {
+        title =
+          route.tab === 'mistakes'
+            ? 'Mistake Notebook — Famral Practice'
+            : route.tab === 'history'
+            ? 'Attempt History — Famral Practice'
+            : 'Performance & Analysis — Famral Practice';
         description =
-          'Track your JEE mock test history, saved previous-year papers, subject accuracy trends, and enrolled test series on Famral Practice.';
+          'Review your attempt history, chapter mastery diagnostics, blunder breakdown, pacing trends, and mistake notebook across JEE and BITSAT mock tests on Famral Practice.';
         robots = 'noindex, nofollow';
-        breadcrumbs.push({ name: 'Dashboard', item: `${origin}/dashboard` });
+        breadcrumbs.push({
+          name: 'Performance',
+          item:
+            route.tab === 'mistakes'
+              ? `${origin}/performance/mistakes`
+              : route.tab === 'history'
+              ? `${origin}/performance/history`
+              : `${origin}/performance`,
+        });
         break;
       }
       case 'account': {

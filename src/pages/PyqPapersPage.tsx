@@ -69,7 +69,7 @@ export function PyqPapersPage() {
             Previous-Year Question Papers
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Attempt official 2017–2026 previous-year papers under timed CBT conditions for JEE 2027 preparation.
+            Attempt official 2017–2026 previous-year papers under timed CBT conditions for JEE 2027 and BITSAT 2027 preparation.
           </p>
         </div>
 

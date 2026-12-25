@@ -21,7 +21,7 @@ import { PracticePage } from './pages/PracticePage';
 import { PyqPapersPage } from './pages/PyqPapersPage';
 import { QuizzesPage } from './pages/QuizzesPage';
 import { ResultsPage } from './pages/ResultsPage';
-import { StudentDashboardPage } from './pages/StudentDashboardPage';
+import { PerformancePage } from './pages/PerformancePage';
 import { TestRunnerPage } from './pages/TestRunnerPage';
 import { TestSeriesPage } from './pages/TestSeriesPage';
 
@@ -34,7 +34,7 @@ function AppShell() {
 
   const pageContent = (
     <>
-      {route.view === 'home' && <HomePage />}
+      {route.view === 'home' && <HomePage initialTab={route.tab} />}
       {route.view === 'exams' && <ExamsPage />}
       {route.view === 'exam-detail' && (
         <ExamDetailPage examId={route.examId} initialTab={route.tab} />
@@ -56,7 +56,7 @@ function AppShell() {
       {route.view === 'quizzes' && <QuizzesPage />}
       {route.view === 'mock-paper' && <MockPaperPage testId={route.testId} />}
       {route.view === 'results' && <ResultsPage attemptId={route.attemptId} />}
-      {route.view === 'dashboard' && <StudentDashboardPage initialTab={route.tab} />}
+      {route.view === 'performance' && <PerformancePage initialTab={route.tab} />}
       {route.view === 'account' && <AccountPage initialTab={route.tab} />}
       {route.view === 'admin' && <AdminPanelPage initialSection={route.section} />}
     </>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  BarChart3,
   BookOpen,
   ChevronDown,
   ChevronRight,
@@ -9,7 +10,6 @@ import {
   HelpCircle,
   Home,
   Layers,
-  LayoutDashboard,
   ListChecks,
   LogOut,
   Menu,
@@ -148,10 +148,10 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           activeViews: ['test-series'],
         },
         {
-          label: 'My Dashboard',
-          icon: LayoutDashboard,
-          target: { view: 'dashboard' },
-          activeViews: ['dashboard', 'results'],
+          label: 'Performance',
+          icon: BarChart3,
+          target: { view: 'performance' },
+          activeViews: ['performance', 'results'],
         },
         {
           label: 'Account',
@@ -208,8 +208,15 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
       case 'quizzes':
         crumbs.push({ label: 'Custom Quizzes' });
         break;
-      case 'dashboard':
-        crumbs.push({ label: 'My Dashboard' });
+      case 'performance':
+        crumbs.push({
+          label:
+            route.tab === 'mistakes'
+              ? 'Mistake Notebook'
+              : route.tab === 'history'
+              ? 'Attempt History'
+              : 'Performance',
+        });
         break;
       case 'account':
         crumbs.push({ label: 'Account & Purchases' });
@@ -221,7 +228,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
         break;
       }
       case 'results':
-        crumbs.push({ label: 'My Dashboard', target: { view: 'dashboard' } });
+        crumbs.push({ label: 'Performance', target: { view: 'performance' } });
         crumbs.push({ label: 'Performance Report' });
         break;
       case 'admin':
@@ -612,7 +619,7 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
               value={searchQuery}
               onFocus={() => setSearchFocused(true)}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search JEE Main, JEE Advanced, mocks, PYQs..."
+              placeholder="Search JEE Main, JEE Advanced, BITSAT, mocks, PYQs..."
               aria-label="Search exams, mock tests, and PYQs"
               className="fluent-input w-full h-9 pl-9 pr-3 text-[13px] placeholder:text-[#707070] dark:placeholder:text-[#9E9E9E]"
             />
@@ -789,11 +796,11 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleNav({ view: 'dashboard' })}
+                      onClick={() => handleNav({ view: 'performance' })}
                       className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-[#242424] dark:text-[#D6D6D6] hover:bg-[#F5F5F5] dark:hover:bg-[#333333] cursor-pointer"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
-                      <span>My Dashboard</span>
+                      <BarChart3 className="w-4 h-4 text-[#616161] dark:text-[#ADADAD]" />
+                      <span>Performance</span>
                     </button>
                     {isAdmin && (
                       <button

@@ -35,6 +35,13 @@ interface MockPaperPageProps {
 const OPTION_NUMBERS = ['(1)', '(2)', '(3)', '(4)'] as const;
 const OPTION_LETTERS = ['(A)', '(B)', '(C)', '(D)'] as const;
 const SUBJECT_ORDER = ['Physics', 'Chemistry', 'Mathematics'] as const;
+const BITSAT_ORDER = [
+  'Physics',
+  'Chemistry',
+  'English Proficiency',
+  'Logical Reasoning',
+  'Mathematics',
+] as const;
 
 function mapDifficultyLabel(diff: string): string {
   if (diff === 'Moderate') return 'Medium';
@@ -73,21 +80,37 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
 
   const test = tests.find((t) => t.id === testId);
   const isJeeAdv = test?.examId === 'jee-advanced';
+  const isBitsat = test?.examId === 'bitsat';
   const isSubjectMock = test?.type === 'mock_subject';
-  const bundledMeta = isJeeAdv
+  const bundledMeta = isBitsat
+    ? undefined
+    : isJeeAdv
     ? isSubjectMock
       ? JEE_ADV_SUBJECT_MOCK_BY_ID[testId]
       : JEE_ADV_FULL_MOCK_BY_ID[testId]
     : isSubjectMock
     ? JEE_MAIN_SUBJECT_MOCK_BY_ID[testId]
     : JEE_MAIN_FULL_MOCK_BY_ID[testId];
-  const seriesMocks = isJeeAdv
-    ? isSubjectMock
-      ? JEE_ADV_SUBJECT_MOCKS.filter((m) => m.subject === test?.subject)
-      : JEE_ADV_FULL_MOCKS
-    : isSubjectMock
-    ? JEE_MAIN_SUBJECT_MOCKS.filter((m) => m.subject === test?.subject)
-    : JEE_MAIN_FULL_MOCKS;
+  const seriesMocks = useMemo(() => {
+    if (isBitsat) {
+      return tests
+        .filter(
+          (t) =>
+            t.examId === 'bitsat' &&
+            t.type === test?.type &&
+            (!isSubjectMock || t.subject === test?.subject)
+        )
+        .sort((a, b) => (a.mockPaperNumber ?? 99) - (b.mockPaperNumber ?? 99))
+        .map((t, idx) => ({ testId: t.id, mockNumber: t.mockPaperNumber ?? idx + 1 }));
+    }
+    return isJeeAdv
+      ? isSubjectMock
+        ? JEE_ADV_SUBJECT_MOCKS.filter((m) => m.subject === test?.subject)
+        : JEE_ADV_FULL_MOCKS
+      : isSubjectMock
+      ? JEE_MAIN_SUBJECT_MOCKS.filter((m) => m.subject === test?.subject)
+      : JEE_MAIN_FULL_MOCKS;
+  }, [isBitsat, isJeeAdv, isSubjectMock, test?.subject, test?.type, tests]);
 
   const orderedQuestions = useMemo(
     () => (test ? getQuestionsForTest(test, questions) : []),
@@ -104,9 +127,11 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
     return map;
   }, [bundledMeta]);
 
+  const activeSubjectOrder = isBitsat ? BITSAT_ORDER : SUBJECT_ORDER;
+
   const groupedSubjects = useMemo(() => {
     let runningNum = 1;
-    return SUBJECT_ORDER.map((subject) => {
+    return activeSubjectOrder.map((subject) => {
       const subQuestions = orderedQuestions.filter((q) => q.subject === subject);
       const startNum = runningNum;
       const singleMcqs = subQuestions
@@ -134,7 +159,7 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
         total: singleMcqs.length + multiMcqs.length + numericals.length,
       };
     }).filter((g) => g.total > 0);
-  }, [orderedQuestions, test]);
+  }, [activeSubjectOrder, orderedQuestions, test]);
 
   const formattedDate = useMemo(() => {
     return new Date().toLocaleDateString('en-IN', {
@@ -270,7 +295,7 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const optionLabels = isJeeAdv ? OPTION_LETTERS : OPTION_NUMBERS;
+  const optionLabels = isJeeAdv || isBitsat ? OPTION_LETTERS : OPTION_NUMBERS;
   const totalSingleCount = groupedSubjects.reduce((s, g) => s + g.singleMcqs.length, 0);
   const totalMultiCount = groupedSubjects.reduce((s, g) => s + g.multiMcqs.length, 0);
   const totalNumCount = groupedSubjects.reduce((s, g) => s + g.numericals.length, 0);
@@ -332,7 +357,11 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
         <div className="fluent-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold text-[#616161] dark:text-[#ADADAD] mr-1">
-              {isJeeAdv
+              {isBitsat
+                ? isSubjectMock
+                  ? `BITSAT ${test.subject || 'Section'} Series:`
+                  : 'BITSAT Series:'
+                : isJeeAdv
                 ? isSubjectMock
                   ? `JEE Adv ${test.subject || 'Subject'} Series:`
                   : 'JEE Advanced Series:'
@@ -391,13 +420,15 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E0E0E0] dark:border-[#383838] pb-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#0F6CBD] dark:text-[#479EF5]">
-              Part 1 · Cover Page &amp; General Instructions · {isJeeAdv ? 'IIT Standard Pattern' : 'NTA Standard Pattern'}
+              Part 1 · Cover Page &amp; General Instructions ·{' '}
+              {isBitsat ? 'BITSAT Standard Pattern' : isJeeAdv ? 'IIT Standard Pattern' : 'NTA Standard Pattern'}
             </p>
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-[#242424] dark:text-white">
               {test.title}
             </h1>
             <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-              Curated exclusively from verified official {isJeeAdv ? 'JEE Advanced' : 'JEE Main'} Question Bank items ·{' '}
+              Curated exclusively from verified{' '}
+              {isBitsat ? 'BITSAT' : isJeeAdv ? 'official JEE Advanced' : 'official JEE Main'} Question Bank items ·{' '}
               {isSubjectMock ? `${test.subject} Subject Test` : 'Full Syllabus'}
             </p>
           </div>
@@ -432,7 +463,11 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
               {isSubjectMock ? 'Subject' : 'Order of Subjects'}
             </p>
             <p className="mt-0.5 text-sm font-bold text-[#242424] dark:text-white">
-              {isSubjectMock ? test.subject || test.sections[0] : 'Physics · Chem · Math'}
+              {isSubjectMock
+                ? test.subject || test.sections[0]
+                : isBitsat
+                ? 'Phy · Chem · Eng · LR · Math'
+                : 'Physics · Chem · Math'}
             </p>
           </div>
         </div>
@@ -477,7 +512,36 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
             Paper Pattern &amp; Marking Scheme
           </h2>
           <div className="overflow-x-auto rounded border border-[#E0E0E0] dark:border-[#383838]">
-            {isJeeAdv ? (
+            {isBitsat ? (
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-[#F0F0F0] dark:bg-[#242424] text-[#242424] dark:text-white border-b border-[#E0E0E0] dark:border-[#383838]">
+                    <th className="px-3.5 py-2.5 font-semibold">Section</th>
+                    <th className="px-3.5 py-2.5 font-semibold">Format &amp; Marking</th>
+                    <th className="px-3.5 py-2.5 font-semibold text-right">Questions</th>
+                    <th className="px-3.5 py-2.5 font-semibold text-right">Max Marks</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333] text-[#424242] dark:text-[#D6D6D6]">
+                  {groupedSubjects.map((g) => (
+                    <tr key={g.subject}>
+                      <td className="px-3.5 py-2.5 font-semibold text-[#242424] dark:text-white">
+                        {g.subject} (Q{g.startNum}–Q{g.endNum})
+                      </td>
+                      <td className="px-3.5 py-2.5">Single-Correct MCQs (+3 correct, −1 wrong, 0 skipped)</td>
+                      <td className="px-3.5 py-2.5 font-mono text-right">{g.total}</td>
+                      <td className="px-3.5 py-2.5 font-mono text-right">{g.subjectMarks}</td>
+                    </tr>
+                  ))}
+                  <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] font-bold text-[#242424] dark:text-white">
+                    <td className="px-3.5 py-2.5">Total</td>
+                    <td className="px-3.5 py-2.5">{totalSingleCount} Single-Correct MCQs (+3 / −1)</td>
+                    <td className="px-3.5 py-2.5 font-mono text-right">{orderedQuestions.length}</td>
+                    <td className="px-3.5 py-2.5 font-mono text-right">{test.totalMarks}</td>
+                  </tr>
+                </tbody>
+              </table>
+            ) : isJeeAdv ? (
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#F0F0F0] dark:bg-[#242424] text-[#242424] dark:text-white border-b border-[#E0E0E0] dark:border-[#383838]">
@@ -548,7 +612,35 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
           </div>
         </div>
 
-        {isJeeAdv ? (
+        {isBitsat ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-[#424242] dark:text-[#D6D6D6]">
+            <div className="p-4 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] space-y-2">
+              <h3 className="font-bold text-[#242424] dark:text-white">
+                Marking Scheme (+3 / −1)
+              </h3>
+              <ul className="list-disc pl-4 space-y-1 leading-relaxed">
+                <li>All {orderedQuestions.length} questions are single-correct MCQs with four options (A)–(D).</li>
+                <li>+3 marks awarded for each correct answer; −1 mark deducted for each incorrect answer.</li>
+                <li>0 marks for unattempted questions. No partial marking applies.</li>
+              </ul>
+            </div>
+
+            <div className="p-4 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] space-y-2">
+              <h3 className="font-bold text-[#242424] dark:text-white">
+                Section Navigation &amp; Pacing
+              </h3>
+              <ul className="list-disc pl-4 space-y-1 leading-relaxed">
+                <li>
+                  {isSubjectMock
+                    ? `Dedicated ${test.subject || 'section'} drill timed at ${test.durationMinutes} minutes.`
+                    : 'Sections: Physics, Chemistry, English Proficiency, Logical Reasoning, and Mathematics.'}
+                </li>
+                <li>There is no sectional time lock — move freely between sections and review marked items anytime.</li>
+                <li>Total Duration: {test.durationMinutes} minutes · Maximum Marks: {test.totalMarks}.</li>
+              </ul>
+            </div>
+          </div>
+        ) : isJeeAdv ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-[#424242] dark:text-[#D6D6D6]">
             <div className="p-4 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] space-y-2">
               <h3 className="font-bold text-[#242424] dark:text-white">
@@ -637,7 +729,11 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
             Part 2 · Question Paper (Questions 1 – {orderedQuestions.length})
           </h2>
           <span className="text-xs font-mono text-[#616161] dark:text-[#ADADAD]">
-            {isSubjectMock ? test.subject || test.sections[0] : 'Physics → Chemistry → Mathematics'}
+            {isSubjectMock
+              ? test.subject || test.sections[0]
+              : isBitsat
+              ? 'Physics → Chemistry → English → LR → Mathematics'
+              : 'Physics → Chemistry → Mathematics'}
           </span>
         </div>
 
@@ -646,7 +742,9 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
             <div className="px-4 py-2.5 rounded bg-[#0F6CBD] dark:bg-[#115EA3] text-white flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold uppercase tracking-wide">{subject}</h3>
               <span className="text-xs font-mono">
-                {isJeeAdv
+                {isBitsat
+                  ? `${total} Questions · ${subjectMarks} Marks (${singleMcqs.length} Single-Correct MCQs)`
+                  : isJeeAdv
                   ? `${total} Questions · ${subjectMarks} Marks (Sec 1: ${singleMcqs.length} · Sec 2: ${multiMcqs.length} · Sec 3: ${numericals.length})`
                   : `${total} Questions · ${subjectMarks} Marks (Sec A: ${singleMcqs.length} MCQs · Sec B: ${numericals.length} Numericals)`}
               </span>
@@ -656,10 +754,10 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
               <div className="fluent-card overflow-hidden">
                 <div className="px-5 py-3 bg-[#F5F5F5] dark:bg-[#1F1F1F] border-b border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wide text-[#242424] dark:text-white">
-                    {subject} — {isJeeAdv ? 'Section 1 (Single-Correct MCQs)' : 'Section A (Single-Correct MCQs)'}
+                    {subject} — {isBitsat ? 'Single-Correct MCQs' : isJeeAdv ? 'Section 1 (Single-Correct MCQs)' : 'Section A (Single-Correct MCQs)'}
                   </span>
                   <span className="text-xs font-mono text-[#616161] dark:text-[#ADADAD]">
-                    {singleMcqs.length} Questions · {isJeeAdv ? '+3 / −1 / 0' : '+4 / −1 / 0'}
+                    {singleMcqs.length} Questions · {isBitsat || isJeeAdv ? '+3 / −1 / 0' : '+4 / −1 / 0'}
                   </span>
                 </div>
 
@@ -734,7 +832,10 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
                         {showSolutions && (
                           <div className="mt-2 p-3.5 rounded bg-[#FAFAFA] dark:bg-[#1F1F1F] border border-[#E0E0E0] dark:border-[#383838]">
                             <p className="text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
-                              Correct Answer: {isJeeAdv ? formatOfficialAnswerKey(q) : `Option (${q.correctIndex + 1})`}
+                              Correct Answer:{' '}
+                              {isJeeAdv || isBitsat
+                                ? formatOfficialAnswerKey(q)
+                                : `Option (${q.correctIndex + 1})`}
                             </p>
                             <div className="mt-1 text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] leading-relaxed">
                               <MathText text={q.explanation} />
@@ -919,7 +1020,7 @@ export function MockPaperPage({ testId }: MockPaperPageProps) {
               const keyText =
                 q.questionType === 'numerical'
                   ? q.numericalAnswer || ''
-                  : isJeeAdv
+                  : isJeeAdv || isBitsat
                   ? formatOfficialAnswerKey(q)
                   : `(${q.correctIndex + 1})`;
               return (

@@ -121,6 +121,7 @@ export function PracticePage({
         if (selectedSyllabus === 'JEE Advanced' && !meta.syllabus.jeeAdvanced) return false;
         if (selectedSyllabus === 'JEE Main & Advanced' && meta.syllabus.track !== 'JEE Main & Advanced')
           return false;
+        if (selectedSyllabus === 'BITSAT' && meta.syllabus.track !== 'BITSAT') return false;
       }
       if (selectedYear !== 'All' && String(meta.year || '') !== selectedYear) return false;
       return true;
@@ -213,7 +214,7 @@ export function PracticePage({
             Question Bank
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Filter by exam, subject, chapter, topic, question type, difficulty, PYQ year, and JEE Main / Advanced syllabus mapping.
+            Filter by exam, subject, chapter, topic, question type, difficulty, PYQ year, and JEE / BITSAT syllabus mapping.
           </p>
         </div>
 
@@ -422,10 +423,11 @@ export function PracticePage({
               }}
               className="fluent-input w-full h-9 px-3 text-xs"
             >
-              <option value="All">All JEE Syllabus</option>
+              <option value="All">All Syllabus Tracks</option>
               <option value="JEE Main">Mapped to JEE Main</option>
               <option value="JEE Advanced">Mapped to JEE Advanced</option>
               <option value="JEE Main & Advanced">Common (Main &amp; Advanced)</option>
+              <option value="BITSAT">Mapped to BITSAT</option>
             </select>
           </div>
 

@@ -90,9 +90,15 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
     return tests
       .filter((t) => t.type !== 'pyq')
       .sort((a, b) => {
-        // Order JEE Main first, then JEE Advanced, then others
+        // Order JEE Main first, then JEE Advanced, then BITSAT, then others
         const examRank = (examId: string) =>
-          examId === 'jee-main' ? 0 : examId === 'jee-advanced' ? 1 : 2;
+          examId === 'jee-main'
+            ? 0
+            : examId === 'jee-advanced'
+            ? 1
+            : examId === 'bitsat'
+            ? 2
+            : 3;
         const rankDiff = examRank(a.examId) - examRank(b.examId);
         if (rankDiff !== 0) return rankDiff;
 
@@ -101,10 +107,20 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
         const typeDiff = typeRank(a.type) - typeRank(b.type);
         if (typeDiff !== 0) return typeDiff;
 
-        // Group subject drills cleanly by Physics -> Chemistry -> Mathematics
+        // Group subject drills cleanly by Physics -> Chemistry -> English -> LR -> Mathematics
         if (a.type === 'mock_subject' && b.type === 'mock_subject') {
           const subRank = (sub?: string) =>
-            sub === 'Physics' ? 0 : sub === 'Chemistry' ? 1 : sub === 'Mathematics' ? 2 : 3;
+            sub === 'Physics'
+              ? 0
+              : sub === 'Chemistry'
+              ? 1
+              : sub === 'Mathematics'
+              ? 2
+              : sub === 'English Proficiency'
+              ? 3
+              : sub === 'Logical Reasoning'
+              ? 4
+              : 5;
           const subDiff = subRank(a.subject) - subRank(b.subject);
           if (subDiff !== 0) return subDiff;
         }
@@ -245,10 +261,10 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
-            JEE 2027 Mock Tests
+            JEE &amp; BITSAT 2027 Mock Tests
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD]">
-            Attempt full-syllabus and subject-wise JEE 2027 mock tests under timed CBT conditions with official marking rules.
+            Attempt full-length and subject-wise mock tests for JEE Main, JEE Advanced, and BITSAT under timed CBT conditions with official marking rules.
           </p>
         </div>
 

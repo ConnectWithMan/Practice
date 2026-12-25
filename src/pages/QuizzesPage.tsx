@@ -32,7 +32,13 @@ interface QuizPreset {
   id: string;
   title: string;
   description: string;
-  subject: 'All' | 'Physics' | 'Chemistry' | 'Mathematics';
+  subject:
+    | 'All'
+    | 'Physics'
+    | 'Chemistry'
+    | 'Mathematics'
+    | 'English Proficiency'
+    | 'Logical Reasoning';
   difficulty: 'All' | DifficultyLevel;
   questionCount: number;
   durationMinutes: number;
@@ -92,6 +98,15 @@ const QUIZ_PRESETS: QuizPreset[] = [
     difficulty: 'Challenging',
     questionCount: 10,
     durationMinutes: 25,
+  },
+  {
+    id: 'bitsat-lr-sprint',
+    title: 'Logical Reasoning 10Q Sprint',
+    description: 'Practice BITSAT series, coding, syllogisms, and spatial puzzles under time pressure.',
+    subject: 'Logical Reasoning',
+    difficulty: 'All',
+    questionCount: 10,
+    durationMinutes: 12,
   },
 ];
 
@@ -380,7 +395,7 @@ export function QuizzesPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => navigate({ view: 'dashboard', tab: 'analysis' })}
+                    onClick={() => navigate({ view: 'performance', tab: 'analysis' })}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <BarChart3 className="w-3.5 h-3.5" />

@@ -1,5 +1,127 @@
 import type { Exam, ExamTest, Question, TestSeries } from '../types/exam';
 import {
+  BITSAT_FREE_TEST_IDS,
+  BITSAT_QUESTIONS,
+  BITSAT_TESTS,
+} from './bitsatMocks';
+import { BITSAT_EXAM_CONFIG, BITSAT_SUBJECT_ORDER } from './bitsatSyllabus';
+import {
+  BITSAT_2026_S1_QUESTIONS,
+  BITSAT_2026_S1_TEST,
+  BITSAT_2026_S1_TEST_ID,
+} from './bitsat2026Session1';
+import {
+  BITSAT_2026_S2_QUESTIONS,
+  BITSAT_2026_S2_TEST,
+  BITSAT_2026_S2_TEST_ID,
+} from './bitsat2026Session2';
+import {
+  BITSAT_2025_S1_QUESTIONS,
+  BITSAT_2025_S1_TEST,
+  BITSAT_2025_S1_TEST_ID,
+} from './bitsat2025Session1';
+import {
+  BITSAT_2025_S2_QUESTIONS,
+  BITSAT_2025_S2_TEST,
+  BITSAT_2025_S2_TEST_ID,
+} from './bitsat2025Session2';
+import {
+  BITSAT_2024_S1_QUESTIONS,
+  BITSAT_2024_S1_TEST,
+  BITSAT_2024_S1_TEST_ID,
+} from './bitsat2024Session1';
+import {
+  BITSAT_2024_S2_QUESTIONS,
+  BITSAT_2024_S2_TEST,
+  BITSAT_2024_S2_TEST_ID,
+} from './bitsat2024Session2';
+import {
+  BITSAT_2023_S1_QUESTIONS,
+  BITSAT_2023_S1_TEST,
+  BITSAT_2023_S1_TEST_ID,
+} from './bitsat2023Session1';
+import {
+  BITSAT_2023_S2_QUESTIONS,
+  BITSAT_2023_S2_TEST,
+  BITSAT_2023_S2_TEST_ID,
+} from './bitsat2023Session2';
+import {
+  BITSAT_2022_QUESTIONS,
+  BITSAT_2022_TEST,
+  BITSAT_2022_TEST_ID,
+} from './bitsat2022';
+import {
+  BITSAT_2021_QUESTIONS,
+  BITSAT_2021_TEST,
+  BITSAT_2021_TEST_ID,
+} from './bitsat2021';
+import {
+  BITSAT_2020_QUESTIONS,
+  BITSAT_2020_TEST,
+  BITSAT_2020_TEST_ID,
+} from './bitsat2020';
+import {
+  BITSAT_2019_QUESTIONS,
+  BITSAT_2019_TEST,
+  BITSAT_2019_TEST_ID,
+} from './bitsat2019';
+import {
+  BITSAT_2018_QUESTIONS,
+  BITSAT_2018_TEST,
+  BITSAT_2018_TEST_ID,
+} from './bitsat2018';
+import {
+  BITSAT_2017_QUESTIONS,
+  BITSAT_2017_TEST,
+  BITSAT_2017_TEST_ID,
+} from './bitsat2017';
+export {
+  BITSAT_QUESTIONS,
+  BITSAT_TESTS,
+  BITSAT_2026_S1_QUESTIONS,
+  BITSAT_2026_S1_TEST,
+  BITSAT_2026_S1_TEST_ID,
+  BITSAT_2026_S2_QUESTIONS,
+  BITSAT_2026_S2_TEST,
+  BITSAT_2026_S2_TEST_ID,
+  BITSAT_2025_S1_QUESTIONS,
+  BITSAT_2025_S1_TEST,
+  BITSAT_2025_S1_TEST_ID,
+  BITSAT_2025_S2_QUESTIONS,
+  BITSAT_2025_S2_TEST,
+  BITSAT_2025_S2_TEST_ID,
+  BITSAT_2024_S1_QUESTIONS,
+  BITSAT_2024_S1_TEST,
+  BITSAT_2024_S1_TEST_ID,
+  BITSAT_2024_S2_QUESTIONS,
+  BITSAT_2024_S2_TEST,
+  BITSAT_2024_S2_TEST_ID,
+  BITSAT_2023_S1_QUESTIONS,
+  BITSAT_2023_S1_TEST,
+  BITSAT_2023_S1_TEST_ID,
+  BITSAT_2023_S2_QUESTIONS,
+  BITSAT_2023_S2_TEST,
+  BITSAT_2023_S2_TEST_ID,
+  BITSAT_2022_QUESTIONS,
+  BITSAT_2022_TEST,
+  BITSAT_2022_TEST_ID,
+  BITSAT_2021_QUESTIONS,
+  BITSAT_2021_TEST,
+  BITSAT_2021_TEST_ID,
+  BITSAT_2020_QUESTIONS,
+  BITSAT_2020_TEST,
+  BITSAT_2020_TEST_ID,
+  BITSAT_2019_QUESTIONS,
+  BITSAT_2019_TEST,
+  BITSAT_2019_TEST_ID,
+  BITSAT_2018_QUESTIONS,
+  BITSAT_2018_TEST,
+  BITSAT_2018_TEST_ID,
+  BITSAT_2017_QUESTIONS,
+  BITSAT_2017_TEST,
+  BITSAT_2017_TEST_ID,
+};
+import {
   JEE_2026_21JAN_S1_QUESTIONS,
   JEE_2026_21JAN_S1_TEST,
   JEE_2026_21JAN_S1_TEST_ID,
@@ -1654,6 +1776,76 @@ export const BUNDLED_2025_PYQ_PAPERS: ReadonlyArray<{
     test: JEE_2022_24JUN_S1_TEST,
     questions: JEE_2022_24JUN_S1_QUESTIONS,
   },
+  {
+    testId: BITSAT_2026_S1_TEST_ID,
+    test: BITSAT_2026_S1_TEST,
+    questions: BITSAT_2026_S1_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2026_S2_TEST_ID,
+    test: BITSAT_2026_S2_TEST,
+    questions: BITSAT_2026_S2_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2025_S1_TEST_ID,
+    test: BITSAT_2025_S1_TEST,
+    questions: BITSAT_2025_S1_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2025_S2_TEST_ID,
+    test: BITSAT_2025_S2_TEST,
+    questions: BITSAT_2025_S2_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2024_S1_TEST_ID,
+    test: BITSAT_2024_S1_TEST,
+    questions: BITSAT_2024_S1_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2024_S2_TEST_ID,
+    test: BITSAT_2024_S2_TEST,
+    questions: BITSAT_2024_S2_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2023_S1_TEST_ID,
+    test: BITSAT_2023_S1_TEST,
+    questions: BITSAT_2023_S1_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2023_S2_TEST_ID,
+    test: BITSAT_2023_S2_TEST,
+    questions: BITSAT_2023_S2_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2022_TEST_ID,
+    test: BITSAT_2022_TEST,
+    questions: BITSAT_2022_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2021_TEST_ID,
+    test: BITSAT_2021_TEST,
+    questions: BITSAT_2021_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2020_TEST_ID,
+    test: BITSAT_2020_TEST,
+    questions: BITSAT_2020_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2019_TEST_ID,
+    test: BITSAT_2019_TEST,
+    questions: BITSAT_2019_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2018_TEST_ID,
+    test: BITSAT_2018_TEST,
+    questions: BITSAT_2018_QUESTIONS,
+  },
+  {
+    testId: BITSAT_2017_TEST_ID,
+    test: BITSAT_2017_TEST,
+    questions: BITSAT_2017_QUESTIONS,
+  },
 ];
 
 export const ASSET_IMAGES = {
@@ -1680,6 +1872,13 @@ export const LEGACY_DUMMY_PYQ_TEST_IDS = new Set([
   'jee-physics-mechanics',
   'jee-adv-paper1-mock-1',
   'jee-adv-math-calculus',
+  'bitsat-full-mock-1',
+  'bitsat-speed-mock-1',
+  'bitsat-physics-mock-1',
+  'bitsat-chemistry-mock-1',
+  'bitsat-english-mock-1',
+  'bitsat-lr-mock-1',
+  'bitsat-math-mock-1',
 ]);
 
 export const LEGACY_FREE_SERIES_IDS = new Set([
@@ -1710,6 +1909,18 @@ export const SEED_EXAMS: Exam[] = [
     subjects: ['Physics', 'Chemistry', 'Mathematics'],
     imageKey: 'aptitude',
     aspirantCount: 68400,
+    isPublished: true,
+  },
+  {
+    id: BITSAT_EXAM_CONFIG.examId,
+    name: BITSAT_EXAM_CONFIG.fullName,
+    shortName: BITSAT_EXAM_CONFIG.shortName,
+    category: 'BITSAT',
+    description:
+      'Computer-based admission test for BITS Pilani, K. K. Birla Goa, and Hyderabad campuses featuring 130 speed-focused single-correct MCQs (+3/−1) across Physics, Chemistry, English Proficiency, Logical Reasoning, and Mathematics.',
+    subjects: [...BITSAT_SUBJECT_ORDER],
+    imageKey: 'stem',
+    aspirantCount: 95200,
     isPublished: true,
   },
 ];
@@ -1794,6 +2005,25 @@ export const SEED_TEST_SERIES: TestSeries[] = [
       'All 31 JEE Advanced Tests (5 Full · 6 Subject · 20 PYQs)',
       '160 Timed CBT Papers · 9,846+ Questions & Step Solutions',
       'Save ₹99 vs purchasing both series separately (₹598 → ₹499)',
+    ],
+    featured: true,
+    isPublished: true,
+  },
+  {
+    id: BITSAT_EXAM_CONFIG.seriesId,
+    examId: BITSAT_EXAM_CONFIG.examId,
+    title: 'BITSAT 2027 Complete Prep Series',
+    description:
+      'Dedicated BITSAT 2027 CBT preparation with 5 full-length official-pattern mocks (+3/−1, 130 Qs / 390 Marks), 15 subject mock tests (3 each for Physics, Chemistry, English, Logical Reasoning & Mathematics), and 14 solved BITSAT 2017–2026 PYQ papers (including pre-2022 150 Q / 450-mark papers).',
+    price: 299,
+    currency: 'INR',
+    isFree: false,
+    totalTests: BITSAT_TESTS.length + 14,
+    highlights: [
+      '5 Full-Length 130Q Official CBT Mocks (390 Marks · 180 Min each)',
+      '15 Subject Mock Tests (3 per subject across all 5 BITSAT sections)',
+      '14 Solved BITSAT 2017–2026 PYQ Papers (1,820 Qs)',
+      '2,145 Verified Single-Correct MCQs (+3 / −1) with Diagrams & Solutions',
     ],
     featured: true,
     isPublished: true,
@@ -1932,6 +2162,23 @@ const RAW_SEED_TESTS: ExamTest[] = [
   JEE_ADV_2018_P2_TEST,
   JEE_ADV_2017_P1_TEST,
   JEE_ADV_2017_P2_TEST,
+
+  // ================= BITSAT TESTS =================
+  ...BITSAT_TESTS,
+  BITSAT_2026_S1_TEST,
+  BITSAT_2026_S2_TEST,
+  BITSAT_2025_S1_TEST,
+  BITSAT_2025_S2_TEST,
+  BITSAT_2024_S1_TEST,
+  BITSAT_2024_S2_TEST,
+  BITSAT_2023_S1_TEST,
+  BITSAT_2023_S2_TEST,
+  BITSAT_2022_TEST,
+  BITSAT_2021_TEST,
+  BITSAT_2020_TEST,
+  BITSAT_2019_TEST,
+  BITSAT_2018_TEST,
+  BITSAT_2017_TEST,
 ];
 
 export const FREE_SAMPLE_TEST_IDS = new Set<string>([
@@ -1939,6 +2186,8 @@ export const FREE_SAMPLE_TEST_IDS = new Set<string>([
   JEE_2026_08APR_S2_TEST_ID,
   JEE_2026_21JAN_S1_TEST_ID,
   JEE_ADV_2026_P1_TEST_ID,
+  ...BITSAT_FREE_TEST_IDS,
+  BITSAT_2026_S1_TEST_ID,
 ]);
 
 export const SEED_TESTS: ExamTest[] = RAW_SEED_TESTS.map((t) => ({
@@ -1946,7 +2195,11 @@ export const SEED_TESTS: ExamTest[] = RAW_SEED_TESTS.map((t) => ({
   isFree: FREE_SAMPLE_TEST_IDS.has(t.id),
   seriesId:
     t.seriesId ||
-    (t.examId === 'jee-advanced' ? 'jee-adv-iit-ranker-2026' : 'jee-main-complete-2026'),
+    (t.examId === 'jee-advanced'
+      ? 'jee-adv-iit-ranker-2026'
+      : t.examId === 'bitsat'
+      ? BITSAT_EXAM_CONFIG.seriesId
+      : 'jee-main-complete-2026'),
 }));
 
 export const SEED_QUESTIONS: Question[] = [
@@ -2074,6 +2327,21 @@ export const SEED_QUESTIONS: Question[] = [
   ...JEE_ADV_2018_P2_QUESTIONS,
   ...JEE_ADV_2017_P1_QUESTIONS,
   ...JEE_ADV_2017_P2_QUESTIONS,
+  ...BITSAT_QUESTIONS,
+  ...BITSAT_2026_S1_QUESTIONS,
+  ...BITSAT_2026_S2_QUESTIONS,
+  ...BITSAT_2025_S1_QUESTIONS,
+  ...BITSAT_2025_S2_QUESTIONS,
+  ...BITSAT_2024_S1_QUESTIONS,
+  ...BITSAT_2024_S2_QUESTIONS,
+  ...BITSAT_2023_S1_QUESTIONS,
+  ...BITSAT_2023_S2_QUESTIONS,
+  ...BITSAT_2022_QUESTIONS,
+  ...BITSAT_2021_QUESTIONS,
+  ...BITSAT_2020_QUESTIONS,
+  ...BITSAT_2019_QUESTIONS,
+  ...BITSAT_2018_QUESTIONS,
+  ...BITSAT_2017_QUESTIONS,
 ];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
@@ -2239,13 +2507,22 @@ export function getQuestionsForTest(test: ExamTest, allQuestions: Question[]): Q
     }
     const secBNeg = typeof test.sectionBNegativeMarks === 'number' ? test.sectionBNegativeMarks : 0;
     const isJeeAdv = test.examId === 'jee-advanced';
+    const isBitsat = test.examId === 'bitsat';
     const resolved: Question[] = [];
     for (const qid of test.questionIds) {
       const q = byId.get(qid);
       if (!q) continue;
       const isNum = q.questionType === 'numerical';
       const isMulti = q.questionType === 'multi_mcq';
-      if (isJeeAdv) {
+      if (isBitsat) {
+        resolved.push({
+          ...q,
+          section: q.subject,
+          positiveMarks: test.positiveMarks ?? 3,
+          negativeMarks: test.negativeMarks ?? 1,
+          questionFormatLabel: 'Single Choice MCQ (+3 / -1)',
+        });
+      } else if (isJeeAdv) {
         resolved.push({
           ...q,
           section: q.subject,

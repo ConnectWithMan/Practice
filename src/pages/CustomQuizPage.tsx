@@ -308,7 +308,7 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
 
   const handlePauseAndExit = async () => {
     if (!quiz || quiz.status === 'completed') {
-      navigate({ view: 'dashboard', tab: 'history' });
+      navigate({ view: 'performance', tab: 'history' });
       return;
     }
     if (dirtySaveTimeoutRef.current !== null) {
@@ -319,7 +319,7 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
     try {
       await persistProgress('in_progress', answers, markedIds, questionTimes, elapsedSeconds);
       showToast('Quiz progress saved to your account.', 'info');
-      navigate({ view: 'dashboard', tab: 'history' });
+      navigate({ view: 'performance', tab: 'history' });
     } catch {
       showToast('Failed to save progress right now.', 'error');
     } finally {
@@ -484,11 +484,11 @@ export function CustomQuizPage({ quizId }: CustomQuizPageProps) {
           <div>
             <button
               type="button"
-              onClick={() => navigate({ view: 'dashboard', tab: 'history' })}
+              onClick={() => navigate({ view: 'performance', tab: 'history' })}
               className="inline-flex items-center gap-1 text-xs font-medium text-[#0F6CBD] dark:text-[#479EF5] hover:underline mb-2 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Dashboard</span>
+              <span>Back to Performance</span>
             </button>
             <h1 className="text-xl sm:text-2xl font-bold text-[#242424] dark:text-white">
               {quiz.title}

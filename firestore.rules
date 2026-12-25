@@ -126,7 +126,7 @@ service cloud.firestore {
         (!('topic' in data) || (data.topic is string && data.topic.size() <= 120)) &&
         (!('year' in data) || (data.year is number && data.year >= 1990 && data.year <= 2035)) &&
         (!('source' in data) || (data.source is string && data.source.size() <= 140)) &&
-        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced']) &&
+        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced', 'BITSAT']) &&
         (!('syllabusUnit' in data) || (data.syllabusUnit is string && data.syllabusUnit.size() <= 140)) &&
         (!('pdfUrl' in data) || (data.pdfUrl is string && data.pdfUrl.size() <= 300)) &&
         data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 360 &&
@@ -158,7 +158,7 @@ service cloud.firestore {
         (!('positiveMarks' in data) || (data.positiveMarks is number && data.positiveMarks >= 0 && data.positiveMarks <= 20)) &&
         (!('negativeMarks' in data) || (data.negativeMarks is number && data.negativeMarks >= 0 && data.negativeMarks <= 20)) &&
         (!('source' in data) || (data.source is string && data.source.size() <= 140)) &&
-        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced']) &&
+        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced', 'BITSAT']) &&
         (!('syllabusUnit' in data) || (data.syllabusUnit is string && data.syllabusUnit.size() <= 140)) &&
         (!('classLevel' in data) || data.classLevel in ['Class 11', 'Class 12', 'Class 11 & 12']) &&
         data.prompt is string && data.prompt.size() >= 5 && data.prompt.size() <= 2000 &&
@@ -243,7 +243,7 @@ service cloud.firestore {
         data.chapter is string && data.chapter.size() >= 2 && data.chapter.size() <= 120 &&
         (!('topic' in data) || (data.topic is string && data.topic.size() <= 140)) &&
         data.description is string && data.description.size() >= 5 && data.description.size() <= 800 &&
-        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced']) &&
+        (!('syllabusTrack' in data) || data.syllabusTrack in ['JEE Main', 'JEE Advanced', 'JEE Main & Advanced', 'BITSAT']) &&
         (!('classLevel' in data) || data.classLevel in ['Class 11', 'Class 12', 'Class 11 & 12']) &&
         data.storageMode in ['url', 'chunks'] &&
         (!('pdfUrl' in data) || (data.pdfUrl is string && data.pdfUrl.size() <= 600)) &&

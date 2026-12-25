@@ -140,8 +140,12 @@ export function getRouteAnalyticsPath(route: AppRoute): string {
       return `/paper/${encodeURIComponent(route.testId)}`;
     case 'results':
       return `/results/${encodeURIComponent(route.attemptId)}`;
-    case 'dashboard':
-      return route.tab ? `/dashboard/${route.tab}` : '/dashboard';
+    case 'performance':
+      return route.tab === 'mistakes'
+        ? '/performance/mistakes'
+        : route.tab === 'history'
+        ? '/performance/history'
+        : '/performance';
     case 'account':
       return route.tab === 'purchases' ? '/account/purchases' : '/account';
     case 'admin':

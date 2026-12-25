@@ -928,6 +928,7 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
                 <option value="JEE Main">Syllabus: JEE Main</option>
                 <option value="JEE Advanced">Syllabus: JEE Advanced</option>
                 <option value="JEE Main & Advanced">Syllabus: JEE Main &amp; Advanced</option>
+                <option value="BITSAT">Syllabus: BITSAT</option>
               </select>
             </div>
 
@@ -1171,6 +1172,7 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
                   <option value="JEE Main & Advanced">Main &amp; Adv</option>
                   <option value="JEE Main">JEE Main</option>
                   <option value="JEE Advanced">JEE Adv</option>
+                  <option value="BITSAT">BITSAT</option>
                 </select>
               </div>
             </div>

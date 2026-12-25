@@ -1,10 +1,15 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, Check, Clock, Lock, Play } from 'lucide-react';
+import { ArrowRight, BarChart3, Bookmark, Check, Clock, Lock, Play } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getSeriesCoveredExamIds, getSeriesExamBadgeLabel } from '../data/seedCatalog';
 import { ExamCardGraphic, HomeHeroGraphic } from '../components/FeatureGraphics';
+import { StudentDashboardPage } from './StudentDashboardPage';
 
-export function HomePage() {
+interface HomePageProps {
+  initialTab?: 'overview' | 'saved';
+}
+
+export function HomePage({ initialTab }: HomePageProps) {
   const {
     exams,
     tests,
@@ -67,15 +72,15 @@ export function HomePage() {
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between">
             <div>
               <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
-                Practice. Prepare. Perform. · JEE 2027
+                Practice. Prepare. Perform. · JEE &amp; BITSAT 2027
               </p>
               <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-[#242424] dark:text-white leading-tight max-w-xl">
                 {user
-                  ? `${profile?.displayName || user.displayName || 'Student'}’s JEE 2027 Preparation Hub`
-                  : 'Structured JEE 2027 mock tests, official PYQs, and precision score analytics.'}
+                  ? `${profile?.displayName || user.displayName || 'Student'}’s Exam Preparation Hub`
+                  : 'Structured JEE & BITSAT 2027 mock tests, official PYQs, and precision score analytics.'}
               </h1>
               <p className="mt-3 text-sm text-[#616161] dark:text-[#ADADAD] leading-relaxed max-w-xl">
-                Built for JEE 2027 aspirants — launch timed CBT exams for JEE Main and JEE Advanced, practice official 2017–2026 PYQs with step-by-step solutions, and monitor your accuracy and pacing in one place.
+                Built for engineering aspirants — launch timed CBT exams for JEE Main, JEE Advanced, and BITSAT, practice official 2017–2026 PYQs with step-by-step solutions, and monitor your accuracy and pacing in one place.
               </p>
 
               <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -119,6 +124,17 @@ export function HomePage() {
                   </button>
                 )}
 
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => navigate({ view: 'performance' })}
+                    className="fluent-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <BarChart3 className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+                    <span>Performance</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'practice' })}
@@ -133,9 +149,9 @@ export function HomePage() {
             <div className="mt-6 pt-4 border-t border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#616161] dark:text-[#ADADAD]">
               <span>JEE Main 2027</span>
               <span>JEE Advanced 2027</span>
-              <span>Physics</span>
-              <span>Chemistry</span>
-              <span>Mathematics</span>
+              <span>BITSAT 2027</span>
+              <span>PCM</span>
+              <span>English &amp; LR</span>
             </div>
           </div>
 
@@ -145,52 +161,58 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4-Column Fluent 2 KPI Tiles */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="fluent-card p-4 sm:p-5">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Exam Categories</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {exams.length}
-          </p>
-          <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
-            Active syllabus tracks
-          </p>
-        </div>
+      {user ? (
+        <section className="space-y-4">
+          <StudentDashboardPage mode="home" embedded initialTab={initialTab} />
+        </section>
+      ) : (
+        /* 4-Column Fluent 2 KPI Tiles */
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="fluent-card p-4 sm:p-5">
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Exam Categories</p>
+            <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
+              {exams.length}
+            </p>
+            <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
+              Active syllabus tracks
+            </p>
+          </div>
 
-        <div className="fluent-card p-4 sm:p-5">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Mock Tests & PYQs</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {tests.length}
-          </p>
-          <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
-            Timed CBT papers ready
-          </p>
-        </div>
+          <div className="fluent-card p-4 sm:p-5">
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Mock Tests & PYQs</p>
+            <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
+              {tests.length}
+            </p>
+            <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
+              Timed CBT papers ready
+            </p>
+          </div>
 
-        <div className="fluent-card p-4 sm:p-5">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Question Bank</p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {questions.length}+
-          </p>
-          <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
-            Verified answer keys & solutions
-          </p>
-        </div>
+          <div className="fluent-card p-4 sm:p-5">
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Question Bank</p>
+            <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
+              {questions.length}+
+            </p>
+            <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
+              Verified answer keys & solutions
+            </p>
+          </div>
 
-        <div className="fluent-card p-4 sm:p-5">
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-            {avgAccuracy !== null ? 'Your Avg. Accuracy' : 'Test Series'}
-          </p>
-          <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
-            {avgAccuracy !== null ? `${avgAccuracy}%` : testSeries.length}
-          </p>
-          <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
-            {avgAccuracy !== null
-              ? `${completedAttempts.length} completed ${completedAttempts.length === 1 ? 'test' : 'tests'}`
-              : 'Structured exam bundles'}
-          </p>
-        </div>
-      </section>
+          <div className="fluent-card p-4 sm:p-5">
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              {avgAccuracy !== null ? 'Your Avg. Accuracy' : 'Test Series'}
+            </p>
+            <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
+              {avgAccuracy !== null ? `${avgAccuracy}%` : testSeries.length}
+            </p>
+            <p className="mt-1 text-xs text-[#616161] dark:text-[#9E9E9E]">
+              {avgAccuracy !== null
+                ? `${completedAttempts.length} completed ${completedAttempts.length === 1 ? 'test' : 'tests'}`
+                : 'Structured exam bundles'}
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Section 1: Exam Tracks with Fluent 2 Pivot Underline Tabs */}
       <section>

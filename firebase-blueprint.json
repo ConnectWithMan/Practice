@@ -251,7 +251,7 @@
         },
         "syllabusTrack": {
           "type": "string",
-          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced"]
+          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced", "BITSAT"]
         },
         "syllabusUnit": {
           "type": "string",
@@ -358,7 +358,7 @@
         },
         "syllabusTrack": {
           "type": "string",
-          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced"]
+          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced", "BITSAT"]
         },
         "syllabusUnit": {
           "type": "string",
@@ -653,7 +653,7 @@
         },
         "syllabusTrack": {
           "type": "string",
-          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced"]
+          "enum": ["JEE Main", "JEE Advanced", "JEE Main & Advanced", "BITSAT"]
         },
         "classLevel": {
           "type": "string",

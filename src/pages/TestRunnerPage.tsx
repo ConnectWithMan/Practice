@@ -312,8 +312,8 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
       const saved = await saveOrUpdateAttempt(payload, isNewAttemptRef.current);
       attemptIdRef.current = saved.id;
       isNewAttemptRef.current = false;
-      showToast('Progress saved. Resume anytime from your Dashboard.', 'info');
-      navigate({ view: 'dashboard' });
+      showToast('Progress saved. Resume anytime from Performance.', 'info');
+      navigate({ view: 'performance', tab: 'history' });
     } catch {
       showToast('Could not save progress.', 'error');
     } finally {
@@ -569,6 +569,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
 
     const isPyq = test.type === 'pyq';
     const isJeeAdv = test.examId === 'jee-advanced';
+    const isBitsat = test.examId === 'bitsat';
     const maxMarks = computeTestMaxScore(testQuestions, test);
 
     const formatMarkingPair = (posList: number[], negList: number[]) => {
@@ -686,7 +687,9 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
               <p className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
                 {isPyq
                   ? `Cover Page · Official Previous Year Paper${test.year ? ` (${test.year})` : ''} · General Instructions`
-                  : `Cover Page · General Instructions (${isJeeAdv ? 'JEE Advanced Pattern' : 'NTA Pattern'})`}
+                  : `Cover Page · General Instructions (${
+                      isBitsat ? 'BITSAT CBT Pattern' : isJeeAdv ? 'JEE Advanced Pattern' : 'NTA Pattern'
+                    })`}
               </p>
               <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
                 {test.title}
@@ -838,7 +841,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
               className="mt-0.5 rounded border-[#8A8A8A]"
             />
             <span>
-              I have read and understood the {isJeeAdv ? 'JEE Advanced' : 'NTA'} marking scheme and general instructions.
+              I have read and understood the {isBitsat ? 'BITSAT' : isJeeAdv ? 'JEE Advanced' : 'NTA'} marking scheme and general instructions.
             </span>
           </label>
 

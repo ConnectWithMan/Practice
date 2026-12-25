@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  BarChart3,
   Check,
   CheckCircle2,
   Copy,
   CreditCard,
   FileText,
   Layers,
-  LayoutDashboard,
   Lock,
   LogIn,
   LogOut,
@@ -667,19 +667,19 @@ export function AccountPage({ initialTab = 'profile' }: AccountPageProps) {
             <div className="p-5 flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold text-[#242424] dark:text-white">
-                  Performance Dashboard
+                  Performance &amp; Analysis
                 </h3>
                 <p className="mt-0.5 text-xs text-[#616161] dark:text-[#ADADAD]">
-                  Review score trends, weak chapters, and saved tests
+                  Review score trends, weak chapters, blunder breakdown, and mistake notebook
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => navigate({ view: 'dashboard' })}
+                onClick={() => navigate({ view: 'performance' })}
                 className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Open Dashboard</span>
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Open Performance</span>
               </button>
             </div>
 
@@ -708,24 +708,33 @@ export function AccountPage({ initialTab = 'profile' }: AccountPageProps) {
       {/* ================= TAB: PURCHASES & SUBSCRIPTIONS ================= */}
       {tab === 'purchases' && (
         <div className="space-y-6">
-          {/* Active Subscriptions / Unlocked Test Series */}
+          {/* Enrolled Series / Active Passes */}
           <section className="fluent-card overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                  Active Test Series Passes
+                  Enrolled Series &amp; Active Passes
                 </h2>
                 <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
-                  Unlocked packages granting full access to CBT mock tests, PYQ papers, and answer solutions
+                  Unlocked JEE Main, JEE Advanced, and BITSAT test series granting full access to mocks, PYQs, and solutions
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => openPackageModal()}
-                className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap cursor-pointer"
-              >
-                + Purchase another package
-              </button>
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => navigate({ view: 'test-series' })}
+                  className="text-xs font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white whitespace-nowrap cursor-pointer"
+                >
+                  Browse all series
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openPackageModal()}
+                  className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap cursor-pointer"
+                >
+                  + Purchase package
+                </button>
+              </div>
             </div>
 
             {activeSeriesList.length === 0 ? (
@@ -733,19 +742,28 @@ export function AccountPage({ initialTab = 'profile' }: AccountPageProps) {
                 <Lock className="w-7 h-7 text-[#0F6CBD] dark:text-[#479EF5] mx-auto" />
                 <div>
                   <p className="text-sm font-semibold text-[#242424] dark:text-white">
-                    No active test series passes
+                    No active series enrollments
                   </p>
                   <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD] max-w-md mx-auto">
-                    Unlock full JEE Main, JEE Advanced, or Combined 2027 Test Series for 1 year of unlimited mock tests, PYQs, and detailed solutions.
+                    Unlock JEE Main, JEE Advanced, Combined JEE, or BITSAT 2027 Test Series for 1 year of unlimited mock tests, PYQs, and detailed solutions.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => openPackageModal()}
-                  className="fluent-btn-primary h-9 px-4 text-xs whitespace-nowrap cursor-pointer"
-                >
-                  Choose a Package
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openPackageModal()}
+                    className="fluent-btn-primary h-9 px-4 text-xs whitespace-nowrap cursor-pointer"
+                  >
+                    Choose a Package
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate({ view: 'test-series' })}
+                    className="fluent-btn-secondary h-9 px-4 text-xs whitespace-nowrap cursor-pointer"
+                  >
+                    Browse Test Series
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
@@ -773,6 +791,11 @@ export function AccountPage({ initialTab = 'profile' }: AccountPageProps) {
                         <h3 className="text-sm sm:text-base font-semibold text-[#242424] dark:text-white truncate">
                           {series.title}
                         </h3>
+                        {series.description && (
+                          <p className="text-xs text-[#616161] dark:text-[#ADADAD] line-clamp-2 max-w-2xl">
+                            {series.description}
+                          </p>
+                        )}
                         <p className="text-xs font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
                           {expiresAt
                             ? `Valid until ${formatAccessDate(expiresAt)}${

@@ -279,15 +279,356 @@ interface ExamCardGraphicProps {
   examId: string;
   examName: string;
   className?: string;
+  compact?: boolean;
 }
 
 /**
- * Simple, clear, executive-grade editorial vector graphics for JEE Main and JEE Advanced cards.
+ * Simple, clear, executive-grade editorial vector graphics for JEE Main, JEE Advanced, and BITSAT cards.
  * Each track has generous whitespace, crisp typography, and a single focused visual anchor.
  */
-export function ExamCardGraphic({ examId, examName, className = '' }: ExamCardGraphicProps) {
+export function ExamCardGraphic({
+  examId,
+  examName,
+  className = '',
+  compact = false,
+}: ExamCardGraphicProps) {
   const uid = useId().replace(/:/g, '');
+  const isBitsat = examId === 'bitsat';
   const isAdvanced = examId === 'jee-advanced';
+
+  if (compact) {
+    const bgClass = isBitsat
+      ? 'bg-gradient-to-br from-[#F4FCFB] to-[#E1F3F1] dark:from-[#121F21] dark:to-[#172D2F]'
+      : isAdvanced
+      ? 'bg-gradient-to-br from-[#F7F8FC] to-[#E9ECF8] dark:from-[#141826] dark:to-[#1B2136]'
+      : 'bg-gradient-to-br from-[#F7FAFE] to-[#E5F0FA] dark:from-[#131C27] dark:to-[#182536]';
+
+    const eyebrow = isBitsat
+      ? 'BITS PILANI · GOA · HYD'
+      : isAdvanced
+      ? 'IIT ENTRANCE'
+      : 'NTA · B.E. / B.TECH';
+    const title = isBitsat ? 'BITSAT' : isAdvanced ? 'JEE Advanced' : 'JEE Main';
+    const meta = isBitsat
+      ? '130 Qs · 390 Marks · +3/−1'
+      : isAdvanced
+      ? 'Paper 1 & 2 · PCM · Multi-Correct'
+      : '75 Qs · 300 Marks · +4/−1';
+    const accentFill = isBitsat
+      ? 'fill-[#038387] dark:fill-[#4FB0B3]'
+      : isAdvanced
+      ? 'fill-[#B45309] dark:fill-[#F59E0B]'
+      : 'fill-[#0F6CBD] dark:fill-[#479EF5]';
+    const eyebrowFill = isBitsat
+      ? 'fill-[#038387] dark:fill-[#4FB0B3]'
+      : isAdvanced
+      ? 'fill-[#B45309] dark:fill-[#FBBF24]'
+      : 'fill-[#0F6CBD] dark:fill-[#62ABF5]';
+    const cardSurface = isBitsat
+      ? 'fill-white/95 dark:fill-[#1A2A2D]/95 stroke-[#C8E4E2] dark:stroke-[#2D4B4E]'
+      : isAdvanced
+      ? 'fill-white/95 dark:fill-[#1D2338]/95 stroke-[#D5DBF0] dark:stroke-[#313B5E]'
+      : 'fill-white/95 dark:fill-[#1A2534]/95 stroke-[#CFE0F2] dark:stroke-[#2D4159]';
+    const glowColor = isBitsat ? '#038387' : isAdvanced ? '#4338CA' : '#0F6CBD';
+    const captionFill = isBitsat
+      ? 'fill-[#038387] dark:fill-[#4FB0B3]'
+      : isAdvanced
+      ? 'fill-[#3730A3] dark:fill-[#A5B4FC]'
+      : 'fill-[#0F6CBD] dark:fill-[#62ABF5]';
+
+    return (
+      <div
+        className={`relative w-full h-full overflow-hidden select-none ${bgClass} ${className}`}
+        role="img"
+        aria-label={`${examName} clean editorial graphic`}
+      >
+        <svg
+          viewBox="0 0 640 176"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="xMidYMid meet"
+          className="w-full h-full block"
+        >
+          <defs>
+            <radialGradient
+              id={`${uid}-cmp-glow`}
+              cx="0"
+              cy="0"
+              r="1"
+              gradientUnits="userSpaceOnUse"
+              gradientTransform="translate(534 88) scale(160 110)"
+            >
+              <stop offset="0%" stopColor={glowColor} stopOpacity="0.14" />
+              <stop offset="100%" stopColor={glowColor} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          <rect width="640" height="176" fill={`url(#${uid}-cmp-glow)`} />
+
+          {/* Left Editorial Identity */}
+          <rect x="36" y="26" width="32" height="3.5" rx="1.75" className={accentFill} />
+          <text
+            x="36"
+            y="54"
+            className={`${eyebrowFill} font-mono text-[13px] font-bold tracking-widest`}
+          >
+            {eyebrow}
+          </text>
+          <text
+            x="36"
+            y="99"
+            className="fill-[#1E293B] dark:fill-white font-sans text-[38px] font-extrabold tracking-tight"
+          >
+            {title}
+          </text>
+          <text
+            x="36"
+            y="136"
+            className="fill-[#526074] dark:fill-[#9FAEC4] font-mono text-[15px] font-semibold"
+          >
+            {meta}
+          </text>
+
+          {/* Right Compact Emblem Tile */}
+          <g transform="translate(464, 20)">
+            <rect
+              x="0"
+              y="0"
+              width="140"
+              height="136"
+              rx="14"
+              className={cardSurface}
+              strokeWidth="1.25"
+            />
+            {isBitsat ? (
+              <>
+                <g transform="translate(70, 56)">
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="34"
+                    className="stroke-[#038387]/25 dark:stroke-[#4FB0B3]/30"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
+                  />
+                  <polygon
+                    points="0,-30 28,-9 18,24 -18,24 -28,-9"
+                    className="fill-[#038387]/15 dark:fill-[#4FB0B3]/20 stroke-[#038387] dark:stroke-[#4FB0B3]"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="0" cy="-30" r="3" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+                  <circle cx="28" cy="-9" r="3" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+                  <circle cx="18" cy="24" r="3" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+                  <circle cx="-18" cy="24" r="3" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+                  <circle cx="-28" cy="-9" r="3" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+                </g>
+                <text
+                  x="70"
+                  y="114"
+                  textAnchor="middle"
+                  className={`${captionFill} font-sans text-[12px] font-semibold`}
+                >
+                  5 Sections · 3h
+                </text>
+              </>
+            ) : isAdvanced ? (
+              <>
+                <g transform="translate(70, 56)">
+                  <ellipse
+                    cx="0"
+                    cy="0"
+                    rx="42"
+                    ry="15"
+                    transform="rotate(-22)"
+                    className="stroke-[#B45309]/50 dark:stroke-[#F59E0B]/55"
+                    strokeWidth="1.4"
+                    fill="none"
+                  />
+                  <polygon
+                    points="0,-26 23,-13 23,13 0,26 -23,13 -23,-13"
+                    className="fill-[#EEF2FF] dark:fill-[#252D4E] stroke-[#3730A3] dark:stroke-[#818CF8]"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  />
+                  <polygon
+                    points="0,-26 23,-13 0,0 -23,-13"
+                    className="fill-[#4338CA]/18 dark:fill-[#818CF8]/24"
+                  />
+                  <line x1="0" y1="0" x2="0" y2="26" className="stroke-[#3730A3] dark:stroke-[#818CF8]" strokeWidth="1.6" />
+                  <line x1="0" y1="0" x2="23" y2="-13" className="stroke-[#3730A3] dark:stroke-[#818CF8]" strokeWidth="1.6" />
+                  <line x1="0" y1="0" x2="-23" y2="-13" className="stroke-[#3730A3] dark:stroke-[#818CF8]" strokeWidth="1.6" />
+                  <circle cx="0" cy="-26" r="3.2" className="fill-[#B45309] dark:fill-[#F59E0B]" />
+                </g>
+                <text
+                  x="70"
+                  y="114"
+                  textAnchor="middle"
+                  className={`${captionFill} font-sans text-[12px] font-semibold`}
+                >
+                  IIT Standard · 6h
+                </text>
+              </>
+            ) : (
+              <>
+                <g transform="translate(18, 22)">
+                  <circle cx="12" cy="12" r="10" className="fill-[#EBF4FD] dark:fill-[#122D4A]" />
+                  <text x="12" y="16" textAnchor="middle" className="fill-[#0F6CBD] dark:fill-[#62ABF5] font-sans text-[11px] font-bold">P</text>
+                  <text x="30" y="16" className="fill-[#1E293B] dark:fill-white font-sans text-[12px] font-semibold">Physics · 25Q</text>
+                </g>
+                <g transform="translate(18, 56)">
+                  <circle cx="12" cy="12" r="10" className="fill-[#EFF8F1] dark:fill-[#142F1E]" />
+                  <text x="12" y="16" textAnchor="middle" className="fill-[#107C10] dark:fill-[#54B054] font-sans text-[11px] font-bold">C</text>
+                  <text x="30" y="16" className="fill-[#1E293B] dark:fill-white font-sans text-[12px] font-semibold">Chem · 25Q</text>
+                </g>
+                <g transform="translate(18, 90)">
+                  <circle cx="12" cy="12" r="10" className="fill-[#EEF2FF] dark:fill-[#222B4C]" />
+                  <text x="12" y="16" textAnchor="middle" className="fill-[#1D4ED8] dark:fill-[#60A5FA] font-sans text-[11px] font-bold">M</text>
+                  <text x="30" y="16" className="fill-[#1E293B] dark:fill-white font-sans text-[12px] font-semibold">Maths · 25Q</text>
+                </g>
+              </>
+            )}
+          </g>
+        </svg>
+      </div>
+    );
+  }
+
+
+  if (isBitsat) {
+    return (
+      <div
+        className={`relative w-full h-full overflow-hidden select-none bg-[#F1FAF9] dark:bg-[#112021] ${className}`}
+        role="img"
+        aria-label={`${examName} clean editorial graphic`}
+      >
+        <svg
+          viewBox="0 0 640 360"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="xMidYMid slice"
+          className="w-full h-full block"
+        >
+          <defs>
+            <linearGradient id={`${uid}-bit-l`} x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F4FCFB" />
+              <stop offset="100%" stopColor="#E1F3F1" />
+            </linearGradient>
+            <linearGradient id={`${uid}-bit-d`} x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#121F21" />
+              <stop offset="100%" stopColor="#172D2F" />
+            </linearGradient>
+            <radialGradient id={`${uid}-bit-glow`} cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(495 180) scale(210 170)">
+              <stop offset="0%" stopColor="#038387" stopOpacity="0.16" />
+              <stop offset="100%" stopColor="#038387" stopOpacity="0" />
+            </radialGradient>
+            <filter id={`${uid}-bit-sh`} x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#083B3D" floodOpacity="0.09" />
+            </filter>
+          </defs>
+
+          <rect width="640" height="360" fill={`url(#${uid}-bit-l)`} className="dark:hidden" />
+          <rect width="640" height="360" fill={`url(#${uid}-bit-d)`} className="hidden dark:block" />
+          <rect width="640" height="360" fill={`url(#${uid}-bit-glow)`} />
+
+          {/* Subtle Left Accent Stripe */}
+          <rect x="44" y="64" width="36" height="4" rx="2" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+
+          {/* LEFT: Crisp Editorial Identity & Official Exam Stats */}
+          <g transform="translate(44, 92)">
+            <text
+              x="0"
+              y="0"
+              className="fill-[#038387] dark:fill-[#4FB0B3] font-mono text-[12px] font-bold tracking-widest"
+            >
+              BITS PILANI · GOA · HYD
+            </text>
+            <text
+              x="0"
+              y="44"
+              className="fill-[#1E293B] dark:fill-white font-sans text-[36px] font-extrabold tracking-tight"
+            >
+              BITSAT
+            </text>
+            <text
+              x="0"
+              y="74"
+              className="fill-[#526074] dark:fill-[#9FAEC4] font-sans text-[14px] font-medium"
+            >
+              Speed &amp; accuracy CBT examination
+            </text>
+
+            {/* Clean 3-Metric Row */}
+            <g transform="translate(0, 124)">
+              <text x="0" y="16" className="fill-[#1E293B] dark:fill-white font-mono text-[18px] font-bold">
+                130 Qs
+              </text>
+              <text x="0" y="36" className="fill-[#64748B] dark:fill-[#94A3B8] font-sans text-[12px]">
+                PCM + Eng &amp; LR
+              </text>
+
+              <line x1="120" y1="2" x2="120" y2="38" className="stroke-[#CBD5E1] dark:stroke-[#334155]" strokeWidth="1.2" />
+
+              <text x="140" y="16" className="fill-[#038387] dark:fill-[#4FB0B3] font-mono text-[18px] font-bold">
+                390
+              </text>
+              <text x="140" y="36" className="fill-[#64748B] dark:fill-[#94A3B8] font-sans text-[12px]">
+                Max Marks
+              </text>
+
+              <line x1="220" y1="2" x2="220" y2="38" className="stroke-[#CBD5E1] dark:stroke-[#334155]" strokeWidth="1.2" />
+
+              <text x="238" y="16" className="fill-[#107C10] dark:fill-[#54B054] font-mono text-[18px] font-bold">
+                +3/−1
+              </text>
+              <text x="238" y="36" className="fill-[#64748B] dark:fill-[#94A3B8] font-sans text-[12px]">
+                3 Hours
+              </text>
+            </g>
+          </g>
+
+          {/* RIGHT: Clean Precision Emblem Card (5-Section Radar/Ring) */}
+          <g transform="translate(388, 62)" filter={`url(#${uid}-bit-sh)`}>
+            <rect
+              x="0"
+              y="0"
+              width="208"
+              height="236"
+              rx="16"
+              className="fill-white/95 dark:fill-[#1A2A2D]/95 stroke-[#C8E4E2] dark:stroke-[#2D4B4E]"
+              strokeWidth="1.25"
+            />
+            <g transform="translate(104, 102)">
+              <circle cx="0" cy="0" r="62" className="stroke-[#038387]/20 dark:stroke-[#4FB0B3]/25" strokeWidth="1.2" strokeDasharray="4 4" />
+              <circle cx="0" cy="0" r="44" className="stroke-[#038387]/30 dark:stroke-[#4FB0B3]/35" strokeWidth="1.2" />
+              {/* Pentagon representing 5 BITSAT sections */}
+              <polygon
+                points="0,-54 51,-17 32,44 -32,44 -51,-17"
+                className="fill-[#038387]/14 dark:fill-[#4FB0B3]/18 stroke-[#038387] dark:stroke-[#4FB0B3]"
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <circle cx="0" cy="-54" r="4" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+              <circle cx="51" cy="-17" r="4" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+              <circle cx="32" cy="44" r="4" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+              <circle cx="-32" cy="44" r="4" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+              <circle cx="-51" cy="-17" r="4" className="fill-[#038387] dark:fill-[#4FB0B3]" />
+              <circle cx="0" cy="0" r="4.5" className="fill-white dark:fill-[#1A2A2D] stroke-[#038387] dark:stroke-[#4FB0B3]" strokeWidth="2" />
+            </g>
+            <line x1="22" y1="186" x2="186" y2="186" className="stroke-[#DCECEB] dark:stroke-[#2A4245]" strokeWidth="1" />
+            <text
+              x="104"
+              y="214"
+              textAnchor="middle"
+              className="fill-[#038387] dark:fill-[#4FB0B3] font-sans text-[12px] font-semibold"
+            >
+              5 Sections · 180 Min
+            </text>
+          </g>
+        </svg>
+      </div>
+    );
+  }
 
   if (isAdvanced) {
     return (

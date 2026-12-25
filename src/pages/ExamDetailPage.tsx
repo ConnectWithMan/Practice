@@ -11,6 +11,7 @@ import { useApp } from '../context/AppContext';
 import { TestMetadataStrip } from '../components/MetadataBar';
 import { getQuestionsForTest } from '../data/seedCatalog';
 import { resolveSyllabusMapping } from '../data/jeeSyllabus';
+import { BITSAT_EXAM_CONFIG, resolveBitsatSyllabusUnit } from '../data/bitsatSyllabus';
 import { resolveTestMetadata } from '../utils/examMetadata';
 import type { ExamTest } from '../types/exam';
 
@@ -22,7 +23,9 @@ interface ExamDetailPageProps {
 const SUBJECT_RANK: Record<string, number> = {
   Physics: 0,
   Chemistry: 1,
-  Mathematics: 2,
+  'English Proficiency': 2,
+  'Logical Reasoning': 3,
+  Mathematics: 4,
 };
 
 export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageProps) {
@@ -104,12 +107,21 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
         prev.count += 1;
         if (q.topic) prev.topics.add(q.topic);
       } else {
-        const syl = resolveSyllabusMapping({
-          subject: q.subject,
-          chapter: q.chapter,
-          topic: q.topic,
-          examId: q.examId,
-        });
+        const syl =
+          q.examId === 'bitsat' || q.syllabusTrack === 'BITSAT'
+            ? resolveBitsatSyllabusUnit({
+                subject: q.subject,
+                chapter: q.chapter,
+                topic: q.topic,
+                explicitUnit: q.syllabusUnit,
+                explicitClassLevel: q.classLevel,
+              })
+            : resolveSyllabusMapping({
+                subject: q.subject,
+                chapter: q.chapter,
+                topic: q.topic,
+                examId: q.examId,
+              });
         const topics = new Set<string>();
         if (q.topic) topics.add(q.topic);
         map.set(key, {
@@ -318,6 +330,51 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
           })}
         </div>
       </section>
+
+      {/* Dedicated BITSAT Official Exam Pattern & Section Blueprint */}
+      {exam.id === 'bitsat' && (
+        <section className="fluent-card p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                BITSAT 2027 Official Exam Pattern
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Computer-based test · {BITSAT_EXAM_CONFIG.totalQuestions} single-correct MCQs ·{' '}
+                {BITSAT_EXAM_CONFIG.durationMinutes} minutes · +{BITSAT_EXAM_CONFIG.positiveMarks} / −
+                {BITSAT_EXAM_CONFIG.negativeMarks} marking · No sectional time lock
+              </p>
+            </div>
+            <span className="font-mono tabular-nums text-xs font-semibold text-[#038387] dark:text-[#4FB0B3] whitespace-nowrap shrink-0">
+              Max {BITSAT_EXAM_CONFIG.totalMarks} Marks
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {BITSAT_EXAM_CONFIG.sections.map((sec) => (
+              <div
+                key={sec.subject}
+                className="rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] p-3.5 flex flex-col justify-between"
+              >
+                <div>
+                  <p className="text-[11px] font-mono text-[#616161] dark:text-[#ADADAD]">
+                    {sec.part}
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-[#242424] dark:text-white">
+                    {sec.subject}
+                  </p>
+                  <p className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD] leading-snug">
+                    {sec.focus}
+                  </p>
+                </div>
+                <div className="mt-3 pt-2 border-t border-[#E6E6E6] dark:border-[#333333] flex items-center justify-between text-[11px] font-mono tabular-nums text-[#242424] dark:text-[#E5E5E5]">
+                  <span>{sec.questionCount} Qs</span>
+                  <span>{sec.maxMarks} M</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Tab Content */}
       {activeTab === 'mocks' && (
