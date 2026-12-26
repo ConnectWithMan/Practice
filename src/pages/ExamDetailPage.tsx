@@ -170,17 +170,13 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
         className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/50 transition-colors"
       >
         <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#616161] dark:text-[#ADADAD]">
-            <span>{meta.testTypeLabel}</span>
-            <span>·</span>
-            <span className={test.isFree ? 'font-semibold text-[#107C10] dark:text-[#54B054]' : ''}>
-              {test.isFree ? 'Free Sample' : canAttempt ? 'Unlocked · Series' : 'Series Required'}
-            </span>
-            <span>·</span>
-            <span className="font-mono tabular-nums">{meta.questionCount} questions</span>
-          </div>
           <h2 className="text-sm sm:text-base font-semibold text-[#242424] dark:text-white">
             {test.title}
+            {test.isFree && (
+              <span className="ml-2 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+                · Free
+              </span>
+            )}
           </h2>
           <TestMetadataStrip meta={meta} durationMinutes={test.durationMinutes} compact />
         </div>
@@ -274,7 +270,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                   className="fluent-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>{starterMock.isFree ? 'Start Free Sample' : 'Start Mock Test'}</span>
+                  <span>{starterMock.isFree ? 'Start Free Mock' : 'Start Mock Test'}</span>
                 </button>
               ) : (
                 <button
@@ -460,7 +456,7 @@ export function ExamDetailPage({ examId, initialTab = 'mocks' }: ExamDetailPageP
                         {paper.title}
                         {paper.isFree && (
                           <span className="ml-2 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
-                            · Free Sample
+                            · Free
                           </span>
                         )}
                       </h2>

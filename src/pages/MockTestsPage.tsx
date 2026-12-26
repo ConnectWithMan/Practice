@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   Bookmark,
@@ -32,6 +32,7 @@ function formatElapsed(seconds: number): string {
 
 export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
   const {
+    profile,
     exams,
     tests,
     questions,
@@ -43,7 +44,12 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
     openPackageModal,
   } = useApp();
 
-  const [examFilter, setExamFilter] = useState<string>(initialExamId || 'all');
+  const resolvedTargetExam =
+    profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)
+      ? profile.targetExamId
+      : 'all';
+  const [examFilter, setExamFilter] = useState<string>(initialExamId || resolvedTargetExam);
+  const lastTargetRef = useRef<string>(resolvedTargetExam);
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
   const [statusTab, setStatusTab] = useState<StatusTab>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -51,8 +57,13 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
   useEffect(() => {
     if (initialExamId) {
       setExamFilter(initialExamId);
+      return;
     }
-  }, [initialExamId]);
+    if (lastTargetRef.current !== resolvedTargetExam) {
+      lastTargetRef.current = resolvedTargetExam;
+      setExamFilter(resolvedTargetExam);
+    }
+  }, [initialExamId, resolvedTargetExam]);
 
   const attemptsByTestId = useMemo(() => {
     const map = new Map<
@@ -206,9 +217,13 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
     });
   }, [baseFiltered, statusTab, isTestSaved]);
 
-  // Readiness KPIs strictly scoped to mock tests
+  // Readiness KPIs scoped to mock tests in the selected exam filter
   const mockKpis = useMemo(() => {
-    const mockIds = new Set(allMocks.map((m) => m.mock.id));
+    const scopedMocks =
+      examFilter === 'all'
+        ? allMocks
+        : allMocks.filter((m) => m.mock.examId === examFilter);
+    const mockIds = new Set(scopedMocks.map((m) => m.mock.id));
     const completedMockAttempts = attempts.filter(
       (a) => a.status === 'completed' && mockIds.has(a.testId)
     );
@@ -238,15 +253,15 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
         : null;
 
     return {
-      totalMocks: allMocks.length,
-      fullSyllabusCount: allMocks.filter((m) => m.mock.type === 'mock_full').length,
+      totalMocks: scopedMocks.length,
+      fullSyllabusCount: scopedMocks.filter((m) => m.mock.type === 'mock_full').length,
       uniqueCompletedCount,
       completedAttemptsCount: completedMockAttempts.length,
       bestAttempt,
       avgAccuracy,
       activeMockAttempt,
     };
-  }, [allMocks, attempts]);
+  }, [allMocks, attempts, examFilter]);
 
   const resetFilters = () => {
     setExamFilter('all');
@@ -475,34 +490,24 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
             const bestCompleted = attemptSummary.bestAttempt;
 
             return (
-              <article key={mock.id} className="fluent-card p-5 space-y-3">
-                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                  <div className="min-w-0 space-y-1">
-                    {/* Unboxed inline metadata kicker */}
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#616161] dark:text-[#ADADAD]">
-                      <span className="font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
-                        {meta.examName}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{meta.testTypeLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span
-                        className={
-                          mock.isFree
-                            ? 'font-semibold text-[#107C10] dark:text-[#54B054]'
-                            : ''
-                        }
-                      >
-                        {mock.isFree
-                          ? 'Free Sample'
-                          : canAttempt
-                          ? 'Unlocked · Series'
-                          : 'Series Required'}
-                      </span>
+              <article key={mock.id} className="fluent-card p-5">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-1.5">
+                    <h2 className="text-base font-semibold text-[#242424] dark:text-white">
+                      {mock.title}
+                      {mock.isFree && (
+                        <span className="ml-2 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+                          · Free
+                        </span>
+                      )}
+                    </h2>
+
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <TestMetadataStrip meta={meta} durationMinutes={mock.durationMinutes} compact />
                       {activeAttempt && (
                         <>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#BC4B09] dark:text-[#F4A261]">
+                          <span className="text-[11px] text-[#D1D1D1] dark:text-[#474747]" aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#BC4B09] dark:text-[#F4A261]">
                             <Clock className="w-3 h-3" />
                             <span>
                               In Progress ({Object.keys(activeAttempt.answers || {}).length} answered)
@@ -512,8 +517,8 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                       )}
                       {!activeAttempt && bestCompleted && (
                         <>
-                          <span aria-hidden="true">·</span>
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#107C10] dark:text-[#54B054] font-mono tabular-nums">
+                          <span className="text-[11px] text-[#D1D1D1] dark:text-[#474747]" aria-hidden="true">·</span>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#107C10] dark:text-[#54B054] font-mono tabular-nums">
                             <CheckCircle2 className="w-3 h-3" />
                             <span>
                               Best: {bestCompleted.score}/{bestCompleted.maxScore} (
@@ -523,15 +528,6 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                         </>
                       )}
                     </div>
-
-                    <h2 className="text-base font-semibold text-[#242424] dark:text-white">
-                      {mock.title}
-                    </h2>
-
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums">
-                      {meta.questionCount} questions · {mock.durationMinutes} min · {mock.totalMarks}{' '}
-                      marks · {meta.markingRuleDetailed}
-                    </p>
                   </div>
 
                   {/* Single-line Action Controls */}
@@ -624,8 +620,6 @@ export function MockTestsPage({ initialExamId }: MockTestsPageProps) {
                     )}
                   </div>
                 </div>
-
-                <TestMetadataStrip meta={meta} durationMinutes={mock.durationMinutes} />
               </article>
             );
           })}

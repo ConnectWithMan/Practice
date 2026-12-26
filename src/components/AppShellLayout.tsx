@@ -92,31 +92,31 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
 
   const navSections: NavSection[] = [
     {
-      title: 'Discover',
+      title: 'Workspace',
       items: [
         { label: 'Home', icon: Home, target: { view: 'home' }, activeViews: ['home'] },
+        {
+          label: 'Performance',
+          icon: BarChart3,
+          target: { view: 'performance' },
+          activeViews: ['performance', 'results'],
+        },
+      ],
+    },
+    {
+      title: 'Prepare & Practice',
+      items: [
         {
           label: 'Exams',
           icon: BookOpen,
           target: { view: 'exams' },
           activeViews: ['exams', 'exam-detail'],
         },
-      ],
-    },
-    {
-      title: 'Learn & Practice',
-      items: [
         {
-          label: 'PYQ Papers',
-          icon: FileText,
-          target: { view: 'pyqs' },
-          activeViews: ['pyqs'],
-        },
-        {
-          label: 'Mock Tests',
-          icon: ClipboardCheck,
-          target: { view: 'mock-tests' },
-          activeViews: ['mock-tests', 'mock-paper'],
+          label: 'Study Notes',
+          icon: NotebookText,
+          target: { view: 'notes' },
+          activeViews: ['notes'],
         },
         {
           label: 'Question Bank',
@@ -131,27 +131,27 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           activeViews: ['quizzes', 'custom-quiz'],
         },
         {
-          label: 'Study Notes',
-          icon: NotebookText,
-          target: { view: 'notes' },
-          activeViews: ['notes'],
+          label: 'Mock Tests',
+          icon: ClipboardCheck,
+          target: { view: 'mock-tests' },
+          activeViews: ['mock-tests', 'mock-paper'],
+        },
+        {
+          label: 'PYQ Papers',
+          icon: FileText,
+          target: { view: 'pyqs' },
+          activeViews: ['pyqs'],
         },
       ],
     },
     {
-      title: 'Plans & Progress',
+      title: 'Plans & Account',
       items: [
         {
           label: 'Test Series',
           icon: Layers,
           target: { view: 'test-series' },
           activeViews: ['test-series'],
-        },
-        {
-          label: 'Performance',
-          icon: BarChart3,
-          target: { view: 'performance' },
-          activeViews: ['performance', 'results'],
         },
         {
           label: 'Account',

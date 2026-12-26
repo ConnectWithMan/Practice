@@ -104,7 +104,7 @@ export function TestMetadataStrip({
 }: TestMetadataStripProps) {
   if (compact) {
     return (
-      <div className="space-y-1 text-[11px] text-[#616161] dark:text-[#ADADAD] tabular-nums">
+      <div className="text-[11px] text-[#616161] dark:text-[#ADADAD] tabular-nums">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
             {meta.examName}
@@ -116,36 +116,6 @@ export function TestMetadataStrip({
           <span className="text-[#D1D1D1] dark:text-[#474747]">·</span>
           <span className={`font-semibold ${difficultyTone[meta.difficulty] || ''}`}>
             {meta.difficulty}
-          </span>
-          <span className="text-[#D1D1D1] dark:text-[#474747]">·</span>
-          <span>
-            {durationMinutes} min · {meta.totalMarks} marks ({meta.markingRule})
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span>
-            Types:{' '}
-            <strong className="font-medium text-[#424242] dark:text-[#D6D6D6]">
-              {meta.questionTypeBreakdown}
-            </strong>
-          </span>
-          <span className="text-[#D1D1D1] dark:text-[#474747]">·</span>
-          <span>
-            Chapters: <strong className="font-medium text-[#424242] dark:text-[#D6D6D6]">{meta.chapterSummary}</strong>
-          </span>
-          <span className="text-[#D1D1D1] dark:text-[#474747]">·</span>
-          <span>
-            {meta.isPyq ? 'PYQ: ' : 'Source: '}
-            <strong className="font-medium text-[#424242] dark:text-[#D6D6D6]">
-              {meta.sourceAndYear}
-            </strong>
-          </span>
-          <span className="text-[#D1D1D1] dark:text-[#474747]">·</span>
-          <span>
-            Syllabus:{' '}
-            <strong className="font-medium text-[#0F6CBD] dark:text-[#479EF5]">
-              {meta.syllabusTrack}
-            </strong>
           </span>
         </div>
       </div>

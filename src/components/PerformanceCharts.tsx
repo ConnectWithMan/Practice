@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Area,
   AreaChart,
@@ -7,7 +7,6 @@ import {
   CartesianGrid,
   Cell,
   ComposedChart,
-  Legend,
   Line,
   Pie,
   PieChart,
@@ -16,6 +15,7 @@ import {
   PolarRadiusAxis,
   Radar,
   RadarChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Scatter,
@@ -38,37 +38,50 @@ import {
   TimeBucketMetric,
 } from '../utils/performanceAnalytics';
 
-const CHART_COLORS = {
-  blue: '#0F6CBD',
-  blueDark: '#479EF5',
-  green: '#107C10',
-  greenDark: '#54B054',
-  red: '#C50F1F',
-  redDark: '#F1707B',
-  amber: '#BC4B09',
-  amberDark: '#F4A261',
-  slate: '#8A8A8A',
-  slateDark: '#9CA3AF',
-  teal: '#038387',
-  tealDark: '#4FB0B3',
+const PALETTE = {
+  light: {
+    blue: '#2563EB',
+    blueSoft: '#3B82F6',
+    emerald: '#059669',
+    rose: '#E11D48',
+    amber: '#D97706',
+    teal: '#0891B2',
+    violet: '#7C3AED',
+    slate: '#94A3B8',
+    track: '#F1F5F9',
+    grid: '#E5E7EB',
+    axis: '#6B7280',
+    hoverCursor: 'rgba(37, 99, 235, 0.06)',
+    zoneGreen: 'rgba(5, 150, 105, 0.06)',
+    zoneRose: 'rgba(225, 29, 72, 0.05)',
+  },
+  dark: {
+    blue: '#60A5FA',
+    blueSoft: '#93C5FD',
+    emerald: '#34D399',
+    rose: '#FB7185',
+    amber: '#FBBF24',
+    teal: '#22D3EE',
+    violet: '#A78BFA',
+    slate: '#64748B',
+    track: '#2B2B2B',
+    grid: '#333333',
+    axis: '#A3A3A3',
+    hoverCursor: 'rgba(96, 165, 250, 0.09)',
+    zoneGreen: 'rgba(52, 211, 153, 0.07)',
+    zoneRose: 'rgba(251, 113, 133, 0.06)',
+  },
 };
 
 function useChartPalette() {
   const { theme } = useApp();
   const isDark = theme === 'dark';
+  const tokens = isDark ? PALETTE.dark : PALETTE.light;
   return {
     isDark,
-    grid: isDark ? '#333333' : '#E5E5E5',
-    axis: isDark ? '#ADADAD' : '#616161',
-    blue: isDark ? CHART_COLORS.blueDark : CHART_COLORS.blue,
-    green: isDark ? CHART_COLORS.greenDark : CHART_COLORS.green,
-    red: isDark ? CHART_COLORS.redDark : CHART_COLORS.red,
-    amber: isDark ? CHART_COLORS.amberDark : CHART_COLORS.amber,
-    slate: isDark ? CHART_COLORS.slateDark : CHART_COLORS.slate,
-    teal: isDark ? CHART_COLORS.tealDark : CHART_COLORS.teal,
-    tooltipBg: isDark ? '#242424' : '#FFFFFF',
-    tooltipBorder: isDark ? '#424242' : '#D1D1D1',
-    tooltipText: isDark ? '#FFFFFF' : '#242424',
+    ...tokens,
+    green: tokens.emerald,
+    red: tokens.rose,
   };
 }
 
@@ -82,30 +95,110 @@ function ChartTooltipBox({
   rows: Array<{ label: string; value: string; color?: string }>;
 }) {
   return (
-    <div className="rounded border border-[#D1D1D1] dark:border-[#424242] bg-white dark:bg-[#242424] px-3 py-2 shadow-md text-xs space-y-1 max-w-[260px]">
-      <p className="font-semibold text-[#242424] dark:text-white leading-snug">{title}</p>
-      {subtitle && (
-        <p className="text-[11px] text-[#616161] dark:text-[#ADADAD] truncate">{subtitle}</p>
-      )}
-      <div className="space-y-0.5 pt-0.5">
+    <div className="rounded-lg border border-[#E0E0E0]/90 dark:border-[#424242]/90 bg-white/95 dark:bg-[#1F1F1F]/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg text-xs space-y-1.5 max-w-[268px]">
+      <div className="space-y-0.5">
+        <p className="font-semibold text-[#1A1A1A] dark:text-white leading-snug">{title}</p>
+        {subtitle && (
+          <p className="text-[11px] text-[#6B7280] dark:text-[#A3A3A3] truncate">{subtitle}</p>
+        )}
+      </div>
+      <div className="space-y-1 pt-1 border-t border-[#F0F0F0] dark:border-[#333333]">
         {rows.map((row) => (
           <div
             key={row.label}
-            className="flex items-center justify-between gap-4 font-mono tabular-nums text-[11px]"
+            className="flex items-center justify-between gap-5 font-mono tabular-nums text-[11px]"
           >
-            <span className="inline-flex items-center gap-1.5 font-sans text-[#616161] dark:text-[#ADADAD]">
+            <span className="inline-flex items-center gap-2 font-sans text-[#6B7280] dark:text-[#A3A3A3]">
               {row.color && (
                 <span
-                  className="w-2 h-2 rounded-xs shrink-0"
+                  className="w-2 h-2 rounded-full shrink-0"
                   style={{ backgroundColor: row.color }}
                 />
               )}
               {row.label}
             </span>
-            <span className="font-semibold text-[#242424] dark:text-white">{row.value}</span>
+            <span className="font-semibold text-[#1A1A1A] dark:text-white">{row.value}</span>
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+function ChartLegendRow({
+  items,
+}: {
+  items: Array<{ label: string; color: string; value?: string; muted?: boolean }>;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#616161] dark:text-[#ADADAD]">
+      {items.map((item) => (
+        <span
+          key={item.label}
+          className={`inline-flex items-center gap-1.5 whitespace-nowrap ${
+            item.muted ? 'opacity-45' : ''
+          }`}
+        >
+          <span
+            className="w-2.5 h-2.5 rounded-full shrink-0"
+            style={{ backgroundColor: item.color }}
+          />
+          <span>{item.label}</span>
+          {item.value !== undefined && (
+            <span className="font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
+              {item.value}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/* ---------------- 0. MINI TREND SPARKLINE (KPI CARDS) ---------------- */
+export function MiniTrendSparkline({
+  values,
+  color,
+  height = 36,
+}: {
+  values: number[];
+  color?: string;
+  height?: number;
+}) {
+  const palette = useChartPalette();
+  const stroke = color || palette.blue;
+  const chartData = useMemo(
+    () => values.map((v, i) => ({ idx: i, value: v })),
+    [values]
+  );
+
+  if (values.length < 2) return null;
+
+  const gradId = `sparkFill-${stroke.replace(/[^a-zA-Z0-9]/g, '')}`;
+
+  return (
+    <div className="w-full min-w-[72px]" style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={chartData} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={stroke} stopOpacity={0.32} />
+              <stop offset="100%" stopColor={stroke} stopOpacity={0.02} />
+            </linearGradient>
+          </defs>
+          <YAxis domain={['dataMin - 6', 'dataMax + 6']} hide />
+          <Area
+            type="monotone"
+            dataKey="value"
+            stroke={stroke}
+            strokeWidth={2}
+            fill={`url(#${gradId})`}
+            dot={false}
+            activeDot={{ r: 3, fill: stroke, strokeWidth: 0 }}
+            isAnimationActive={false}
+          />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 }
@@ -115,7 +208,7 @@ export function ResponseSplitDonut({
   correct,
   incorrect,
   unanswered,
-  height = 220,
+  height = 200,
 }: {
   correct: number;
   incorrect: number;
@@ -130,16 +223,16 @@ export function ResponseSplitDonut({
   const data = useMemo(
     () =>
       [
-        { name: 'Correct', value: correct, color: palette.green },
-        { name: 'Incorrect', value: incorrect, color: palette.red },
+        { name: 'Correct', value: correct, color: palette.emerald },
+        { name: 'Incorrect', value: incorrect, color: palette.rose },
         { name: 'Skipped', value: unanswered, color: palette.slate },
       ].filter((d) => d.value > 0),
-    [correct, incorrect, unanswered, palette.green, palette.red, palette.slate]
+    [correct, incorrect, unanswered, palette.emerald, palette.rose, palette.slate]
   );
 
   if (total === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
+      <div className="h-[200px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
         No response data available yet.
       </div>
     );
@@ -156,10 +249,13 @@ export function ResponseSplitDonut({
               nameKey="name"
               cx="50%"
               cy="50%"
-              innerRadius="60%"
-              outerRadius="86%"
-              paddingAngle={2}
+              innerRadius="68%"
+              outerRadius="90%"
+              paddingAngle={data.length > 1 ? 3 : 0}
+              cornerRadius={6}
               strokeWidth={0}
+              startAngle={90}
+              endAngle={-270}
             >
               {data.map((entry) => (
                 <Cell key={entry.name} fill={entry.color} />
@@ -184,40 +280,60 @@ export function ResponseSplitDonut({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white leading-none">
+          <span className="font-mono tabular-nums text-2xl font-bold tracking-tight text-[#242424] dark:text-white leading-none">
             {accuracy}%
           </span>
           <span className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD]">Accuracy</span>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EBEBEB] dark:border-[#333333] text-center">
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] text-[#616161] dark:text-[#ADADAD]">
-            <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: palette.green }} />
-            Correct
-          </p>
-          <p className="mt-0.5 font-mono tabular-nums text-sm font-bold text-[#107C10] dark:text-[#54B054]">
-            {correct} ({Math.round((correct / total) * 100)}%)
-          </p>
+      {/* Inline proportional bar + clean unboxed stats */}
+      <div className="space-y-2 pt-2 border-t border-[#EBEBEB] dark:border-[#333333]">
+        <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-[#2B2B2B]">
+          {correct > 0 && (
+            <div
+              style={{
+                width: `${(correct / total) * 100}%`,
+                backgroundColor: palette.emerald,
+              }}
+            />
+          )}
+          {incorrect > 0 && (
+            <div
+              style={{
+                width: `${(incorrect / total) * 100}%`,
+                backgroundColor: palette.rose,
+              }}
+            />
+          )}
+          {unanswered > 0 && (
+            <div
+              style={{
+                width: `${(unanswered / total) * 100}%`,
+                backgroundColor: palette.slate,
+              }}
+            />
+          )}
         </div>
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] text-[#616161] dark:text-[#ADADAD]">
-            <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: palette.red }} />
-            Incorrect
-          </p>
-          <p className="mt-0.5 font-mono tabular-nums text-sm font-bold text-[#C50F1F] dark:text-[#F1707B]">
-            {incorrect} ({Math.round((incorrect / total) * 100)}%)
-          </p>
-        </div>
-        <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] text-[#616161] dark:text-[#ADADAD]">
-            <span className="w-2 h-2 rounded-xs" style={{ backgroundColor: palette.slate }} />
-            Skipped
-          </p>
-          <p className="mt-0.5 font-mono tabular-nums text-sm font-bold text-[#616161] dark:text-[#ADADAD]">
-            {unanswered} ({Math.round((unanswered / total) * 100)}%)
-          </p>
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Correct</p>
+            <p className="mt-0.5 font-mono tabular-nums text-xs font-semibold text-[#059669] dark:text-[#34D399]">
+              {correct} ({Math.round((correct / total) * 100)}%)
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Incorrect</p>
+            <p className="mt-0.5 font-mono tabular-nums text-xs font-semibold text-[#E11D48] dark:text-[#FB7185]">
+              {incorrect} ({Math.round((incorrect / total) * 100)}%)
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">Skipped</p>
+            <p className="mt-0.5 font-mono tabular-nums text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
+              {unanswered} ({Math.round((unanswered / total) * 100)}%)
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -227,17 +343,34 @@ export function ResponseSplitDonut({
 /* ---------------- 2. CHAPTER MASTERY DONUT ---------------- */
 export function MasteryDistributionDonut({
   slices,
-  height = 220,
+  height = 200,
 }: {
   slices: MasteryDistributionSlice[];
   height?: number;
 }) {
+  const palette = useChartPalette();
   const total = slices.reduce((sum, s) => sum + s.value, 0);
   const strongCount = slices.find((s) => s.name === 'Strong')?.value ?? 0;
 
+  const styledSlices = useMemo(
+    () =>
+      slices.map((s) => ({
+        ...s,
+        fill:
+          s.name === 'Strong'
+            ? palette.emerald
+            : s.name === 'Developing'
+            ? palette.amber
+            : s.name === 'Weak'
+            ? palette.rose
+            : palette.slate,
+      })),
+    [slices, palette.emerald, palette.amber, palette.rose, palette.slate]
+  );
+
   if (total === 0) {
     return (
-      <div className="h-[220px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
+      <div className="h-[200px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
         No chapter breakdown available yet.
       </div>
     );
@@ -249,29 +382,32 @@ export function MasteryDistributionDonut({
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={slices}
+              data={styledSlices}
               dataKey="value"
               nameKey="name"
               cx="50%"
               cy="50%"
-              innerRadius="60%"
-              outerRadius="86%"
-              paddingAngle={2}
+              innerRadius="68%"
+              outerRadius="90%"
+              paddingAngle={styledSlices.length > 1 ? 3 : 0}
+              cornerRadius={6}
               strokeWidth={0}
+              startAngle={90}
+              endAngle={-270}
             >
-              {slices.map((s) => (
-                <Cell key={s.name} fill={s.color} />
+              {styledSlices.map((s) => (
+                <Cell key={s.name} fill={s.fill} />
               ))}
             </Pie>
             <Tooltip
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
-                const item = payload[0].payload as MasteryDistributionSlice;
+                const item = payload[0].payload as MasteryDistributionSlice & { fill: string };
                 return (
                   <ChartTooltipBox
                     title={`${item.name} Chapters`}
                     rows={[
-                      { label: 'Chapters', value: String(item.value), color: item.color },
+                      { label: 'Chapters', value: String(item.value), color: item.fill },
                       { label: 'Share', value: `${Math.round((item.value / total) * 100)}%` },
                     ]}
                   />
@@ -281,23 +417,21 @@ export function MasteryDistributionDonut({
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white leading-none">
+          <span className="font-mono tabular-nums text-2xl font-bold tracking-tight text-[#242424] dark:text-white leading-none">
             {strongCount}/{total}
           </span>
           <span className="mt-1 text-[11px] text-[#616161] dark:text-[#ADADAD]">Strong</span>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-2 border-t border-[#EBEBEB] dark:border-[#333333] text-xs">
-        {slices.map((s) => (
-          <div key={s.name} className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: s.color }} />
-            <span className="text-[#616161] dark:text-[#ADADAD]">{s.name}:</span>
-            <span className="font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
-              {s.value}
-            </span>
-          </div>
-        ))}
+      <div className="pt-2 border-t border-[#EBEBEB] dark:border-[#333333]">
+        <ChartLegendRow
+          items={styledSlices.map((s) => ({
+            label: s.name,
+            color: s.fill,
+            value: String(s.value),
+          }))}
+        />
       </div>
     </div>
   );
@@ -324,22 +458,25 @@ export function CumulativeScoreAreaChart({
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+        <AreaChart data={data} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
           <defs>
-            <linearGradient id="famralCumScoreFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor={palette.blue} stopOpacity={0.28} />
-              <stop offset="95%" stopColor={palette.blue} stopOpacity={0.02} />
+            <linearGradient id="modernCumScoreFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={palette.blue} stopOpacity={0.28} />
+              <stop offset="100%" stopColor={palette.blue} stopOpacity={0.01} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
+          <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.65} vertical={false} />
           <XAxis
             dataKey="label"
-            tick={{ fontSize: 10, fill: palette.axis }}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: palette.axis }}
             interval={data.length > 35 ? Math.floor(data.length / 10) : 'preserveStartEnd'}
           />
-          <YAxis tick={{ fontSize: 11, fill: palette.axis }} />
-          <ReferenceLine y={0} stroke={palette.axis} strokeOpacity={0.5} />
+          <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+          <ReferenceLine y={0} stroke={palette.axis} strokeOpacity={0.35} />
           <Tooltip
+            cursor={{ stroke: palette.blue, strokeWidth: 1, strokeDasharray: '4 4' }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const pt = payload[0].payload as CumulativeScorePoint;
@@ -351,9 +488,9 @@ export function CumulativeScoreAreaChart({
                   : 'Skipped';
               const outcomeColor =
                 pt.outcome === 'correct'
-                  ? palette.green
+                  ? palette.emerald
                   : pt.outcome === 'incorrect'
-                  ? palette.red
+                  ? palette.rose
                   : palette.slate;
               return (
                 <ChartTooltipBox
@@ -380,8 +517,9 @@ export function CumulativeScoreAreaChart({
             dataKey="runningScore"
             name="Cumulative Score"
             stroke={palette.blue}
-            strokeWidth={2}
-            fill="url(#famralCumScoreFill)"
+            strokeWidth={2.5}
+            fill="url(#modernCumScoreFill)"
+            activeDot={{ r: 5, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>
@@ -418,15 +556,104 @@ export function SubjectRadarChart({
     );
   }
 
+  const legendItems = [
+    { label: 'Accuracy %', color: palette.emerald },
+    { label: 'Score %', color: palette.blue },
+    { label: 'Attempt Rate %', color: palette.violet },
+  ];
+
   // Fallback for < 3 subjects so we never draw a degenerate 1- or 2-point radar polygon
   if (subjects.length < 3) {
     return (
-      <div style={{ height }}>
+      <div className="space-y-3">
+        <ChartLegendRow items={legendItems} />
+        <div style={{ height: Math.max(190, height - 28) }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={radarData}
+              layout="vertical"
+              barGap={5}
+              margin={{ left: 6, right: 16, top: 4, bottom: 0 }}
+            >
+              <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.6} horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[0, 100]}
+                unit="%"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11, fill: palette.axis }}
+              />
+              <YAxis
+                type="category"
+                dataKey="subject"
+                width={90}
+                axisLine={false}
+                tickLine={false}
+                tick={{ fontSize: 11, fill: palette.axis }}
+              />
+              <Tooltip
+                cursor={{ fill: palette.hoverCursor }}
+                content={({ active, payload }) => {
+                  if (!active || !payload?.length) return null;
+                  const d = payload[0].payload as (typeof radarData)[number];
+                  return (
+                    <ChartTooltipBox
+                      title={d.subject}
+                      rows={[
+                        { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.emerald },
+                        { label: 'Score %', value: `${d.scorePercent}%`, color: palette.blue },
+                        { label: 'Attempt Rate', value: `${d.attemptRate}%`, color: palette.violet },
+                      ]}
+                    />
+                  );
+                }}
+              />
+              <Bar
+                dataKey="accuracy"
+                name="Accuracy %"
+                fill={palette.emerald}
+                background={{ fill: palette.track, radius: 6 }}
+                radius={[0, 6, 6, 0]}
+                barSize={10}
+              />
+              <Bar
+                dataKey="scorePercent"
+                name="Score %"
+                fill={palette.blue}
+                background={{ fill: palette.track, radius: 6 }}
+                radius={[0, 6, 6, 0]}
+                barSize={10}
+              />
+              <Bar
+                dataKey="attemptRate"
+                name="Attempt Rate %"
+                fill={palette.violet}
+                background={{ fill: palette.track, radius: 6 }}
+                radius={[0, 6, 6, 0]}
+                barSize={10}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <ChartLegendRow items={legendItems} />
+      <div style={{ height: Math.max(210, height - 24) }}>
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={radarData} layout="vertical" barGap={4} margin={{ left: 10, right: 16 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} horizontal={false} />
-            <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: palette.axis }} />
-            <YAxis type="category" dataKey="subject" width={88} tick={{ fontSize: 11, fill: palette.axis }} />
+          <RadarChart data={radarData} outerRadius="74%">
+            <PolarGrid gridType="circle" stroke={palette.grid} strokeOpacity={0.85} />
+            <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: palette.axis, fontWeight: 500 }} />
+            <PolarRadiusAxis
+              angle={30}
+              domain={[0, 100]}
+              tick={{ fontSize: 10, fill: palette.axis }}
+              axisLine={false}
+            />
             <Tooltip
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null;
@@ -435,79 +662,42 @@ export function SubjectRadarChart({
                   <ChartTooltipBox
                     title={d.subject}
                     rows={[
-                      { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.green },
+                      { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.emerald },
                       { label: 'Score %', value: `${d.scorePercent}%`, color: palette.blue },
-                      { label: 'Attempt Rate', value: `${d.attemptRate}%`, color: palette.teal },
+                      { label: 'Attempt Rate', value: `${d.attemptRate}%`, color: palette.violet },
                     ]}
                   />
                 );
               }}
             />
-            <Legend wrapperStyle={{ fontSize: 11 }} />
-            <Bar dataKey="accuracy" name="Accuracy %" fill={palette.green} radius={[0, 3, 3, 0]} />
-            <Bar dataKey="scorePercent" name="Score %" fill={palette.blue} radius={[0, 3, 3, 0]} />
-            <Bar dataKey="attemptRate" name="Attempt Rate %" fill={palette.teal} radius={[0, 3, 3, 0]} />
-          </BarChart>
+            <Radar
+              name="Attempt Rate %"
+              dataKey="attemptRate"
+              stroke={palette.violet}
+              fill={palette.violet}
+              fillOpacity={0.12}
+              strokeWidth={1.75}
+            />
+            <Radar
+              name="Score %"
+              dataKey="scorePercent"
+              stroke={palette.blue}
+              fill={palette.blue}
+              fillOpacity={0.18}
+              strokeWidth={2}
+            />
+            <Radar
+              name="Accuracy %"
+              dataKey="accuracy"
+              stroke={palette.emerald}
+              fill={palette.emerald}
+              fillOpacity={0.22}
+              strokeWidth={2.2}
+              dot={{ r: 3, fill: palette.emerald, strokeWidth: 0 }}
+            />
+          </RadarChart>
         </ResponsiveContainer>
       </div>
-    );
-  }
-
-  return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <RadarChart data={radarData} outerRadius="72%">
-          <PolarGrid stroke={palette.grid} />
-          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: palette.axis }} />
-          <PolarRadiusAxis
-            angle={30}
-            domain={[0, 100]}
-            tick={{ fontSize: 10, fill: palette.axis }}
-            axisLine={false}
-          />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const d = payload[0].payload as (typeof radarData)[number];
-              return (
-                <ChartTooltipBox
-                  title={d.subject}
-                  rows={[
-                    { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.green },
-                    { label: 'Score %', value: `${d.scorePercent}%`, color: palette.blue },
-                    { label: 'Attempt Rate', value: `${d.attemptRate}%`, color: palette.teal },
-                  ]}
-                />
-              );
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Radar
-            name="Accuracy %"
-            dataKey="accuracy"
-            stroke={palette.green}
-            fill={palette.green}
-            fillOpacity={0.2}
-            strokeWidth={2}
-          />
-          <Radar
-            name="Score %"
-            dataKey="scorePercent"
-            stroke={palette.blue}
-            fill={palette.blue}
-            fillOpacity={0.18}
-            strokeWidth={2}
-          />
-          <Radar
-            name="Attempt Rate %"
-            dataKey="attemptRate"
-            stroke={palette.teal}
-            fill={palette.teal}
-            fillOpacity={0.1}
-            strokeWidth={1.5}
-          />
-        </RadarChart>
-      </ResponsiveContainer>
     </div>
   );
 }
@@ -536,41 +726,51 @@ export function MarksBreakdownChart({
   );
 
   return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} barGap={4}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
-          <XAxis dataKey="subject" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis tick={{ fontSize: 11, fill: palette.axis }} />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const d = payload[0].payload as (typeof data)[number];
-              return (
-                <ChartTooltipBox
-                  title={d.subject}
-                  rows={[
-                    { label: 'Positive Earned', value: `+${d.earned}`, color: palette.green },
-                    { label: 'Negative Lost', value: `-${d.lost}`, color: palette.red },
-                    { label: 'Missed Potential', value: `${d.leftOnTable}`, color: palette.slate },
-                    { label: 'Net Score', value: `${d.netScore} / ${d.maxScore}`, color: palette.blue },
-                  ]}
-                />
-              );
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar dataKey="earned" name="Positive (+)" fill={palette.green} radius={[3, 3, 0, 0]} />
-          <Bar dataKey="lost" name="Negative (-)" fill={palette.red} radius={[3, 3, 0, 0]} />
-          <Bar
-            dataKey="leftOnTable"
-            name="Unscored Potential"
-            fill={palette.slate}
-            fillOpacity={0.5}
-            radius={[3, 3, 0, 0]}
-          />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="space-y-3">
+      <ChartLegendRow
+        items={[
+          { label: 'Positive (+)', color: palette.emerald },
+          { label: 'Negative (-)', color: palette.rose },
+          { label: 'Unscored Potential', color: palette.slate },
+        ]}
+      />
+      <div style={{ height: Math.max(190, height - 26) }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} barGap={6} margin={{ top: 6, right: 6, left: -12, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.65} vertical={false} />
+            <XAxis dataKey="subject" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <Tooltip
+              cursor={{ fill: palette.hoverCursor }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload as (typeof data)[number];
+                return (
+                  <ChartTooltipBox
+                    title={d.subject}
+                    rows={[
+                      { label: 'Positive Earned', value: `+${d.earned}`, color: palette.emerald },
+                      { label: 'Negative Lost', value: `-${d.lost}`, color: palette.rose },
+                      { label: 'Missed Potential', value: `${d.leftOnTable}`, color: palette.slate },
+                      { label: 'Net Score', value: `${d.netScore} / ${d.maxScore}`, color: palette.blue },
+                    ]}
+                  />
+                );
+              }}
+            />
+            <Bar dataKey="earned" name="Positive (+)" fill={palette.emerald} radius={[6, 6, 0, 0]} maxBarSize={26} />
+            <Bar dataKey="lost" name="Negative (-)" fill={palette.rose} radius={[6, 6, 0, 0]} maxBarSize={26} />
+            <Bar
+              dataKey="leftOnTable"
+              name="Unscored Potential"
+              fill={palette.slate}
+              fillOpacity={0.45}
+              radius={[6, 6, 0, 0]}
+              maxBarSize={26}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
@@ -594,60 +794,74 @@ export function DifficultyComposedChart({
   }
 
   return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
-          <XAxis dataKey="difficulty" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis yAxisId="cnt" allowDecimals={false} tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis
-            yAxisId="acc"
-            orientation="right"
-            domain={[0, 100]}
-            unit="%"
-            tick={{ fontSize: 11, fill: palette.axis }}
-          />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const d = payload[0].payload as DifficultyPerformanceMetric;
-              return (
-                <ChartTooltipBox
-                  title={`${d.difficulty} Questions (${d.total})`}
-                  rows={[
-                    { label: 'Correct', value: String(d.correct), color: palette.green },
-                    { label: 'Incorrect', value: String(d.incorrect), color: palette.red },
-                    { label: 'Skipped', value: String(d.unanswered), color: palette.slate },
-                    { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.blue },
-                    { label: 'Avg Time / Q', value: formatSecondsShort(d.avgTimeSec) },
-                  ]}
-                />
-              );
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar yAxisId="cnt" dataKey="correct" name="Correct" stackId="a" fill={palette.green} />
-          <Bar yAxisId="cnt" dataKey="incorrect" name="Incorrect" stackId="a" fill={palette.red} />
-          <Bar
-            yAxisId="cnt"
-            dataKey="unanswered"
-            name="Skipped"
-            stackId="a"
-            fill={palette.slate}
-            fillOpacity={0.55}
-            radius={[3, 3, 0, 0]}
-          />
-          <Line
-            yAxisId="acc"
-            type="monotone"
-            dataKey="accuracy"
-            name="Accuracy %"
-            stroke={palette.blue}
-            strokeWidth={2.2}
-            dot={{ r: 4, fill: palette.blue }}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div className="space-y-3">
+      <ChartLegendRow
+        items={[
+          { label: 'Correct', color: palette.emerald },
+          { label: 'Incorrect', color: palette.rose },
+          { label: 'Skipped', color: palette.slate },
+          { label: 'Accuracy %', color: palette.blue },
+        ]}
+      />
+      <div style={{ height: Math.max(190, height - 26) }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ top: 8, right: 0, left: -16, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.65} vertical={false} />
+            <XAxis dataKey="difficulty" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <YAxis yAxisId="cnt" allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <YAxis
+              yAxisId="acc"
+              orientation="right"
+              domain={[0, 100]}
+              unit="%"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, fill: palette.axis }}
+            />
+            <Tooltip
+              cursor={{ fill: palette.hoverCursor }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const d = payload[0].payload as DifficultyPerformanceMetric;
+                return (
+                  <ChartTooltipBox
+                    title={`${d.difficulty} Questions (${d.total})`}
+                    rows={[
+                      { label: 'Correct', value: String(d.correct), color: palette.emerald },
+                      { label: 'Incorrect', value: String(d.incorrect), color: palette.rose },
+                      { label: 'Skipped', value: String(d.unanswered), color: palette.slate },
+                      { label: 'Accuracy', value: `${d.accuracy}%`, color: palette.blue },
+                      { label: 'Avg Time / Q', value: formatSecondsShort(d.avgTimeSec) },
+                    ]}
+                  />
+                );
+              }}
+            />
+            <Bar yAxisId="cnt" dataKey="correct" name="Correct" stackId="a" fill={palette.emerald} maxBarSize={30} />
+            <Bar yAxisId="cnt" dataKey="incorrect" name="Incorrect" stackId="a" fill={palette.rose} maxBarSize={30} />
+            <Bar
+              yAxisId="cnt"
+              dataKey="unanswered"
+              name="Skipped"
+              stackId="a"
+              fill={palette.slate}
+              fillOpacity={0.5}
+              radius={[6, 6, 0, 0]}
+              maxBarSize={30}
+            />
+            <Line
+              yAxisId="acc"
+              type="monotone"
+              dataKey="accuracy"
+              name="Accuracy %"
+              stroke={palette.blue}
+              strokeWidth={2.5}
+              dot={{ r: 4, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
@@ -672,47 +886,59 @@ export function TimeOutcomeBucketChart({
   }
 
   return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
-          <XAxis dataKey="bucket" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: palette.axis }} />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const b = payload[0].payload as TimeBucketMetric;
-              return (
-                <ChartTooltipBox
-                  title={`Time Bucket: ${b.bucket}`}
-                  rows={[
-                    { label: 'Correct', value: String(b.correct), color: palette.green },
-                    { label: 'Incorrect', value: String(b.incorrect), color: palette.red },
-                    { label: 'Skipped', value: String(b.unanswered), color: palette.slate },
-                    { label: 'Total Qs', value: String(b.total) },
-                  ]}
-                />
-              );
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar dataKey="correct" name="Correct" stackId="t" fill={palette.green} />
-          <Bar dataKey="incorrect" name="Incorrect" stackId="t" fill={palette.red} />
-          <Bar
-            dataKey="unanswered"
-            name="Skipped"
-            stackId="t"
-            fill={palette.slate}
-            fillOpacity={0.55}
-            radius={[3, 3, 0, 0]}
-          />
-        </BarChart>
-      </ResponsiveContainer>
+    <div className="space-y-3">
+      <ChartLegendRow
+        items={[
+          { label: 'Correct', color: palette.emerald },
+          { label: 'Incorrect', color: palette.rose },
+          { label: 'Skipped', color: palette.slate },
+        ]}
+      />
+      <div style={{ height: Math.max(190, height - 26) }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} margin={{ top: 8, right: 6, left: -16, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.65} vertical={false} />
+            <XAxis dataKey="bucket" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: palette.axis }} />
+            <Tooltip
+              cursor={{ fill: palette.hoverCursor }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const b = payload[0].payload as TimeBucketMetric;
+                const attempted = b.correct + b.incorrect;
+                const acc = attempted > 0 ? Math.round((b.correct / attempted) * 100) : 0;
+                return (
+                  <ChartTooltipBox
+                    title={`Time Bucket: ${b.bucket}`}
+                    rows={[
+                      { label: 'Correct', value: String(b.correct), color: palette.emerald },
+                      { label: 'Incorrect', value: String(b.incorrect), color: palette.rose },
+                      { label: 'Skipped', value: String(b.unanswered), color: palette.slate },
+                      { label: 'Accuracy', value: attempted > 0 ? `${acc}%` : '—', color: palette.blue },
+                    ]}
+                  />
+                );
+              }}
+            />
+            <Bar dataKey="correct" name="Correct" stackId="t" fill={palette.emerald} maxBarSize={28} />
+            <Bar dataKey="incorrect" name="Incorrect" stackId="t" fill={palette.rose} maxBarSize={28} />
+            <Bar
+              dataKey="unanswered"
+              name="Skipped"
+              stackId="t"
+              fill={palette.slate}
+              fillOpacity={0.5}
+              radius={[6, 6, 0, 0]}
+              maxBarSize={28}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }
 
-/* ---------------- 8. SUBJECT TIME SHARE (HORIZONTAL BAR) ---------------- */
+/* ---------------- 8. SUBJECT TIME SHARE (MODERN CAPSULE BAR) ---------------- */
 export function SubjectTimeShareChart({
   subjects,
   height = 220,
@@ -734,22 +960,48 @@ export function SubjectTimeShareChart({
     [subjects]
   );
 
+  const totalSec = subjects.reduce((sum, s) => sum + s.totalTimeSec, 0);
+
+  if (data.length === 0) {
+    return (
+      <div className="h-[200px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
+        No subject timing recorded yet.
+      </div>
+    );
+  }
+
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ left: 8, right: 18 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} horizontal={false} />
-          <XAxis type="number" unit="m" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis type="category" dataKey="subject" width={88} tick={{ fontSize: 11, fill: palette.axis }} />
+        <BarChart data={data} layout="vertical" margin={{ left: 6, right: 16, top: 4, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.55} horizontal={false} />
+          <XAxis
+            type="number"
+            unit="m"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: palette.axis }}
+          />
+          <YAxis
+            type="category"
+            dataKey="subject"
+            width={92}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: palette.axis, fontWeight: 500 }}
+          />
           <Tooltip
+            cursor={{ fill: palette.hoverCursor }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const d = payload[0].payload as (typeof data)[number];
+              const share = totalSec > 0 ? Math.round((d.totalTimeSec / totalSec) * 100) : 0;
               return (
                 <ChartTooltipBox
                   title={d.subject}
                   rows={[
                     { label: 'Total Time', value: formatSecondsShort(d.totalTimeSec), color: palette.teal },
+                    { label: 'Time Share', value: `${share}%` },
                     { label: 'Avg / Question', value: formatSecondsShort(d.avgTimeSec) },
                     { label: 'Questions', value: String(d.totalQuestions) },
                   ]}
@@ -757,7 +1009,14 @@ export function SubjectTimeShareChart({
               );
             }}
           />
-          <Bar dataKey="minutes" name="Minutes Spent" fill={palette.teal} radius={[0, 4, 4, 0]} barSize={22} />
+          <Bar
+            dataKey="minutes"
+            name="Minutes Spent"
+            fill={palette.teal}
+            background={{ fill: palette.track, radius: 8 }}
+            radius={[8, 8, 8, 8]}
+            barSize={16}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -777,11 +1036,26 @@ export function QuestionTypeBarChart({
   return (
     <div style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" barGap={4} margin={{ left: 10, right: 18 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} horizontal={false} />
-          <XAxis type="number" domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis type="category" dataKey="label" width={92} tick={{ fontSize: 11, fill: palette.axis }} />
+        <BarChart data={data} layout="vertical" margin={{ left: 6, right: 16, top: 4, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.55} horizontal={false} />
+          <XAxis
+            type="number"
+            domain={[0, 100]}
+            unit="%"
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: palette.axis }}
+          />
+          <YAxis
+            type="category"
+            dataKey="label"
+            width={94}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fontSize: 11, fill: palette.axis, fontWeight: 500 }}
+          />
           <Tooltip
+            cursor={{ fill: palette.hoverCursor }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
               const q = payload[0].payload as QuestionTypePerformanceMetric;
@@ -789,7 +1063,7 @@ export function QuestionTypeBarChart({
                 <ChartTooltipBox
                   title={`${q.label} (${q.total} Qs)`}
                   rows={[
-                    { label: 'Accuracy', value: `${q.accuracy}%`, color: palette.green },
+                    { label: 'Accuracy', value: `${q.accuracy}%`, color: palette.violet },
                     { label: 'Correct / Wrong', value: `${q.correct} / ${q.incorrect}` },
                     { label: 'Score', value: `${q.score} / ${q.maxScore}`, color: palette.blue },
                     { label: 'Avg Time / Q', value: formatSecondsShort(q.avgTimeSec) },
@@ -798,7 +1072,14 @@ export function QuestionTypeBarChart({
               );
             }}
           />
-          <Bar dataKey="accuracy" name="Accuracy %" fill={palette.blue} radius={[0, 4, 4, 0]} barSize={22} />
+          <Bar
+            dataKey="accuracy"
+            name="Accuracy %"
+            fill={palette.violet}
+            background={{ fill: palette.track, radius: 8 }}
+            radius={[8, 8, 8, 8]}
+            barSize={16}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -809,7 +1090,7 @@ export function QuestionTypeBarChart({
 export function ChapterQuadrantScatterChart({
   chapters,
   avgTimeBenchmarkSec,
-  height = 270,
+  height = 280,
 }: {
   chapters: ChapterPerformanceMetric[];
   avgTimeBenchmarkSec: number;
@@ -830,18 +1111,43 @@ export function ChapterQuadrantScatterChart({
   }
 
   const benchmarkX = Math.max(30, avgTimeBenchmarkSec || 90);
+  const maxChapterTime = Math.max(
+    benchmarkX * 1.6,
+    ...attemptedChapters.map((c) => c.avgTimeSec)
+  );
+  const xDomainMax = Math.ceil(maxChapterTime / 20) * 20;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ScatterChart margin={{ top: 12, right: 16, bottom: 10, left: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} />
+          <ScatterChart margin={{ top: 14, right: 18, bottom: 8, left: -12 }}>
+            <CartesianGrid strokeDasharray="3 4" stroke={palette.grid} strokeOpacity={0.55} />
+            {/* Subtle shaded target quadrant (Fast & Strong) and priority quadrant (Slow & Weak) */}
+            <ReferenceArea
+              x1={0}
+              x2={benchmarkX}
+              y1={75}
+              y2={100}
+              fill={palette.zoneGreen}
+              strokeOpacity={0}
+            />
+            <ReferenceArea
+              x1={benchmarkX}
+              x2={xDomainMax}
+              y1={0}
+              y2={45}
+              fill={palette.zoneRose}
+              strokeOpacity={0}
+            />
             <XAxis
               type="number"
               dataKey="avgTimeSec"
               name="Avg Time"
               unit="s"
+              domain={[0, xDomainMax]}
+              axisLine={false}
+              tickLine={false}
               tick={{ fontSize: 11, fill: palette.axis }}
             />
             <YAxis
@@ -850,20 +1156,36 @@ export function ChapterQuadrantScatterChart({
               name="Accuracy"
               unit="%"
               domain={[0, 100]}
+              axisLine={false}
+              tickLine={false}
               tick={{ fontSize: 11, fill: palette.axis }}
             />
-            <ZAxis type="number" dataKey="attempted" range={[55, 220]} name="Attempted" />
+            <ZAxis type="number" dataKey="attempted" range={[65, 260]} name="Attempted" />
             <ReferenceLine
               y={75}
-              stroke={palette.green}
+              stroke={palette.emerald}
               strokeDasharray="4 4"
-              label={{ value: '75% Strong', position: 'insideTopRight', fill: palette.green, fontSize: 10 }}
+              strokeOpacity={0.7}
+              label={{
+                value: '75% Strong',
+                position: 'insideTopRight',
+                fill: palette.emerald,
+                fontSize: 10,
+                fontWeight: 600,
+              }}
             />
             <ReferenceLine
               x={benchmarkX}
               stroke={palette.amber}
               strokeDasharray="4 4"
-              label={{ value: `Avg ${benchmarkX}s`, position: 'insideTopLeft', fill: palette.amber, fontSize: 10 }}
+              strokeOpacity={0.7}
+              label={{
+                value: `Avg ${benchmarkX}s`,
+                position: 'insideTopLeft',
+                fill: palette.amber,
+                fontSize: 10,
+                fontWeight: 600,
+              }}
             />
             <Tooltip
               cursor={{ strokeDasharray: '3 3', stroke: palette.axis }}
@@ -884,45 +1206,42 @@ export function ChapterQuadrantScatterChart({
               }}
             />
             <Scatter name="Chapters" data={attemptedChapters}>
-              {attemptedChapters.map((ch) => (
-                <Cell
-                  key={ch.key}
-                  fill={
-                    ch.status === 'Strong'
-                      ? palette.green
-                      : ch.status === 'Developing'
-                      ? palette.amber
-                      : palette.red
-                  }
-                  fillOpacity={0.85}
-                />
-              ))}
+              {attemptedChapters.map((ch) => {
+                const fill =
+                  ch.status === 'Strong'
+                    ? palette.emerald
+                    : ch.status === 'Developing'
+                    ? palette.amber
+                    : palette.rose;
+                return (
+                  <Cell
+                    key={ch.key}
+                    fill={fill}
+                    fillOpacity={0.82}
+                    stroke={palette.isDark ? '#1A1A1A' : '#FFFFFF'}
+                    strokeWidth={1.5}
+                  />
+                );
+              })}
             </Scatter>
           </ScatterChart>
         </ResponsiveContainer>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#616161] dark:text-[#ADADAD]">
-        <span>Top-left = Fast &amp; Strong · Bottom-right = Slow &amp; Needs Revision</span>
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.green }} />
-            Strong
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.amber }} />
-            Developing
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: palette.red }} />
-            Weak
-          </span>
-        </div>
+        <span>Top-left shaded = Fast &amp; Strong · Bottom-right shaded = Slow &amp; Priority Revision</span>
+        <ChartLegendRow
+          items={[
+            { label: 'Strong', color: palette.emerald },
+            { label: 'Developing', color: palette.amber },
+            { label: 'Weak', color: palette.rose },
+          ]}
+        />
       </div>
     </div>
   );
 }
 
-/* ---------------- 11. DASHBOARD ATTEMPT TRAJECTORY (COMPOSED: NEG BARS + SCORE/ACC LINES) ---------------- */
+/* ---------------- 11. DASHBOARD ATTEMPT TRAJECTORY (MODERN GRADIENT AREA + TOGGLEABLE SERIES) ---------------- */
 export function ScoreProgressComposedChart({
   data,
   height = 264,
@@ -931,73 +1250,184 @@ export function ScoreProgressComposedChart({
   height?: number;
 }) {
   const palette = useChartPalette();
+  const [showScore, setShowScore] = useState(true);
+  const [showAccuracy, setShowAccuracy] = useState(true);
+  const [showPenalty, setShowPenalty] = useState(true);
+
+  if (data.length === 0) {
+    return (
+      <div className="h-[240px] flex items-center justify-center text-xs text-[#616161] dark:text-[#ADADAD]">
+        Complete tests to view your score trajectory.
+      </div>
+    );
+  }
 
   return (
-    <div style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke={palette.grid} vertical={false} />
-          <XAxis dataKey="shortDate" tick={{ fontSize: 11, fill: palette.axis }} />
-          <YAxis
-            yAxisId="pct"
-            domain={[0, 100]}
-            unit="%"
-            tick={{ fontSize: 11, fill: palette.axis }}
-          />
-          <YAxis
-            yAxisId="neg"
-            orientation="right"
-            allowDecimals={false}
-            tick={{ fontSize: 11, fill: palette.axis }}
-          />
-          <Tooltip
-            content={({ active, payload }) => {
-              if (!active || !payload?.length) return null;
-              const pt = payload[0].payload as AttemptProgressPoint;
-              return (
-                <ChartTooltipBox
-                  title={pt.testTitle}
-                  subtitle={`${pt.shortDate} · ${pt.examName}`}
-                  rows={[
-                    { label: 'Score %', value: `${pt.scorePercent}% (${pt.score}/${pt.maxScore})`, color: palette.blue },
-                    { label: 'Accuracy %', value: `${pt.accuracy}%`, color: palette.green },
-                    { label: 'Neg. Marks Lost', value: `-${pt.negativeMarksLost}`, color: palette.red },
-                    { label: 'Avg Time / Q', value: formatSecondsShort(pt.avgTimePerQuestion) },
-                  ]}
-                />
-              );
-            }}
-          />
-          <Legend wrapperStyle={{ fontSize: 11 }} />
-          <Bar
-            yAxisId="neg"
-            dataKey="negativeMarksLost"
-            name="Neg. Marks Lost"
-            fill={palette.red}
-            fillOpacity={0.35}
-            barSize={18}
-            radius={[3, 3, 0, 0]}
-          />
-          <Line
-            yAxisId="pct"
-            type="monotone"
-            dataKey="scorePercent"
-            name="Score %"
-            stroke={palette.blue}
-            strokeWidth={2.2}
-            dot={{ r: 3.5 }}
-          />
-          <Line
-            yAxisId="pct"
-            type="monotone"
-            dataKey="accuracy"
-            name="Accuracy %"
-            stroke={palette.green}
-            strokeWidth={2}
-            dot={{ r: 3.5 }}
-          />
-        </ComposedChart>
-      </ResponsiveContainer>
+    <div className="space-y-3">
+      {/* Interactive series filter toggles */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex flex-wrap items-center gap-1 p-0.5 rounded-lg bg-[#F3F4F6] dark:bg-[#1B1B1B]">
+          {[
+            {
+              key: 'score',
+              label: 'Score %',
+              color: palette.blue,
+              active: showScore,
+              toggle: () => setShowScore((v) => !v || (!showAccuracy && !showPenalty)),
+            },
+            {
+              key: 'acc',
+              label: 'Accuracy %',
+              color: palette.emerald,
+              active: showAccuracy,
+              toggle: () => setShowAccuracy((v) => !v || (!showScore && !showPenalty)),
+            },
+            {
+              key: 'neg',
+              label: 'Neg. Marks',
+              color: palette.rose,
+              active: showPenalty,
+              toggle: () => setShowPenalty((v) => !v || (!showScore && !showAccuracy)),
+            },
+          ].map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              onClick={s.toggle}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                s.active
+                  ? 'bg-white dark:bg-[#2E2E2E] text-[#1A1A1A] dark:text-white shadow-xs'
+                  : 'text-[#6B7280] dark:text-[#A3A3A3] opacity-65 hover:opacity-100'
+              }`}
+            >
+              <span
+                className="w-2 h-2 rounded-full shrink-0"
+                style={{ backgroundColor: s.color }}
+              />
+              <span>{s.label}</span>
+            </button>
+          ))}
+        </div>
+        <span className="text-[11px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+          {data.length} test{data.length === 1 ? '' : 's'}
+        </span>
+      </div>
+
+      <div style={{ height: Math.max(210, height - 34) }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={data} margin={{ top: 10, right: 0, left: -14, bottom: 0 }}>
+            <defs>
+              <linearGradient id="modernScoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={palette.blue} stopOpacity={0.26} />
+                <stop offset="95%" stopColor={palette.blue} stopOpacity={0.01} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid
+              strokeDasharray="3 4"
+              stroke={palette.grid}
+              strokeOpacity={0.65}
+              vertical={false}
+            />
+            <XAxis
+              dataKey="shortDate"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, fill: palette.axis }}
+            />
+            <YAxis
+              yAxisId="pct"
+              domain={[0, 100]}
+              unit="%"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fontSize: 11, fill: palette.axis }}
+            />
+            <YAxis
+              yAxisId="neg"
+              orientation="right"
+              allowDecimals={false}
+              axisLine={false}
+              tickLine={false}
+              hide={!showPenalty}
+              tick={{ fontSize: 11, fill: palette.axis }}
+            />
+            <ReferenceLine
+              yAxisId="pct"
+              y={75}
+              stroke={palette.emerald}
+              strokeDasharray="4 4"
+              strokeOpacity={0.45}
+            />
+            <Tooltip
+              cursor={{ fill: palette.hoverCursor }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const pt = payload[0].payload as AttemptProgressPoint;
+                return (
+                  <ChartTooltipBox
+                    title={pt.testTitle}
+                    subtitle={`${pt.shortDate} · ${pt.examName}`}
+                    rows={[
+                      {
+                        label: 'Score %',
+                        value: `${pt.scorePercent}% (${pt.score}/${pt.maxScore})`,
+                        color: palette.blue,
+                      },
+                      { label: 'Accuracy %', value: `${pt.accuracy}%`, color: palette.emerald },
+                      {
+                        label: 'Neg. Marks Lost',
+                        value: `-${pt.negativeMarksLost}`,
+                        color: palette.rose,
+                      },
+                      {
+                        label: 'Avg Time / Q',
+                        value: formatSecondsShort(pt.avgTimePerQuestion),
+                      },
+                    ]}
+                  />
+                );
+              }}
+            />
+            {showPenalty && (
+              <Bar
+                yAxisId="neg"
+                dataKey="negativeMarksLost"
+                name="Neg. Marks Lost"
+                fill={palette.rose}
+                fillOpacity={0.28}
+                maxBarSize={20}
+                radius={[6, 6, 0, 0]}
+              />
+            )}
+            {showScore && (
+              <Area
+                yAxisId="pct"
+                type="monotone"
+                dataKey="scorePercent"
+                name="Score %"
+                stroke={palette.blue}
+                strokeWidth={2.5}
+                fill="url(#modernScoreAreaGrad)"
+                dot={{ r: 3.5, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+                activeDot={{ r: 6, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+              />
+            )}
+            {showAccuracy && (
+              <Line
+                yAxisId="pct"
+                type="monotone"
+                dataKey="accuracy"
+                name="Accuracy %"
+                stroke={palette.emerald}
+                strokeWidth={2.2}
+                strokeDasharray="0"
+                dot={{ r: 3.5, fill: palette.emerald, stroke: '#FFFFFF', strokeWidth: 1.5 }}
+                activeDot={{ r: 5.5, fill: palette.emerald, stroke: '#FFFFFF', strokeWidth: 2 }}
+              />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Lock, RotateCcw, Timer, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import {
@@ -33,6 +33,7 @@ export function PracticePage({
   initialTopic,
 }: PracticePageProps) {
   const {
+    profile,
     exams,
     tests,
     questions,
@@ -43,7 +44,12 @@ export function PracticePage({
     openQuizBuilder,
   } = useApp();
 
-  const [selectedExamId, setSelectedExamId] = useState<string>(initialExamId || 'all');
+  const resolvedTargetExam =
+    profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)
+      ? profile.targetExamId
+      : 'all';
+  const [selectedExamId, setSelectedExamId] = useState<string>(initialExamId || resolvedTargetExam);
+  const lastTargetRef = useRef<string>(resolvedTargetExam);
   const [selectedSubject, setSelectedSubject] = useState<string>(initialSubject || 'All');
   const [selectedChapter, setSelectedChapter] = useState<string>(initialChapter || 'All');
   const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic || 'All');
@@ -64,6 +70,19 @@ export function PracticePage({
     if (initialTopic) setSelectedTopic(initialTopic);
     setVisibleCount(PAGE_SIZE);
   }, [initialExamId, initialSubject, initialChapter, initialTopic]);
+
+  // Default to target exam on profile load/change when not deep-linked
+  useEffect(() => {
+    if (initialExamId) return;
+    if (lastTargetRef.current !== resolvedTargetExam) {
+      lastTargetRef.current = resolvedTargetExam;
+      setSelectedExamId(resolvedTargetExam);
+      if (!initialSubject) setSelectedSubject('All');
+      if (!initialChapter) setSelectedChapter('All');
+      if (!initialTopic) setSelectedTopic('All');
+      setVisibleCount(PAGE_SIZE);
+    }
+  }, [initialExamId, initialSubject, initialChapter, initialTopic, resolvedTargetExam]);
 
   const enrichedQuestions = useMemo(() => {
     return questions.map((q) => ({

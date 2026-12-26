@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -138,6 +138,8 @@ function formatShortDate(quiz: CustomQuiz): string {
 export function QuizzesPage() {
   const {
     user,
+    profile,
+    exams,
     theme,
     requireAuth,
     signInWithGoogle,
@@ -151,25 +153,57 @@ export function QuizzesPage() {
     showToast,
   } = useApp();
 
+  const resolvedTargetExam =
+    profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)
+      ? profile.targetExamId
+      : 'all';
+  const [examFilter, setExamFilter] = useState<string>(resolvedTargetExam);
+  const lastTargetRef = useRef<string>(resolvedTargetExam);
   const [statusFilter, setStatusFilter] = useState<'all' | 'in_progress' | 'completed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [launchingPresetId, setLaunchingPresetId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (lastTargetRef.current !== resolvedTargetExam) {
+      lastTargetRef.current = resolvedTargetExam;
+      setExamFilter(resolvedTargetExam);
+    }
+  }, [resolvedTargetExam]);
 
   const isDark = theme === 'dark';
   const gridStroke = isDark ? '#333333' : '#E5E5E5';
   const axisFill = isDark ? '#ADADAD' : '#616161';
 
+  const scopedQuizzes = useMemo(
+    () =>
+      examFilter === 'all'
+        ? customQuizzes
+        : customQuizzes.filter((q) => q.examId === examFilter),
+    [customQuizzes, examFilter]
+  );
+
+  const visiblePresets = useMemo(
+    () =>
+      QUIZ_PRESETS.filter(
+        (preset) =>
+          preset.id !== 'bitsat-lr-sprint' ||
+          examFilter === 'all' ||
+          examFilter === 'bitsat'
+      ),
+    [examFilter]
+  );
+
   const completedQuizzes = useMemo(
     () =>
-      customQuizzes
+      scopedQuizzes
         .filter((q) => q.status === 'completed')
         .sort((a, b) => getQuizTimestampMs(a) - getQuizTimestampMs(b)),
-    [customQuizzes]
+    [scopedQuizzes]
   );
 
   const inProgressQuizzes = useMemo(
-    () => customQuizzes.filter((q) => q.status === 'in_progress'),
-    [customQuizzes]
+    () => scopedQuizzes.filter((q) => q.status === 'in_progress'),
+    [scopedQuizzes]
   );
 
   const summary = useMemo(() => {
@@ -187,7 +221,7 @@ export function QuizzesPage() {
         ? Math.round(Math.max(...completedQuizzes.map((q) => q.accuracy)))
         : 0;
     return {
-      totalQuizzes: customQuizzes.length,
+      totalQuizzes: scopedQuizzes.length,
       completedCount: completedQuizzes.length,
       inProgressCount: inProgressQuizzes.length,
       totalQuestions,
@@ -195,7 +229,7 @@ export function QuizzesPage() {
       avgAccuracy,
       bestAccuracy,
     };
-  }, [completedQuizzes, customQuizzes.length, inProgressQuizzes.length]);
+  }, [completedQuizzes, scopedQuizzes.length, inProgressQuizzes.length]);
 
   const quizTrendData = useMemo(
     () =>
@@ -237,7 +271,7 @@ export function QuizzesPage() {
 
   const filteredQuizzes = useMemo(() => {
     const qLower = searchQuery.trim().toLowerCase();
-    return customQuizzes.filter((item) => {
+    return scopedQuizzes.filter((item) => {
       if (statusFilter !== 'all' && item.status !== statusFilter) return false;
       if (!qLower) return true;
       return (
@@ -246,7 +280,7 @@ export function QuizzesPage() {
         item.chapter.toLowerCase().includes(qLower)
       );
     });
-  }, [customQuizzes, searchQuery, statusFilter]);
+  }, [scopedQuizzes, searchQuery, statusFilter]);
 
   const handleLaunchPreset = async (preset: QuizPreset) => {
     if (!requireAuth('start and save a timed quiz to your account')) return;
@@ -255,6 +289,7 @@ export function QuizzesPage() {
       const basePool = questions.filter((q) => {
         if (!q.isPublished) return false;
         if (!hasQuestionAccess(q)) return false;
+        if (examFilter !== 'all' && q.examId !== examFilter) return false;
         if (preset.subject !== 'All' && q.subject !== preset.subject) return false;
         if (preset.difficulty !== 'All' && q.difficulty !== preset.difficulty) return false;
         return true;
@@ -262,6 +297,7 @@ export function QuizzesPage() {
 
       if (basePool.length < Math.min(3, preset.questionCount)) {
         openQuizBuilder({
+          examId: examFilter === 'all' ? undefined : examFilter,
           subject: preset.subject === 'All' ? undefined : preset.subject,
         });
         showToast(
@@ -276,7 +312,7 @@ export function QuizzesPage() {
 
       const created = await createCustomQuiz({
         title: preset.title,
-        examId: 'all',
+        examId: examFilter,
         subject: preset.subject,
         chapter: 'All',
         topic: 'All',
@@ -307,14 +343,33 @@ export function QuizzesPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => openQuizBuilder()}
-          className="fluent-btn-primary inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Build Custom Quiz</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {exams.length > 0 && (
+            <select
+              value={examFilter}
+              onChange={(e) => setExamFilter(e.target.value)}
+              aria-label="Filter quizzes by exam"
+              className="fluent-input h-10 px-3 text-xs font-medium cursor-pointer"
+            >
+              <option value="all">All Exams</option>
+              {exams.map((exam) => (
+                <option key={exam.id} value={exam.id}>
+                  {exam.shortName}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            onClick={() =>
+              openQuizBuilder({ examId: examFilter === 'all' ? undefined : examFilter })
+            }
+            className="fluent-btn-primary inline-flex items-center justify-center gap-2 h-10 px-4 text-xs sm:text-sm whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Build Custom Quiz</span>
+          </button>
+        </div>
       </header>
 
       {/* Sign-In Notice for Guests */}
@@ -498,7 +553,9 @@ export function QuizzesPage() {
           </div>
           <button
             type="button"
-            onClick={() => openQuizBuilder()}
+            onClick={() =>
+              openQuizBuilder({ examId: examFilter === 'all' ? undefined : examFilter })
+            }
             className="text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
           >
             Choose specific chapter →
@@ -506,7 +563,7 @@ export function QuizzesPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {QUIZ_PRESETS.map((preset) => {
+          {visiblePresets.map((preset) => {
             const busy = launchingPresetId === preset.id;
             return (
               <article
@@ -613,7 +670,9 @@ export function QuizzesPage() {
                   : 'No quizzes match your current filter'}
               </p>
               <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                Launch a Quick-Start Sprint above or customize your own chapter drill.
+                {customQuizzes.length > 0 && examFilter !== 'all' && scopedQuizzes.length === 0
+                  ? 'Try switching the exam filter to All Exams or launch a sprint above.'
+                  : 'Launch a Quick-Start Sprint above or customize your own chapter drill.'}
               </p>
             </div>
           ) : (

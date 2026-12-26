@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -50,7 +50,9 @@ import {
 import {
   ChapterQuadrantScatterChart,
   DifficultyComposedChart,
+  MarksBreakdownChart,
   MasteryDistributionDonut,
+  MiniTrendSparkline,
   QuestionTypeBarChart,
   ResponseSplitDonut,
   ScoreProgressComposedChart,
@@ -166,8 +168,29 @@ export function StudentDashboardPage({
   const [historyQuery, setHistoryQuery] = useState('');
   const [historyStatus, setHistoryStatus] = useState<'all' | 'completed' | 'in_progress'>('all');
   const [historyExam, setHistoryExam] = useState<string>('all');
+  const resolvedTargetExam =
+    profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)
+      ? profile.targetExamId
+      : 'all';
+  const [perfExamFilter, setPerfExamFilter] = useState<string>(
+    mode === 'performance' ? resolvedTargetExam : 'all'
+  );
+  const lastTargetRef = useRef<string>(resolvedTargetExam);
   const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
   const [chapterStatusFilter, setChapterStatusFilter] = useState<'All' | ChapterMasteryStatus>('All');
+  const [chapterSearch, setChapterSearch] = useState<string>('');
+  const [analysisSection, setAnalysisSection] = useState<
+    'all' | 'accuracy' | 'pacing' | 'chapters'
+  >('all');
+
+  useEffect(() => {
+    if (mode !== 'performance') return;
+    if (lastTargetRef.current !== resolvedTargetExam) {
+      lastTargetRef.current = resolvedTargetExam;
+      setPerfExamFilter(resolvedTargetExam);
+      setChapterSubjectFilter('All');
+    }
+  }, [mode, resolvedTargetExam]);
 
   useEffect(() => {
     setTab(normalizeTabForMode(initialTab ?? defaultTab));
@@ -209,25 +232,48 @@ export function StudentDashboardPage({
     [exams, targetExamId]
   );
 
+  const activeExamFilter = mode === 'performance' ? perfExamFilter : historyExam;
+  const scopedExamId = activeExamFilter !== 'all' ? activeExamFilter : targetExamId;
+  const activeExamLabel = useMemo(() => {
+    if (activeExamFilter === 'all') return 'All Exams';
+    return exams.find((e) => e.id === activeExamFilter)?.shortName || activeExamFilter;
+  }, [activeExamFilter, exams]);
+
+  const scopedAttempts = useMemo(
+    () =>
+      mode === 'performance' && perfExamFilter !== 'all'
+        ? attempts.filter((a) => a.examId === perfExamFilter)
+        : attempts,
+    [attempts, mode, perfExamFilter]
+  );
+
+  const scopedQuizzes = useMemo(
+    () =>
+      mode === 'performance' && perfExamFilter !== 'all'
+        ? customQuizzes.filter((q) => q.examId === perfExamFilter)
+        : customQuizzes,
+    [customQuizzes, mode, perfExamFilter]
+  );
+
   const ongoingAttempts = useMemo(
-    () => attempts.filter((a) => a.status === 'in_progress'),
-    [attempts]
+    () => scopedAttempts.filter((a) => a.status === 'in_progress'),
+    [scopedAttempts]
   );
 
   const completedAttempts = useMemo(
-    () => attempts.filter((a) => a.status === 'completed'),
-    [attempts]
+    () => scopedAttempts.filter((a) => a.status === 'completed'),
+    [scopedAttempts]
   );
 
   const completedQuizzes = useMemo(
-    () => customQuizzes.filter((q) => q.status === 'completed'),
-    [customQuizzes]
+    () => scopedQuizzes.filter((q) => q.status === 'completed'),
+    [scopedQuizzes]
   );
 
-  // Unified performance engine across all completed attempts
+  // Unified performance engine scoped to the active exam filter on Performance page
   const analytics = useMemo(
-    () => analyzeOverallPerformance(attempts, tests, questions, exams),
-    [attempts, tests, questions, exams]
+    () => analyzeOverallPerformance(scopedAttempts, tests, questions, exams),
+    [scopedAttempts, tests, questions, exams]
   );
 
   const mistakes = useMemo(
@@ -241,33 +287,54 @@ export function StudentDashboardPage({
     return [...attempted].sort((a, b) => a.accuracy - b.accuracy)[0];
   }, [analytics.subjectPerformance]);
 
+  const strongestSubject = useMemo(() => {
+    const attempted = analytics.subjectPerformance.filter((s) => s.attempted > 0);
+    if (attempted.length < 2) return null;
+    return [...attempted].sort((a, b) => b.accuracy - a.accuracy)[0];
+  }, [analytics.subjectPerformance]);
+
+  const priorityChapter = useMemo(() => {
+    if (analytics.weakChapters.length > 0) {
+      return [...analytics.weakChapters].sort((a, b) => a.accuracy - b.accuracy)[0];
+    }
+    if (analytics.developingChapters.length > 0) {
+      return [...analytics.developingChapters].sort((a, b) => a.accuracy - b.accuracy)[0];
+    }
+    return null;
+  }, [analytics.weakChapters, analytics.developingChapters]);
+
   const recommendedTests = useMemo(() => {
     const completedIds = new Set(completedAttempts.map((a) => a.testId));
-    const examTests = tests.filter((t) => t.examId === targetExamId);
+    const examTests = tests.filter((t) => t.examId === scopedExamId);
     const unattempted = examTests.filter((t) => !completedIds.has(t.id));
     const pool = unattempted.length > 0 ? unattempted : examTests;
     return pool.slice(0, 4);
-  }, [tests, targetExamId, completedAttempts]);
+  }, [tests, scopedExamId, completedAttempts]);
 
   const nextActionTest = recommendedTests[0] || tests[0];
 
   const filteredHistory = useMemo(() => {
     const q = historyQuery.trim().toLowerCase();
-    return attempts.filter((att) => {
+    return scopedAttempts.filter((att) => {
       if (historyStatus !== 'all' && att.status !== historyStatus) return false;
-      if (historyExam !== 'all' && att.examId !== historyExam) return false;
+      if (mode !== 'performance' && historyExam !== 'all' && att.examId !== historyExam) return false;
       if (q && !att.testTitle.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [attempts, historyQuery, historyStatus, historyExam]);
+  }, [scopedAttempts, historyQuery, historyStatus, historyExam, mode]);
 
   const filteredChapters = useMemo(() => {
+    const q = chapterSearch.trim().toLowerCase();
     return analytics.allChapters.filter((ch) => {
       if (chapterSubjectFilter !== 'All' && ch.subject !== chapterSubjectFilter) return false;
       if (chapterStatusFilter !== 'All' && ch.status !== chapterStatusFilter) return false;
+      if (q) {
+        const hay = `${ch.chapter} ${ch.subject} ${ch.syllabusUnit}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
-  }, [analytics.allChapters, chapterSubjectFilter, chapterStatusFilter]);
+  }, [analytics.allChapters, chapterSubjectFilter, chapterStatusFilter, chapterSearch]);
 
   const chapterSubjects = useMemo(() => {
     return ['All', ...Array.from(new Set(analytics.allChapters.map((c) => c.subject)))];
@@ -292,7 +359,12 @@ export function StudentDashboardPage({
       count: mistakes.length > 0 ? mistakes.length : undefined,
       icon: BookOpen,
     },
-    { id: 'history', label: 'Attempt History', count: attempts.length + customQuizzes.length, icon: Clock },
+    {
+      id: 'history',
+      label: 'Attempt History',
+      count: scopedAttempts.length + scopedQuizzes.length,
+      icon: Clock,
+    },
     { id: 'saved', label: 'Saved Tests', count: savedTests.length, icon: Bookmark },
   ];
 
@@ -337,16 +409,34 @@ export function StudentDashboardPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          {user && exams.length > 0 && (
+          {mode === 'performance' && exams.length > 0 ? (
+            <select
+              id="perf-exam-filter-select"
+              value={perfExamFilter}
+              onChange={(e) => {
+                setPerfExamFilter(e.target.value);
+                setChapterSubjectFilter('All');
+              }}
+              aria-label="Filter performance by exam"
+              className="fluent-input h-9 px-3 text-xs font-medium cursor-pointer"
+            >
+              <option value="all">All Exams</option>
+              {exams.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.shortName}
+                </option>
+              ))}
+            </select>
+          ) : user && exams.length > 0 ? (
             <div className="flex items-center gap-2">
               <label
-                htmlFor={mode === 'performance' ? 'perf-target-exam-select' : 'target-exam-select'}
+                htmlFor="target-exam-select"
                 className="text-xs font-medium text-[#616161] dark:text-[#ADADAD] whitespace-nowrap"
               >
                 Target Track
               </label>
               <select
-                id={mode === 'performance' ? 'perf-target-exam-select' : 'target-exam-select'}
+                id="target-exam-select"
                 value={targetExamId}
                 onChange={(e) => void updateTargetExam(e.target.value)}
                 className="fluent-input h-9 px-3 text-xs font-medium cursor-pointer"
@@ -358,7 +448,7 @@ export function StudentDashboardPage({
                 ))}
               </select>
             </div>
-          )}
+          ) : null}
 
           {mode === 'home' ? (
             <button
@@ -421,7 +511,7 @@ export function StudentDashboardPage({
 
           <button
             type="button"
-            onClick={() => openQuizBuilder({ examId: targetExamId })}
+            onClick={() => openQuizBuilder({ examId: scopedExamId })}
             className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Timer className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
@@ -1108,12 +1198,25 @@ export function StudentDashboardPage({
             <div className="fluent-card p-12 text-center space-y-3">
               <Activity className="w-8 h-8 text-[#0F6CBD] dark:text-[#479EF5] mx-auto" />
               <h2 className="text-base font-semibold text-[#242424] dark:text-white">
-                Complete a test to unlock full Performance &amp; Analysis
+                {attempts.some((a) => a.status === 'completed') && perfExamFilter !== 'all'
+                  ? `No completed tests for ${activeExamLabel} yet`
+                  : 'Complete a test to unlock full Performance & Analysis'}
               </h2>
               <p className="text-xs sm:text-sm text-[#616161] dark:text-[#ADADAD] max-w-lg mx-auto">
-                Once you submit any JEE Main, JEE Advanced, or BITSAT mock or PYQ paper, this cockpit computes your score progression, subject-wise benchmarks, time-per-question pacing audit, and strong/weak chapter mastery matrix.
+                {attempts.some((a) => a.status === 'completed') && perfExamFilter !== 'all'
+                  ? `You have completed tests in other exams. Switch to All Exams to view them or attempt a ${activeExamLabel} paper.`
+                  : 'Once you submit any JEE Main, JEE Advanced, or BITSAT mock or PYQ paper, this cockpit computes your score progression, subject-wise benchmarks, time-per-question pacing audit, and strong/weak chapter mastery matrix.'}
               </p>
-              <div className="pt-2 flex items-center justify-center gap-3">
+              <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                {attempts.some((a) => a.status === 'completed') && perfExamFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setPerfExamFilter('all')}
+                    className="fluent-btn-secondary px-4 py-2 text-xs cursor-pointer"
+                  >
+                    Show All Exams
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => navigate({ view: 'pyqs' })}
@@ -1123,7 +1226,7 @@ export function StudentDashboardPage({
                 </button>
                 <button
                   type="button"
-                  onClick={() => navigate({ view: 'practice', examId: targetExamId })}
+                  onClick={() => navigate({ view: 'practice', examId: scopedExamId })}
                   className="fluent-btn-secondary px-4 py-2 text-xs cursor-pointer"
                 >
                   Question Bank
@@ -1132,383 +1235,677 @@ export function StudentDashboardPage({
             </div>
           ) : (
             <>
-              {/* 1. Test Scores & Accuracy Summary Strip */}
-              <section className="fluent-card grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-[#E0E0E0] dark:divide-[#383838]">
-                <div className="p-4">
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Avg Score %</p>
-                  <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
-                    {analytics.overall.avgScorePercent}%
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                    Best: {analytics.overall.bestScorePercent}%
+              {/* 1. Modern KPI Strip with Trend Deltas & Sparkline */}
+              <section className="fluent-card grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-[#EBEBEB] dark:divide-[#333333] overflow-hidden">
+                <div className="p-4 flex flex-col justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                        Avg Score %
+                      </p>
+                      <div className="mt-1 flex items-baseline gap-2">
+                        <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-[#2563EB] dark:text-[#60A5FA]">
+                          {analytics.overall.avgScorePercent}%
+                        </p>
+                        {analytics.overall.scoreTrendDelta !== null &&
+                          analytics.overall.scoreTrendDelta !== 0 && (
+                            <span
+                              className={`inline-flex items-center gap-0.5 font-mono tabular-nums text-[11px] font-semibold ${
+                                analytics.overall.scoreTrendDelta > 0
+                                  ? 'text-[#059669] dark:text-[#34D399]'
+                                  : 'text-[#E11D48] dark:text-[#FB7185]'
+                              }`}
+                            >
+                              {analytics.overall.scoreTrendDelta > 0 ? (
+                                <TrendingUp className="w-3 h-3" />
+                              ) : (
+                                <TrendingDown className="w-3 h-3" />
+                              )}
+                              {analytics.overall.scoreTrendDelta > 0 ? '+' : ''}
+                              {analytics.overall.scoreTrendDelta}%
+                            </span>
+                          )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-end justify-between gap-2">
+                    <p className="text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD] whitespace-nowrap">
+                      Best {analytics.overall.bestScorePercent}%
+                    </p>
+                    {analytics.progressSeries.length >= 2 && (
+                      <div className="w-20 shrink-0">
+                        <MiniTrendSparkline
+                          values={analytics.progressSeries.map((p) => p.scorePercent)}
+                          height={28}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-4 flex flex-col justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                      Overall Accuracy
+                    </p>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <p className="font-mono tabular-nums text-2xl font-bold tracking-tight text-[#059669] dark:text-[#34D399]">
+                        {analytics.overall.overallAccuracy}%
+                      </p>
+                      {analytics.overall.accuracyTrendDelta !== null &&
+                        analytics.overall.accuracyTrendDelta !== 0 && (
+                          <span
+                            className={`inline-flex items-center gap-0.5 font-mono tabular-nums text-[11px] font-semibold ${
+                              analytics.overall.accuracyTrendDelta > 0
+                                ? 'text-[#059669] dark:text-[#34D399]'
+                                : 'text-[#E11D48] dark:text-[#FB7185]'
+                            }`}
+                          >
+                            {analytics.overall.accuracyTrendDelta > 0 ? '+' : ''}
+                            {analytics.overall.accuracyTrendDelta}%
+                          </span>
+                        )}
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    {analytics.overall.totalQuestionsSeen > 0 && (
+                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-[#2B2B2B]">
+                        <div
+                          className="h-full bg-[#059669] dark:bg-[#34D399]"
+                          style={{
+                            width: `${(analytics.overall.totalCorrect / analytics.overall.totalQuestionsSeen) * 100}%`,
+                          }}
+                        />
+                        <div
+                          className="h-full bg-[#E11D48] dark:bg-[#FB7185]"
+                          style={{
+                            width: `${(analytics.overall.totalIncorrect / analytics.overall.totalQuestionsSeen) * 100}%`,
+                          }}
+                        />
+                      </div>
+                    )}
+                    <p className="text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                      {analytics.overall.totalCorrect}✓ · {analytics.overall.totalIncorrect}✗ ·{' '}
+                      {analytics.overall.totalUnanswered}–
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-4 flex flex-col justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                      Negative Marks Lost
+                    </p>
+                    <p className="mt-1 font-mono tabular-nums text-2xl font-bold tracking-tight text-[#E11D48] dark:text-[#FB7185]">
+                      -{analytics.overall.totalNegativeLost}
+                    </p>
+                  </div>
+                  <p className="text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                    Across {analytics.overall.completedTests} test
+                    {analytics.overall.completedTests === 1 ? '' : 's'}
                   </p>
                 </div>
-                <div className="p-4">
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Overall Accuracy</p>
-                  <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#107C10] dark:text-[#54B054]">
-                    {analytics.overall.overallAccuracy}%
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                    {analytics.overall.totalCorrect}✓ · {analytics.overall.totalIncorrect}✗ ·{' '}
-                    {analytics.overall.totalUnanswered}–
-                  </p>
-                </div>
-                <div className="p-4">
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Negative Marks Lost</p>
-                  <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#C50F1F] dark:text-[#F1707B]">
-                    -{analytics.overall.totalNegativeLost}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                    Across {analytics.overall.completedTests} tests
-                  </p>
-                </div>
-                <div className="p-4">
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Avg Time / Question</p>
-                  <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-                    {formatSecondsShort(analytics.pacing.overallAvgSec)}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+
+                <div className="p-4 flex flex-col justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                      Avg Time / Question
+                    </p>
+                    <p className="mt-1 font-mono tabular-nums text-2xl font-bold tracking-tight text-[#242424] dark:text-white">
+                      {formatSecondsShort(analytics.pacing.overallAvgSec)}
+                    </p>
+                  </div>
+                  <p className="text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
                     Right {formatSecondsShort(analytics.pacing.avgCorrectSec)} · Wrong{' '}
                     {formatSecondsShort(analytics.pacing.avgWrongSec)}
                   </p>
                 </div>
-                <div className="p-4 col-span-2 lg:col-span-1">
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">Time Lost on Errors</p>
-                  <p className="mt-1 font-mono tabular-nums text-2xl font-bold text-[#BC4B09] dark:text-[#F4A261]">
-                    {formatSecondsShort(analytics.pacing.wastedTimeSec)}
-                  </p>
-                  <p className="mt-0.5 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                    Total study: {formatDuration(analytics.overall.totalStudySeconds)}
+
+                <div className="p-4 col-span-2 lg:col-span-1 flex flex-col justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-[#616161] dark:text-[#ADADAD]">
+                      Time Lost on Errors
+                    </p>
+                    <p className="mt-1 font-mono tabular-nums text-2xl font-bold tracking-tight text-[#D97706] dark:text-[#FBBF24]">
+                      {formatSecondsShort(analytics.pacing.wastedTimeSec)}
+                    </p>
+                  </div>
+                  <p className="text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                    Study time: {formatDuration(analytics.overall.totalStudySeconds)}
                   </p>
                 </div>
               </section>
 
-              {/* 2. Progress Trajectory (Composed) + Subject Balance Radar */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <section className="lg:col-span-7 fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Score Trend vs Negative Marks Lost
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Chronological Score % and Accuracy % lines overlaid with negative-mark penalty bars.
-                    </p>
-                  </div>
-                  <ScoreProgressComposedChart data={analytics.progressSeries} height={264} />
-                </section>
+              {/* 1B. Actionable Focus Strip + Section Switcher */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#F3F4F6] dark:bg-[#1B1B1B] w-fit">
+                  {(
+                    [
+                      { id: 'all', label: 'All Insights' },
+                      { id: 'accuracy', label: 'Accuracy & Marks' },
+                      { id: 'pacing', label: 'Speed & Pacing' },
+                      { id: 'chapters', label: 'Chapters' },
+                    ] as const
+                  ).map((item) => {
+                    const active = analysisSection === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setAnalysisSection(item.id)}
+                        className={`px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-white dark:bg-[#2E2E2E] text-[#1A1A1A] dark:text-white shadow-xs font-semibold'
+                            : 'text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                <section className="lg:col-span-5 fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Subject Balance Profile
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Accuracy %, Score %, and Attempt Rate % across all completed papers.
-                    </p>
+                {(strongestSubject || priorityChapter || mistakes.length > 0) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#616161] dark:text-[#ADADAD]">
+                    {strongestSubject && (
+                      <span>
+                        Strongest:{' '}
+                        <span className="font-semibold text-[#059669] dark:text-[#34D399]">
+                          {strongestSubject.subject} ({strongestSubject.accuracy}%)
+                        </span>
+                      </span>
+                    )}
+                    {weakestSubject && (
+                      <span>
+                        Focus:{' '}
+                        <span className="font-semibold text-[#D97706] dark:text-[#FBBF24]">
+                          {weakestSubject.subject} ({weakestSubject.accuracy}%)
+                        </span>
+                      </span>
+                    )}
+                    {priorityChapter && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigate({
+                            view: 'practice',
+                            examId: scopedExamId,
+                            subject: priorityChapter.subject,
+                            chapter: priorityChapter.chapter,
+                          })
+                        }
+                        className="inline-flex items-center gap-1 font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline whitespace-nowrap cursor-pointer"
+                      >
+                        <span>Drill {priorityChapter.chapter}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
-                  <SubjectRadarChart subjects={analytics.subjectPerformance} height={264} />
-                </section>
-              </div>
-
-              {/* 2B. Response Split Donut + Chapter Mastery Donut + Subject Time Allocation */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <section className="fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Cumulative Response Split
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      All answers across {analytics.overall.completedTests} completed test(s).
-                    </p>
-                  </div>
-                  <ResponseSplitDonut
-                    correct={analytics.overall.totalCorrect}
-                    incorrect={analytics.overall.totalIncorrect}
-                    unanswered={analytics.overall.totalUnanswered}
-                    height={210}
-                  />
-                </section>
-
-                <section className="fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Chapter Mastery Breakdown
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Distribution across Strong, Developing, Weak &amp; Unattempted chapters.
-                    </p>
-                  </div>
-                  <MasteryDistributionDonut slices={analytics.masteryDistribution} height={210} />
-                </section>
-
-                <section className="fluent-card p-5 space-y-3 md:col-span-2 lg:col-span-1">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Time Allocated by Subject
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Total minutes spent per subject across all attempts.
-                    </p>
-                  </div>
-                  <SubjectTimeShareChart subjects={analytics.subjectPerformance} height={220} />
-                </section>
-              </div>
-
-              {/* 2C. Difficulty Accuracy, Time-to-Outcome Buckets & Question Format */}
-              <div
-                className={`grid grid-cols-1 ${
-                  analytics.questionTypeBreakdown.length > 1
-                    ? 'lg:grid-cols-3'
-                    : 'lg:grid-cols-2'
-                } gap-5`}
-              >
-                <section className="fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Difficulty-Wise Accuracy
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Outcome counts stacked by level with your accuracy trend line.
-                    </p>
-                  </div>
-                  <DifficultyComposedChart data={analytics.difficultyBreakdown} height={240} />
-                </section>
-
-                <section className="fluent-card p-5 space-y-3">
-                  <div>
-                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Time-to-Outcome Distribution
-                    </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                      Identify the time range where your accuracy peaks vs drops off.
-                    </p>
-                  </div>
-                  <TimeOutcomeBucketChart data={analytics.timeBuckets} height={240} />
-                </section>
-
-                {analytics.questionTypeBreakdown.length > 1 && (
-                  <section className="fluent-card p-5 space-y-3">
-                    <div>
-                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                        Question Format Accuracy
-                      </h2>
-                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                        Performance across Single MCQ, Multi-Correct &amp; Numerical questions.
-                      </p>
-                    </div>
-                    <QuestionTypeBarChart data={analytics.questionTypeBreakdown} height={240} />
-                  </section>
                 )}
               </div>
 
-              {/* 2C-2. Cumulative Time-Spent & Blunder Breakdown */}
-              <BlunderBreakdownCard
-                breakdown={analytics.blunderBreakdown}
-                title="Time-Spent & Blunder Breakdown (All Completed Tests)"
-                subtitle={`Spotting recurring rush blunders, time traps, and concept gaps across ${analytics.overall.completedTests} attempt${analytics.overall.completedTests === 1 ? '' : 's'}.`}
-              />
+              {/* 2. Hero Split: Score Trajectory + Subject Balance Profile */}
+              {(analysisSection === 'all' || analysisSection === 'accuracy') && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  <section className="lg:col-span-7 fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Score Trend vs Negative Marks
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Chronological Score % and Accuracy % curves with negative penalty bars and 75% target line.
+                      </p>
+                    </div>
+                    <ScoreProgressComposedChart data={analytics.progressSeries} height={276} />
+                  </section>
+
+                  <section className="lg:col-span-5 fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Subject Balance Profile
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Accuracy %, Score %, and Attempt Rate % compared across subjects.
+                      </p>
+                    </div>
+                    <SubjectRadarChart subjects={analytics.subjectPerformance} height={276} />
+                  </section>
+                </div>
+              )}
+
+              {/* 2B. Response Split + Chapter Mastery + Time Allocation */}
+              {analysisSection === 'all' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  <section className="fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Cumulative Response Split
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Outcome distribution across {analytics.overall.completedTests} test
+                        {analytics.overall.completedTests === 1 ? '' : 's'}.
+                      </p>
+                    </div>
+                    <ResponseSplitDonut
+                      correct={analytics.overall.totalCorrect}
+                      incorrect={analytics.overall.totalIncorrect}
+                      unanswered={analytics.overall.totalUnanswered}
+                      height={196}
+                    />
+                  </section>
+
+                  <section className="fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Chapter Mastery Breakdown
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Strong, Developing, Weak &amp; Unattempted chapters.
+                      </p>
+                    </div>
+                    <MasteryDistributionDonut slices={analytics.masteryDistribution} height={196} />
+                  </section>
+
+                  <section className="fluent-card p-5 space-y-3 md:col-span-2 lg:col-span-1">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Time Allocated by Subject
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Total minutes spent per subject across attempts.
+                      </p>
+                    </div>
+                    <SubjectTimeShareChart subjects={analytics.subjectPerformance} height={224} />
+                  </section>
+                </div>
+              )}
+
+              {/* 2B-2. Marks Breakdown + Response/Mastery on Accuracy & Marks View */}
+              {analysisSection === 'accuracy' && (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                  <section className="lg:col-span-7 fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Marks Earned vs Lost by Subject
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Compare positive marks gained, negative deductions, and unscored potential.
+                      </p>
+                    </div>
+                    <MarksBreakdownChart subjects={analytics.subjectPerformance} height={260} />
+                  </section>
+
+                  <section className="lg:col-span-5 fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Cumulative Response Split
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Answers across {analytics.overall.completedTests} completed test
+                        {analytics.overall.completedTests === 1 ? '' : 's'}.
+                      </p>
+                    </div>
+                    <ResponseSplitDonut
+                      correct={analytics.overall.totalCorrect}
+                      incorrect={analytics.overall.totalIncorrect}
+                      unanswered={analytics.overall.totalUnanswered}
+                      height={196}
+                    />
+                  </section>
+                </div>
+              )}
+
+              {/* 2C. Marks Breakdown + Difficulty + Format (All / Accuracy) */}
+              {(analysisSection === 'all' || analysisSection === 'accuracy') && (
+                <div
+                  className={`grid grid-cols-1 ${
+                    analysisSection === 'all' && analytics.questionTypeBreakdown.length > 1
+                      ? 'lg:grid-cols-3'
+                      : 'lg:grid-cols-2'
+                  } gap-5`}
+                >
+                  {analysisSection === 'all' && (
+                    <section className="fluent-card p-5 space-y-3">
+                      <div>
+                        <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                          Marks Earned vs Lost
+                        </h2>
+                        <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                          Positive marks, negative penalties &amp; unscored potential by subject.
+                        </p>
+                      </div>
+                      <MarksBreakdownChart subjects={analytics.subjectPerformance} height={240} />
+                    </section>
+                  )}
+
+                  <section className="fluent-card p-5 space-y-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Difficulty-Wise Accuracy
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                        Outcome counts stacked by level with your accuracy curve.
+                      </p>
+                    </div>
+                    <DifficultyComposedChart data={analytics.difficultyBreakdown} height={240} />
+                  </section>
+
+                  {analytics.questionTypeBreakdown.length > 1 && (
+                    <section className="fluent-card p-5 space-y-3">
+                      <div>
+                        <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                          Question Format Accuracy
+                        </h2>
+                        <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                          Accuracy across Single MCQ, Multi-Correct &amp; Numerical items.
+                        </p>
+                      </div>
+                      <QuestionTypeBarChart data={analytics.questionTypeBreakdown} height={240} />
+                    </section>
+                  )}
+                </div>
+              )}
+
+              {/* 2C-2. Speed & Pacing Graphs */}
+              {(analysisSection === 'all' || analysisSection === 'pacing') && (
+                <>
+                  <div
+                    className={`grid grid-cols-1 ${
+                      analysisSection === 'pacing' ? 'lg:grid-cols-2' : ''
+                    } gap-5`}
+                  >
+                    <section className="fluent-card p-5 space-y-3">
+                      <div>
+                        <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                          Time-to-Outcome Distribution
+                        </h2>
+                        <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                          See which time bucket yields peak accuracy versus guessing or time traps.
+                        </p>
+                      </div>
+                      <TimeOutcomeBucketChart data={analytics.timeBuckets} height={248} />
+                    </section>
+
+                    {analysisSection === 'pacing' && (
+                      <section className="fluent-card p-5 space-y-3">
+                        <div>
+                          <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                            Time Allocated by Subject
+                          </h2>
+                          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                            Minutes invested per subject compared against question count.
+                          </p>
+                        </div>
+                        <SubjectTimeShareChart subjects={analytics.subjectPerformance} height={248} />
+                      </section>
+                    )}
+                  </div>
+
+                  <BlunderBreakdownCard
+                    breakdown={analytics.blunderBreakdown}
+                    title="Time-Spent & Blunder Breakdown"
+                    subtitle={`Recurring rush blunders, time traps, and concept gaps across ${analytics.overall.completedTests} attempt${analytics.overall.completedTests === 1 ? '' : 's'}.`}
+                  />
+                </>
+              )}
 
               {/* 2D. Chapter Speed vs Accuracy Quadrant Scatter */}
-              <section className="fluent-card p-5 space-y-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                    Chapter Speed vs Accuracy Matrix
-                  </h2>
-                  <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                    Every attempted chapter plotted by average time per question vs accuracy %. Prioritize slow, weak chapters first.
-                  </p>
-                </div>
-                <ChapterQuadrantScatterChart
-                  chapters={analytics.allChapters}
-                  avgTimeBenchmarkSec={analytics.pacing.overallAvgSec}
-                  height={280}
-                />
-              </section>
-
-              {/* 3. Detailed Subject-Wise Performance Table */}
-              <section className="fluent-card overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#EBEBEB] dark:border-[#333333]">
-                  <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                    Subject-Wise Performance &amp; Pacing Summary
-                  </h2>
-                </div>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] border-b border-[#EBEBEB] dark:border-[#333333]">
-                        <th className="px-5 py-2.5 font-semibold">Subject</th>
-                        <th className="px-3 py-2.5 font-semibold text-right">Net Score</th>
-                        <th className="px-3 py-2.5 font-semibold text-right">Correct / Wrong / Skipped</th>
-                        <th className="px-3 py-2.5 font-semibold text-right">Accuracy</th>
-                        <th className="px-3 py-2.5 font-semibold text-right">Neg. Lost</th>
-                        <th className="px-3 py-2.5 font-semibold text-right">Avg Time / Q</th>
-                        <th className="px-5 py-2.5 font-semibold text-right">Total Time</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333] font-mono tabular-nums">
-                      {analytics.subjectPerformance.map((s) => (
-                        <tr key={s.subject} className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40">
-                          <td className="px-5 py-3 font-sans font-semibold text-[#242424] dark:text-white">
-                            {s.subject}
-                          </td>
-                          <td className="px-3 py-3 text-right font-semibold text-[#242424] dark:text-white">
-                            {s.score}/{s.maxScore} ({s.scorePercent}%)
-                          </td>
-                          <td className="px-3 py-3 text-right">
-                            <span className="text-[#107C10] dark:text-[#54B054]">{s.correct}✓</span>
-                            {' · '}
-                            <span className="text-[#C50F1F] dark:text-[#F1707B]">{s.incorrect}✗</span>
-                            {' · '}
-                            <span className="text-[#616161] dark:text-[#ADADAD]">{s.unanswered}–</span>
-                          </td>
-                          <td className="px-3 py-3 text-right font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
-                            {s.accuracy}%
-                          </td>
-                          <td className="px-3 py-3 text-right text-[#C50F1F] dark:text-[#F1707B]">
-                            {s.negativeMarksLost > 0 ? `-${s.negativeMarksLost}` : '0'}
-                          </td>
-                          <td className="px-3 py-3 text-right text-[#242424] dark:text-[#E0E0E0]">
-                            {formatSecondsShort(s.avgTimeSec)}
-                          </td>
-                          <td className="px-5 py-3 text-right text-[#616161] dark:text-[#ADADAD]">
-                            {formatDuration(s.totalTimeSec)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-
-              {/* 4. Weak & Strong Chapters Mastery Matrix */}
-              <section className="fluent-card overflow-hidden">
-                <div className="px-5 py-4 border-b border-[#EBEBEB] dark:border-[#333333] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              {(analysisSection === 'all' ||
+                analysisSection === 'pacing' ||
+                analysisSection === 'chapters') && (
+                <section className="fluent-card p-5 space-y-3">
                   <div>
                     <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                      Weak &amp; Strong Chapters Matrix ({analytics.allChapters.length})
+                      Chapter Speed vs Accuracy Matrix
                     </h2>
-                    <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5 tabular-nums">
-                      Strong (&ge;75%): {analytics.strongChapters.length} · Developing (45–74%):{' '}
-                      {analytics.developingChapters.length} · Weak (&lt;45%):{' '}
-                      {analytics.weakChapters.length}
+                    <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                      Each attempted chapter plotted by average seconds per question vs accuracy %. Prioritize slow, weak chapters first.
                     </p>
                   </div>
+                  <ChapterQuadrantScatterChart
+                    chapters={analytics.allChapters}
+                    avgTimeBenchmarkSec={analytics.pacing.overallAvgSec}
+                    height={292}
+                  />
+                </section>
+              )}
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {mistakes.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setTab('mistakes')}
-                        className="fluent-btn-secondary inline-flex items-center gap-1.5 h-8 px-2.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        <BookOpen className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
-                        <span>Mistake Notebook ({mistakes.length})</span>
-                      </button>
-                    )}
-
-                    <select
-                      value={chapterSubjectFilter}
-                      onChange={(e) => setChapterSubjectFilter(e.target.value)}
-                      aria-label="Filter chapters by subject"
-                      className="fluent-input h-8 px-2.5 text-xs"
-                    >
-                      {chapterSubjects.map((sub) => (
-                        <option key={sub} value={sub}>
-                          {sub === 'All' ? 'All Subjects' : sub}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      value={chapterStatusFilter}
-                      onChange={(e) =>
-                        setChapterStatusFilter(e.target.value as 'All' | ChapterMasteryStatus)
-                      }
-                      aria-label="Filter chapters by mastery"
-                      className="fluent-input h-8 px-2.5 text-xs"
-                    >
-                      <option value="All">All Mastery Levels</option>
-                      <option value="Weak">Weak (&lt;45%)</option>
-                      <option value="Developing">Developing (45–74%)</option>
-                      <option value="Strong">Strong (75%+)</option>
-                      <option value="Unattempted">Unattempted</option>
-                    </select>
+              {/* 3. Detailed Subject-Wise Performance Table */}
+              {(analysisSection === 'all' || analysisSection === 'accuracy') && (
+                <section className="fluent-card overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-[#EBEBEB] dark:border-[#333333]">
+                    <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                      Subject-Wise Performance &amp; Pacing Summary
+                    </h2>
                   </div>
-                </div>
-
-                {filteredChapters.length === 0 ? (
-                  <div className="py-10 text-center text-xs text-[#616161] dark:text-[#ADADAD]">
-                    No chapters match this filter.
-                  </div>
-                ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
                         <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] border-b border-[#EBEBEB] dark:border-[#333333]">
-                          <th className="px-5 py-2.5 font-semibold">Chapter &amp; Official Syllabus Unit</th>
-                          <th className="px-3 py-2.5 font-semibold">Subject</th>
-                          <th className="px-3 py-2.5 font-semibold text-right">Solved</th>
+                          <th className="px-5 py-2.5 font-semibold">Subject</th>
                           <th className="px-3 py-2.5 font-semibold text-right">Net Score</th>
-                          <th className="px-3 py-2.5 font-semibold text-right">Accuracy</th>
+                          <th className="px-3 py-2.5 font-semibold text-right">Correct / Wrong / Skipped</th>
+                          <th className="px-3 py-2.5 font-semibold w-44">Accuracy</th>
+                          <th className="px-3 py-2.5 font-semibold text-right">Neg. Lost</th>
                           <th className="px-3 py-2.5 font-semibold text-right">Avg Time / Q</th>
-                          <th className="px-3 py-2.5 font-semibold">Status</th>
-                          <th className="px-5 py-2.5 font-semibold text-right">Action</th>
+                          <th className="px-5 py-2.5 font-semibold text-right">Total Time</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
-                        {filteredChapters.map((ch) => (
-                          <tr
-                            key={ch.key}
-                            className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40"
-                          >
-                            <td className="px-5 py-3">
-                              <p className="font-semibold text-[#242424] dark:text-white">
-                                {ch.chapter}
-                              </p>
-                              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
-                                {ch.syllabusTrack} · {ch.syllabusUnit} ({ch.classLevel})
-                              </p>
+                      <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333] font-mono tabular-nums">
+                        {analytics.subjectPerformance.map((s) => (
+                          <tr key={s.subject} className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40">
+                            <td className="px-5 py-3 font-sans font-semibold text-[#242424] dark:text-white">
+                              {s.subject}
                             </td>
-                            <td className="px-3 py-3 text-[#424242] dark:text-[#D6D6D6]">
-                              {ch.subject}
+                            <td className="px-3 py-3 text-right font-semibold text-[#242424] dark:text-white">
+                              {s.score}/{s.maxScore} ({s.scorePercent}%)
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums text-[#424242] dark:text-[#D6D6D6]">
-                              {ch.correct}✓ · {ch.incorrect}✗ · {ch.unanswered}–
+                            <td className="px-3 py-3 text-right">
+                              <span className="text-[#059669] dark:text-[#34D399]">{s.correct}✓</span>
+                              {' · '}
+                              <span className="text-[#E11D48] dark:text-[#FB7185]">{s.incorrect}✗</span>
+                              {' · '}
+                              <span className="text-[#616161] dark:text-[#ADADAD]">{s.unanswered}–</span>
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
-                              {ch.score}/{ch.maxScore}
+                            <td className="px-3 py-3">
+                              <div className="flex items-center gap-2.5">
+                                <div className="h-1.5 flex-1 rounded-full bg-[#F1F5F9] dark:bg-[#2B2B2B] overflow-hidden min-w-[64px]">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      s.accuracy >= 75
+                                        ? 'bg-[#059669] dark:bg-[#34D399]'
+                                        : s.accuracy >= 45
+                                        ? 'bg-[#2563EB] dark:bg-[#60A5FA]'
+                                        : 'bg-[#E11D48] dark:bg-[#FB7185]'
+                                    }`}
+                                    style={{ width: `${Math.min(100, Math.max(0, s.accuracy))}%` }}
+                                  />
+                                </div>
+                                <span className="font-semibold text-[#242424] dark:text-white w-10 text-right">
+                                  {s.accuracy}%
+                                </span>
+                              </div>
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
-                              {ch.attempted > 0 ? `${ch.accuracy}%` : '—'}
+                            <td className="px-3 py-3 text-right text-[#E11D48] dark:text-[#FB7185]">
+                              {s.negativeMarksLost > 0 ? `-${s.negativeMarksLost}` : '0'}
                             </td>
-                            <td className="px-3 py-3 text-right font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
-                              {formatSecondsShort(ch.avgTimeSec)}
+                            <td className="px-3 py-3 text-right text-[#242424] dark:text-[#E0E0E0]">
+                              {formatSecondsShort(s.avgTimeSec)}
                             </td>
-                            <td className="px-3 py-3">{renderMasteryLabel(ch.status)}</td>
-                            <td className="px-5 py-3 text-right whitespace-nowrap">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  navigate({
-                                    view: 'practice',
-                                    examId: targetExamId,
-                                    subject: ch.subject,
-                                    chapter: ch.chapter,
-                                  })
-                                }
-                                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
-                              >
-                                <span>Drill Chapter</span>
-                                <ArrowRight className="w-3 h-3" />
-                              </button>
+                            <td className="px-5 py-3 text-right text-[#616161] dark:text-[#ADADAD]">
+                              {formatDuration(s.totalTimeSec)}
                             </td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                )}
-              </section>
+                </section>
+              )}
+
+              {/* 4. Weak & Strong Chapters Mastery Matrix */}
+              {(analysisSection === 'all' || analysisSection === 'chapters') && (
+                <section className="fluent-card overflow-hidden">
+                  <div className="px-5 py-4 border-b border-[#EBEBEB] dark:border-[#333333] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+                        Weak &amp; Strong Chapters Matrix ({filteredChapters.length})
+                      </h2>
+                      <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5 tabular-nums">
+                        Strong (&ge;75%): {analytics.strongChapters.length} · Developing (45–74%):{' '}
+                        {analytics.developingChapters.length} · Weak (&lt;45%):{' '}
+                        {analytics.weakChapters.length}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-[#616161] dark:text-[#ADADAD] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="text"
+                          value={chapterSearch}
+                          onChange={(e) => setChapterSearch(e.target.value)}
+                          placeholder="Search chapters..."
+                          aria-label="Search chapters"
+                          className="fluent-input h-8 pl-8 pr-2.5 text-xs w-44"
+                        />
+                      </div>
+
+                      {mistakes.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setTab('mistakes')}
+                          className="fluent-btn-secondary inline-flex items-center gap-1.5 h-8 px-2.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <BookOpen className="w-3.5 h-3.5 text-[#2563EB] dark:text-[#60A5FA]" />
+                          <span>Mistake Notebook ({mistakes.length})</span>
+                        </button>
+                      )}
+
+                      <select
+                        value={chapterSubjectFilter}
+                        onChange={(e) => setChapterSubjectFilter(e.target.value)}
+                        aria-label="Filter chapters by subject"
+                        className="fluent-input h-8 px-2.5 text-xs"
+                      >
+                        {chapterSubjects.map((sub) => (
+                          <option key={sub} value={sub}>
+                            {sub === 'All' ? 'All Subjects' : sub}
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        value={chapterStatusFilter}
+                        onChange={(e) =>
+                          setChapterStatusFilter(e.target.value as 'All' | ChapterMasteryStatus)
+                        }
+                        aria-label="Filter chapters by mastery"
+                        className="fluent-input h-8 px-2.5 text-xs"
+                      >
+                        <option value="All">All Mastery Levels</option>
+                        <option value="Weak">Weak (&lt;45%)</option>
+                        <option value="Developing">Developing (45–74%)</option>
+                        <option value="Strong">Strong (75%+)</option>
+                        <option value="Unattempted">Unattempted</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {filteredChapters.length === 0 ? (
+                    <div className="py-10 text-center text-xs text-[#616161] dark:text-[#ADADAD]">
+                      No chapters match this filter.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] text-[#616161] dark:text-[#ADADAD] border-b border-[#EBEBEB] dark:border-[#333333]">
+                            <th className="px-5 py-2.5 font-semibold">Chapter &amp; Official Syllabus Unit</th>
+                            <th className="px-3 py-2.5 font-semibold">Subject</th>
+                            <th className="px-3 py-2.5 font-semibold text-right">Solved</th>
+                            <th className="px-3 py-2.5 font-semibold text-right">Net Score</th>
+                            <th className="px-3 py-2.5 font-semibold w-40">Accuracy</th>
+                            <th className="px-3 py-2.5 font-semibold text-right">Avg Time / Q</th>
+                            <th className="px-3 py-2.5 font-semibold">Status</th>
+                            <th className="px-5 py-2.5 font-semibold text-right">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                          {filteredChapters.map((ch) => (
+                            <tr
+                              key={ch.key}
+                              className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40"
+                            >
+                              <td className="px-5 py-3">
+                                <p className="font-semibold text-[#242424] dark:text-white">
+                                  {ch.chapter}
+                                </p>
+                                <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                                  {ch.syllabusTrack} · {ch.syllabusUnit} ({ch.classLevel})
+                                </p>
+                              </td>
+                              <td className="px-3 py-3 text-[#424242] dark:text-[#D6D6D6]">
+                                {ch.subject}
+                              </td>
+                              <td className="px-3 py-3 text-right font-mono tabular-nums text-[#424242] dark:text-[#D6D6D6]">
+                                {ch.correct}✓ · {ch.incorrect}✗ · {ch.unanswered}–
+                              </td>
+                              <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
+                                {ch.score}/{ch.maxScore}
+                              </td>
+                              <td className="px-3 py-3">
+                                {ch.attempted > 0 ? (
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-1.5 flex-1 rounded-full bg-[#F1F5F9] dark:bg-[#2B2B2B] overflow-hidden min-w-[56px]">
+                                      <div
+                                        className={`h-full rounded-full ${
+                                          ch.accuracy >= 75
+                                            ? 'bg-[#059669] dark:bg-[#34D399]'
+                                            : ch.accuracy >= 45
+                                            ? 'bg-[#D97706] dark:bg-[#FBBF24]'
+                                            : 'bg-[#E11D48] dark:bg-[#FB7185]'
+                                        }`}
+                                        style={{ width: `${Math.min(100, Math.max(0, ch.accuracy))}%` }}
+                                      />
+                                    </div>
+                                    <span className="font-mono tabular-nums font-semibold text-[#242424] dark:text-white w-9 text-right">
+                                      {ch.accuracy}%
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="font-mono text-[#616161] dark:text-[#ADADAD]">—</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-3 text-right font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                                {formatSecondsShort(ch.avgTimeSec)}
+                              </td>
+                              <td className="px-3 py-3">{renderMasteryLabel(ch.status)}</td>
+                              <td className="px-5 py-3 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    navigate({
+                                      view: 'practice',
+                                      examId: scopedExamId,
+                                      subject: ch.subject,
+                                      chapter: ch.chapter,
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                                >
+                                  <span>Drill Chapter</span>
+                                  <ArrowRight className="w-3 h-3" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </section>
+              )}
             </>
           )}
         </div>
@@ -1519,19 +1916,19 @@ export function StudentDashboardPage({
         <MistakeNotebookPanel
           mistakes={mistakes}
           completedTestCount={completedAttempts.length + completedQuizzes.length}
-          targetExamId={targetExamId}
+          targetExamId={scopedExamId}
         />
       )}
 
       {/* ================= TAB: COMPLETE ATTEMPT HISTORY ================= */}
       {tab === 'history' && (
         <div className="space-y-6">
-          {customQuizzes.length > 0 && (
+          {scopedQuizzes.length > 0 && (
             <section className="fluent-card overflow-hidden">
               <div className="px-5 py-4 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-                    Custom Timed Quizzes ({customQuizzes.length})
+                    Custom Timed Quizzes ({scopedQuizzes.length})
                   </h2>
                   <p className="text-xs text-[#616161] dark:text-[#ADADAD] mt-0.5">
                     Chapter and topic drills saved directly to your account
@@ -1539,7 +1936,7 @@ export function StudentDashboardPage({
                 </div>
                 <button
                   type="button"
-                  onClick={() => openQuizBuilder({ examId: targetExamId })}
+                  onClick={() => openQuizBuilder({ examId: scopedExamId })}
                   className="fluent-btn-secondary inline-flex items-center gap-1.5 h-8 px-3 text-xs whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Timer className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
@@ -1559,7 +1956,7 @@ export function StudentDashboardPage({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#E0E0E0] dark:divide-[#383838]">
-                    {customQuizzes.map((qz) => (
+                    {scopedQuizzes.map((qz) => (
                       <tr key={qz.id} className="hover:bg-[#F5F5F5] dark:hover:bg-[#2E2E2E]">
                         <td className="px-5 py-3">
                           <p className="font-semibold text-[#242424] dark:text-white">{qz.title}</p>
@@ -1637,19 +2034,21 @@ export function StudentDashboardPage({
                 />
               </div>
 
-              <select
-                value={historyExam}
-                onChange={(e) => setHistoryExam(e.target.value)}
-                aria-label="Filter by exam"
-                className="fluent-input h-8 px-2.5 text-xs"
-              >
-                <option value="all">All Exams</option>
-                {exams.map((ex) => (
-                  <option key={ex.id} value={ex.id}>
-                    {ex.shortName}
-                  </option>
-                ))}
-              </select>
+              {mode !== 'performance' && (
+                <select
+                  value={historyExam}
+                  onChange={(e) => setHistoryExam(e.target.value)}
+                  aria-label="Filter by exam"
+                  className="fluent-input h-8 px-2.5 text-xs"
+                >
+                  <option value="all">All Exams</option>
+                  {exams.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.shortName}
+                    </option>
+                  ))}
+                </select>
+              )}
 
               <select
                 value={historyStatus}
@@ -1690,6 +2089,7 @@ export function StudentDashboardPage({
                   setHistoryQuery('');
                   setHistoryStatus('all');
                   setHistoryExam('all');
+                  if (mode === 'performance') setPerfExamFilter('all');
                 }}
                 className="fluent-btn-secondary mt-3 h-8 px-3.5 text-xs cursor-pointer"
               >

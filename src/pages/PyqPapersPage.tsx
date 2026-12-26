@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bookmark,
   CheckCircle2,
@@ -21,11 +21,23 @@ import { resolveQuestionMetadata, resolveTestMetadata } from '../utils/examMetad
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
 export function PyqPapersPage() {
-  const { exams, tests, questions, navigate, isTestSaved, toggleSaveTest, hasTestAccess, openPackageModal } = useApp();
-  const [examFilter, setExamFilter] = useState<string>('all');
+  const { profile, exams, tests, questions, navigate, isTestSaved, toggleSaveTest, hasTestAccess, openPackageModal } = useApp();
+  const resolvedTargetExam =
+    profile?.targetExamId && exams.some((e) => e.id === profile.targetExamId)
+      ? profile.targetExamId
+      : 'all';
+  const [examFilter, setExamFilter] = useState<string>(resolvedTargetExam);
+  const lastTargetRef = useRef<string>(resolvedTargetExam);
   const [yearFilter, setYearFilter] = useState<string>('all');
   const [expandedPaperId, setExpandedPaperId] = useState<string | null>(null);
   const [expandedSubject, setExpandedSubject] = useState<string>('All');
+
+  useEffect(() => {
+    if (lastTargetRef.current !== resolvedTargetExam) {
+      lastTargetRef.current = resolvedTargetExam;
+      setExamFilter(resolvedTargetExam);
+    }
+  }, [resolvedTargetExam]);
 
   const pyqPapers = useMemo(
     () =>
@@ -129,19 +141,18 @@ export function PyqPapersPage() {
 
             return (
               <div key={paper.id} className="fluent-card overflow-hidden">
-                <div className="p-5 space-y-3">
-                  <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
-                    <div className="min-w-0">
+                <div className="p-5">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div className="min-w-0 space-y-1.5">
                       <h2 className="text-base font-semibold text-[#242424] dark:text-white">
                         {paper.title}
+                        {paper.isFree && (
+                          <span className="ml-2 text-xs font-semibold text-[#107C10] dark:text-[#54B054]">
+                            · Free
+                          </span>
+                        )}
                       </h2>
-                      <p className="mt-0.5 text-xs text-[#616161] dark:text-[#ADADAD] tabular-nums">
-                        {meta.questionCount} questions · {paper.durationMinutes} min · {paper.totalMarks} marks ·{' '}
-                        {meta.markingRuleDetailed} ·{' '}
-                        <span className={canAccess ? 'font-semibold text-[#107C10] dark:text-[#54B054]' : 'font-semibold text-[#0F6CBD] dark:text-[#479EF5]'}>
-                          {paper.isFree ? 'Free Sample' : canAccess ? 'Unlocked' : 'Purchase Required'}
-                        </span>
-                      </p>
+                      <TestMetadataStrip meta={meta} durationMinutes={paper.durationMinutes} compact />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -206,8 +217,6 @@ export function PyqPapersPage() {
                       )}
                     </div>
                   </div>
-
-                  <TestMetadataStrip meta={meta} durationMinutes={paper.durationMinutes} />
                 </div>
 
                 {expanded && canAccess && (() => {
