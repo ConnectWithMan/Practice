@@ -16,6 +16,7 @@ import {
 import {
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -35,6 +36,13 @@ import {
   isPaymentActive,
 } from '../utils/access';
 import { trackAnalyticsEvent } from '../utils/analytics';
+import {
+  COUPON_RULES,
+  couponToRule,
+  type CouponRule,
+  isCouponExpired,
+  normalizeCouponCode,
+} from '../utils/coupons';
 import {
   auth,
   BOOTSTRAP_ADMIN_EMAIL,
@@ -67,6 +75,7 @@ import {
 import type {
   AdminSection,
   AppRoute,
+  Coupon,
   CustomQuiz,
   Exam,
   ExamTest,
@@ -116,6 +125,9 @@ interface AppContextValue {
   adminUsers: UserProfile[];
   adminPayments: PaymentRecord[];
   adminAttempts: TestAttempt[];
+  coupons: CouponRule[];
+  adminCoupons: Coupon[];
+  couponsSeededInDb: boolean;
   isTestSaved: (testId: string) => boolean;
   isSeriesEnrolled: (seriesId: string) => boolean;
   getSeriesAccessExpiry: (seriesId: string) => Date | null;
@@ -189,6 +201,24 @@ interface AppContextValue {
   deleteTest: (testId: string) => Promise<void>;
   upsertQuestion: (question: Omit<Question, 'createdAt' | 'updatedAt'>, isEdit: boolean) => Promise<void>;
   deleteQuestion: (questionId: string) => Promise<void>;
+  upsertCoupon: (
+    input: {
+      code: string;
+      type: 'flat' | 'percent';
+      value: number;
+      minPrice?: number | null;
+      maxDiscount?: number | null;
+      allowedSeriesIds: string[];
+      description?: string;
+      expiresAt?: Date | null;
+      isActive: boolean;
+      showInCheckout: boolean;
+    },
+    isEdit: boolean
+  ) => Promise<boolean>;
+  toggleCouponActive: (coupon: Coupon) => Promise<void>;
+  deleteCoupon: (couponId: string) => Promise<void>;
+  seedDefaultCoupons: () => Promise<void>;
   updateUserAdminFields: (uid: string, role: UserRole, status: UserStatus) => Promise<void>;
   updateUserAdminProfile: (
     uid: string,
@@ -461,6 +491,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [adminUsers, setAdminUsers] = useState<UserProfile[]>([]);
   const [adminPayments, setAdminPayments] = useState<PaymentRecord[]>([]);
   const [adminAttempts, setAdminAttempts] = useState<TestAttempt[]>([]);
+  const [dbCoupons, setDbCoupons] = useState<Coupon[]>([]);
+  const couponsTouchedRef = useRef(false);
 
   const [toast, setToast] = useState<ToastNotice | null>(null);
   const [packageModal, setPackageModal] = useState<{
@@ -689,10 +721,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const questionsQuery = isBootstrapAdmin
       ? query(collection(db, 'questions'), limit(1000))
       : query(collection(db, 'questions'), where('isPublished', '==', true), limit(1000));
+    const couponsQuery = isBootstrapAdmin
+      ? query(collection(db, 'coupons'), limit(50))
+      : query(collection(db, 'coupons'), where('isActive', '==', true), limit(50));
 
     async function loadCatalog() {
       try {
-        const [examsSnap, seriesSnap, testsSnap, questionsSnap] = await Promise.all([
+        const [examsSnap, seriesSnap, testsSnap, questionsSnap, couponsSnap] = await Promise.all([
           getDocs(examsQuery).catch((err) => {
             handleFirestoreError(err, OperationType.LIST, 'exams');
             return null;
@@ -709,6 +744,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             handleFirestoreError(err, OperationType.LIST, 'questions');
             return null;
           }),
+          getDocs(couponsQuery).catch((err) => {
+            handleFirestoreError(err, OperationType.LIST, 'coupons');
+            return null;
+          }),
         ]);
         if (!active) return;
         if (examsSnap) {
@@ -722,6 +761,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         if (questionsSnap) {
           setDbQuestions(questionsSnap.docs.map((d) => ({ ...(d.data() as Question), id: d.id })));
+        }
+        if (couponsSnap) {
+          setDbCoupons(couponsSnap.docs.map((d) => ({ ...(d.data() as Coupon), id: d.id })));
         }
       } finally {
         if (active) setCatalogLoading(false);
@@ -1139,6 +1181,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
     return missingSeedSeries.length > 0 ? [...hydrated, ...missingSeedSeries] : hydrated;
   }, [dbSeries]);
+
+  const couponsSeededInDb = dbCoupons.length > 0;
+  const adminCoupons = useMemo(() => {
+    return [...dbCoupons].sort((a, b) => a.code.localeCompare(b.code));
+  }, [dbCoupons]);
+
+  const coupons = useMemo<CouponRule[]>(() => {
+    if (dbCoupons.length === 0) {
+      return couponsTouchedRef.current ? [] : COUPON_RULES;
+    }
+    return dbCoupons
+      .filter((c) => c.isActive && !isCouponExpired(c))
+      .map(couponToRule)
+      .sort((a, b) => a.code.localeCompare(b.code));
+  }, [dbCoupons]);
   const tests = useMemo(() => {
     if (dbTests.length === 0) return SEED_TESTS;
     const seedTestMap = new Map(SEED_TESTS.map((t) => [t.id, t]));
@@ -2174,6 +2231,195 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshCatalog, showToast]
   );
 
+  const upsertCoupon = useCallback(
+    async (
+      input: {
+        code: string;
+        type: 'flat' | 'percent';
+        value: number;
+        minPrice?: number | null;
+        maxDiscount?: number | null;
+        allowedSeriesIds: string[];
+        description?: string;
+        expiresAt?: Date | null;
+        isActive: boolean;
+        showInCheckout: boolean;
+      },
+      isEdit: boolean
+    ): Promise<boolean> => {
+      const code = normalizeCouponCode(input.code);
+      if (code.length < 2) {
+        showToast('Coupon code must be at least 2 alphanumeric characters.', 'error');
+        return false;
+      }
+      const cleanType = input.type === 'percent' ? 'percent' : 'flat';
+      const cleanValue = Math.max(
+        1,
+        Math.min(cleanType === 'percent' ? 95 : 10000, Math.round(Number(input.value) || 0))
+      );
+      const cleanAllowed = Array.from(
+        new Set(input.allowedSeriesIds.map((id) => sanitizeId(id, 'series')).filter(Boolean))
+      ).slice(0, 12);
+      const cleanDesc = input.description ? clampString(input.description.trim(), 240) : '';
+      const hasMinPrice =
+        input.minPrice !== null &&
+        input.minPrice !== undefined &&
+        Number.isFinite(Number(input.minPrice)) &&
+        Number(input.minPrice) > 0;
+      const hasMaxDiscount =
+        cleanType === 'percent' &&
+        input.maxDiscount !== null &&
+        input.maxDiscount !== undefined &&
+        Number.isFinite(Number(input.maxDiscount)) &&
+        Number(input.maxDiscount) >= 1;
+      const hasExpiry =
+        input.expiresAt instanceof Date && !Number.isNaN(input.expiresAt.getTime());
+
+      const ref = doc(db, 'coupons', code);
+      try {
+        if (isEdit) {
+          const payload: Record<string, unknown> = {
+            type: cleanType,
+            value: cleanValue,
+            allowedSeriesIds: cleanAllowed,
+            isActive: Boolean(input.isActive),
+            showInCheckout: Boolean(input.showInCheckout),
+            minPrice: hasMinPrice
+              ? Math.max(0, Math.min(100000, Math.round(Number(input.minPrice))))
+              : deleteField(),
+            maxDiscount: hasMaxDiscount
+              ? Math.max(1, Math.min(100000, Math.round(Number(input.maxDiscount))))
+              : deleteField(),
+            description: cleanDesc ? cleanDesc : deleteField(),
+            expiresAt: hasExpiry ? Timestamp.fromDate(input.expiresAt!) : deleteField(),
+            updatedAt: serverTimestamp(),
+          };
+          await updateDoc(ref, payload);
+        } else {
+          const payload: Record<string, unknown> = {
+            id: code,
+            code,
+            type: cleanType,
+            value: cleanValue,
+            allowedSeriesIds: cleanAllowed,
+            isActive: Boolean(input.isActive),
+            showInCheckout: Boolean(input.showInCheckout),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+          if (hasMinPrice) {
+            payload.minPrice = Math.max(0, Math.min(100000, Math.round(Number(input.minPrice))));
+          }
+          if (hasMaxDiscount) {
+            payload.maxDiscount = Math.max(
+              1,
+              Math.min(100000, Math.round(Number(input.maxDiscount)))
+            );
+          }
+          if (cleanDesc) {
+            payload.description = cleanDesc;
+          }
+          if (hasExpiry) {
+            payload.expiresAt = Timestamp.fromDate(input.expiresAt!);
+          }
+          await setDoc(ref, payload);
+        }
+        couponsTouchedRef.current = true;
+        refreshCatalog();
+        showToast(
+          isEdit ? `Coupon ${code} updated.` : `Coupon ${code} created.`,
+          'success'
+        );
+        return true;
+      } catch (err) {
+        handleFirestoreError(
+          err,
+          isEdit ? OperationType.UPDATE : OperationType.CREATE,
+          `coupons/${code}`
+        );
+        showToast('Failed to save coupon code.', 'error');
+        return false;
+      }
+    },
+    [refreshCatalog, showToast]
+  );
+
+  const toggleCouponActive = useCallback(
+    async (coupon: Coupon) => {
+      try {
+        await updateDoc(doc(db, 'coupons', coupon.id), {
+          isActive: !coupon.isActive,
+          updatedAt: serverTimestamp(),
+        });
+        couponsTouchedRef.current = true;
+        refreshCatalog();
+        showToast(
+          !coupon.isActive ? `Coupon ${coupon.code} activated.` : `Coupon ${coupon.code} paused.`,
+          'info'
+        );
+      } catch (err) {
+        handleFirestoreError(err, OperationType.UPDATE, `coupons/${coupon.id}`);
+        showToast('Failed to update coupon status.', 'error');
+      }
+    },
+    [refreshCatalog, showToast]
+  );
+
+  const deleteCoupon = useCallback(
+    async (couponId: string) => {
+      try {
+        await deleteDoc(doc(db, 'coupons', couponId));
+        couponsTouchedRef.current = true;
+        refreshCatalog();
+        showToast(`Coupon ${couponId} deleted.`, 'info');
+      } catch (err) {
+        handleFirestoreError(err, OperationType.DELETE, `coupons/${couponId}`);
+        showToast('Failed to delete coupon.', 'error');
+      }
+    },
+    [refreshCatalog, showToast]
+  );
+
+  const seedDefaultCoupons = useCallback(async () => {
+    try {
+      const existing = new Set(dbCoupons.map((c) => c.code));
+      const batch = writeBatch(db);
+      let added = 0;
+      for (const rule of COUPON_RULES) {
+        if (existing.has(rule.code)) continue;
+        const ref = doc(db, 'coupons', rule.code);
+        const docData: Record<string, unknown> = {
+          id: rule.code,
+          code: rule.code,
+          type: rule.type,
+          value: rule.value,
+          allowedSeriesIds: rule.allowedSeriesIds || [],
+          description: rule.description,
+          isActive: true,
+          showInCheckout: true,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+        if (rule.minPrice && rule.minPrice > 0) {
+          docData.minPrice = rule.minPrice;
+        }
+        batch.set(ref, docData);
+        added += 1;
+      }
+      if (added === 0) {
+        showToast('All starter coupons are already in Firestore.', 'info');
+        return;
+      }
+      await batch.commit();
+      couponsTouchedRef.current = true;
+      refreshCatalog();
+      showToast(`Loaded ${added} starter coupons into Firestore.`, 'success');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'coupons');
+      showToast('Failed to load starter coupons.', 'error');
+    }
+  }, [dbCoupons, refreshCatalog, showToast]);
+
   const upsertTest = useCallback(
     async (test: Omit<ExamTest, 'createdAt' | 'updatedAt'>, isEdit: boolean) => {
       const id = sanitizeId(test.id || test.title, 'test');
@@ -2525,6 +2771,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     adminUsers,
     adminPayments,
     adminAttempts,
+    coupons,
+    adminCoupons,
+    couponsSeededInDb,
     isTestSaved,
     isSeriesEnrolled,
     getSeriesAccessExpiry,
@@ -2556,6 +2805,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     deleteTest,
     upsertQuestion,
     deleteQuestion,
+    upsertCoupon,
+    toggleCouponActive,
+    deleteCoupon,
+    seedDefaultCoupons,
     updateUserAdminFields,
     updateUserAdminProfile,
     deleteUserProfile,

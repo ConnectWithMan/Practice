@@ -900,6 +900,75 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon code managed by admins and applied during test series checkout.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["flat", "percent"]
+        },
+        "value": {
+          "type": "number"
+        },
+        "minPrice": {
+          "type": "number"
+        },
+        "maxDiscount": {
+          "type": "number"
+        },
+        "allowedSeriesIds": {
+          "type": "array",
+          "description": "Bounded list of up to 12 series IDs (empty means all paid series)"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "showInCheckout": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "type",
+        "value",
+        "allowedSeriesIds",
+        "isActive",
+        "showInCheckout",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -954,6 +1023,10 @@
     "/customQuizzes/{quizId}": {
       "schema": { "$ref": "#/entities/CustomQuiz" },
       "description": "Student custom timed chapter and topic quizzes isolated per owner."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional discount codes managed by admins and queried during checkout."
     }
   }
 }

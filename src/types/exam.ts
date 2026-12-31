@@ -202,6 +202,22 @@ export interface UserProfile {
   updatedAt?: unknown;
 }
 
+export interface Coupon {
+  id: string;
+  code: string;
+  type: 'flat' | 'percent';
+  value: number;
+  minPrice?: number;
+  maxDiscount?: number;
+  allowedSeriesIds: string[];
+  description?: string;
+  expiresAt?: unknown;
+  isActive: boolean;
+  showInCheckout: boolean;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export type AdminSection =
   | 'overview'
   | 'exams'
@@ -209,7 +225,8 @@ export type AdminSection =
   | 'tests'
   | 'questions'
   | 'users'
-  | 'payments';
+  | 'payments'
+  | 'coupons';
 
 export interface CustomQuiz {
   id: string;

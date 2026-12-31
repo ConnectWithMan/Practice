@@ -1957,7 +1957,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     title: 'JEE Main 2027 Complete Mock Series',
     description:
       'Complete JEE Main 2027 NTA-pattern preparation featuring 10 full-syllabus CBT mocks (75 Qs, 300 Marks), 15 subject mocks (5 each in Physics, Chemistry, and Maths), and 104 official 2022–2026 shift PYQ papers.',
-    price: 299,
+    price: 499,
     currency: 'INR',
     isFree: false,
     totalTests: 129,
@@ -1976,7 +1976,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     title: 'JEE Advanced 2027 IIT Ranker Series',
     description:
       'Complete JEE Advanced 2027 IIT-pattern preparation featuring 5 full-syllabus mocks (51 Qs, 180 Marks), 6 subject mocks (2 each in Physics, Chemistry, and Maths), and 20 official 2017–2026 Paper 1 & Paper 2 PYQs.',
-    price: 299,
+    price: 499,
     currency: 'INR',
     isFree: false,
     totalTests: 31,
@@ -1996,7 +1996,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     title: 'JEE Main + Advanced 2027 Combined Series',
     description:
       'All-in-one JEE 2027 combo pass unlocking all 129 JEE Main and 31 JEE Advanced tests (160 total): 15 full-syllabus mocks, 21 subject mocks, and 124 official PYQ papers.',
-    price: 499,
+    price: 799,
     currency: 'INR',
     isFree: false,
     totalTests: 160,
@@ -2004,7 +2004,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
       'All 129 JEE Main Tests (10 Full · 15 Subject · 104 PYQs)',
       'All 31 JEE Advanced Tests (5 Full · 6 Subject · 20 PYQs)',
       '160 Timed CBT Papers · 9,846+ Questions & Step Solutions',
-      'Save ₹99 vs purchasing both series separately (₹598 → ₹499)',
+      'Save ₹199 vs purchasing both series separately (₹998 → ₹799)',
     ],
     featured: true,
     isPublished: true,
@@ -2015,7 +2015,7 @@ export const SEED_TEST_SERIES: TestSeries[] = [
     title: 'BITSAT 2027 Complete Prep Series',
     description:
       'Dedicated BITSAT 2027 CBT preparation with 5 full-length official-pattern mocks (+3/−1, 130 Qs / 390 Marks), 15 subject mock tests (3 each for Physics, Chemistry, English, Logical Reasoning & Mathematics), and 14 solved BITSAT 2017–2026 PYQ papers (including pre-2022 150 Q / 450-mark papers).',
-    price: 299,
+    price: 499,
     currency: 'INR',
     isFree: false,
     totalTests: BITSAT_TESTS.length + 14,

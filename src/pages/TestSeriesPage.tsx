@@ -29,9 +29,27 @@ export function TestSeriesPage() {
     getSeriesAccessExpiry,
     hasTestAccess,
     openPackageModal,
+    coupons,
   } = useApp();
   const [examFilter, setExamFilter] = useState<string>('all');
   const [expandedSeriesId, setExpandedSeriesId] = useState<string | null>(null);
+
+  const comboSeries = useMemo(
+    () =>
+      testSeries.find(
+        (s) => s.id === COMBO_SERIES_ID || getSeriesCoveredExamIds(s).length > 1
+      ) || null,
+    [testSeries]
+  );
+
+  const liveCheckoutCoupons = useMemo(
+    () => coupons.filter((c) => c.showInCheckout !== false).slice(0, 2),
+    [coupons]
+  );
+
+  const scrollToCompare = () => {
+    document.getElementById('compare-plans-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const filtered = useMemo(() => {
     return testSeries.filter((s) => {
@@ -73,7 +91,16 @@ export function TestSeriesPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {filtered.length >= 2 && (
+            <button
+              type="button"
+              onClick={scrollToCompare}
+              className="fluent-btn-secondary h-9 px-3 text-xs font-medium whitespace-nowrap cursor-pointer"
+            >
+              Compare Plans
+            </button>
+          )}
           <select
             value={examFilter}
             onChange={(e) => setExamFilter(e.target.value)}
@@ -189,7 +216,7 @@ export function TestSeriesPage() {
                       ) : isCombo ? (
                         <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
                           <Sparkles className="w-3 h-3" />
-                          <span>Save ₹99</span>
+                          <span>Save ₹199</span>
                         </span>
                       ) : (
                         <span className="text-[11px] font-medium text-[#616161] dark:text-[#9E9E9E] shrink-0">
@@ -305,47 +332,92 @@ export function TestSeriesPage() {
                       </button>
                     </div>
 
-                    {isExpanded && sampleTests.length > 0 && (
-                      <div className="mt-2.5 space-y-1.5">
-                        {sampleTests.map((t) => {
-                          const canLaunch = hasTestAccess(t);
-                          const qCount =
-                            t.questionIds?.length || questionCountByTestId.get(t.id) || 0;
-                          return (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() =>
-                                canLaunch
-                                  ? navigate({ view: 'test-runner', testId: t.id })
-                                  : openPackageModal({ series, test: t })
-                              }
-                              className="w-full text-left px-2 py-1.5 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] hover:bg-[#F0F6FC] dark:hover:bg-[#2A2A2A] transition-colors flex items-center justify-between gap-2 cursor-pointer"
-                            >
-                              <div className="min-w-0">
-                                <p className="text-[11.5px] font-medium text-[#242424] dark:text-white truncate">
-                                  {t.title}
-                                </p>
-                                <p className="text-[10.5px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
-                                  {qCount} Qs · {t.durationMinutes}m · {t.totalMarks} marks
-                                </p>
-                              </div>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
-                                {canLaunch ? (
-                                  <>
-                                    <Play className="w-3 h-3 fill-current" />
-                                    <span>Start</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Lock className="w-3 h-3" />
-                                    <span>Unlock</span>
-                                  </>
-                                )}
-                              </span>
-                            </button>
-                          );
-                        })}
+                    {isExpanded && (
+                      <div className="mt-2.5 space-y-2">
+                        {/* Inline Plan Comparison */}
+                        <div className="rounded border border-[#D4E4F7] dark:border-[#244A73] bg-[#F5F9FE] dark:bg-[#0E2A47]/45 px-2.5 py-2 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                              {isCombo ? 'Combo Value' : 'Plan Comparison'}
+                            </span>
+                            {filtered.length >= 2 && (
+                              <button
+                                type="button"
+                                onClick={scrollToCompare}
+                                className="text-[10.5px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer"
+                              >
+                                Full table ↓
+                              </button>
+                            )}
+                          </div>
+                          {isCombo ? (
+                            <p className="text-[11px] leading-snug text-[#424242] dark:text-[#D6D6D6]">
+                              Saves <span className="font-mono font-bold text-[#107C10] dark:text-[#54B054]">₹199</span> vs buying JEE Main (₹499) + Advanced (₹499) separately.
+                            </p>
+                          ) : comboSeries && getSeriesCoveredExamIds(comboSeries).includes(series.examId) ? (
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-[11px] leading-snug text-[#424242] dark:text-[#D6D6D6]">
+                                Add <span className="font-semibold">₹{Math.max(0, comboSeries.price - series.price)}</span> for{' '}
+                                <span className="font-semibold">Combined</span> (save ₹199)
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => openPackageModal({ series: comboSeries })}
+                                className="text-[10.5px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline shrink-0 cursor-pointer"
+                              >
+                                View
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="text-[11px] leading-snug text-[#424242] dark:text-[#D6D6D6]">
+                              Includes all {fullMocks.length} full mocks, {subjectMocks.length} subject tests &amp; {pyqPapers.length} PYQs for 1 year.
+                            </p>
+                          )}
+                        </div>
+
+                        {sampleTests.length > 0 && (
+                          <div className="space-y-1.5">
+                            {sampleTests.map((t) => {
+                              const canLaunch = hasTestAccess(t);
+                              const qCount =
+                                t.questionIds?.length || questionCountByTestId.get(t.id) || 0;
+                              return (
+                                <button
+                                  key={t.id}
+                                  type="button"
+                                  onClick={() =>
+                                    canLaunch
+                                      ? navigate({ view: 'test-runner', testId: t.id })
+                                      : openPackageModal({ series, test: t })
+                                  }
+                                  className="w-full text-left px-2 py-1.5 rounded border border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F] hover:bg-[#F0F6FC] dark:hover:bg-[#2A2A2A] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                                >
+                                  <div className="min-w-0">
+                                    <p className="text-[11.5px] font-medium text-[#242424] dark:text-white truncate">
+                                      {t.title}
+                                    </p>
+                                    <p className="text-[10.5px] text-[#616161] dark:text-[#ADADAD] font-mono tabular-nums">
+                                      {qCount} Qs · {t.durationMinutes}m · {t.totalMarks} marks
+                                    </p>
+                                  </div>
+                                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6CBD] dark:text-[#479EF5] shrink-0">
+                                    {canLaunch ? (
+                                      <>
+                                        <Play className="w-3 h-3 fill-current" />
+                                        <span>Start</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Lock className="w-3 h-3" />
+                                        <span>Unlock</span>
+                                      </>
+                                    )}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -392,6 +464,255 @@ export function TestSeriesPage() {
             );
           })}
         </div>
+      )}
+
+      {/* Side-by-Side Plan Comparison Table */}
+      {filtered.length >= 2 && (
+        <section id="compare-plans-section" className="fluent-card overflow-hidden scroll-mt-20">
+          <div className="px-5 py-3.5 border-b border-[#E0E0E0] dark:border-[#383838] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm sm:text-base font-semibold text-[#242424] dark:text-white">
+                Compare Plans
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                All packages include 1-year access, step-by-step solutions, and full performance analytics.
+              </p>
+            </div>
+            {liveCheckoutCoupons.length > 0 && (
+              <p className="text-[11px] text-[#616161] dark:text-[#ADADAD]">
+                Available codes:{' '}
+                {liveCheckoutCoupons.map((c, idx) => (
+                  <React.Fragment key={c.code}>
+                    {idx > 0 && ' or '}
+                    <span className="font-mono font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                      {c.code}
+                    </span>
+                  </React.Fragment>
+                ))}{' '}
+                at checkout.
+              </p>
+            )}
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-[#E0E0E0] dark:border-[#383838] bg-[#FAFAFA] dark:bg-[#1F1F1F]">
+                  <th className="px-4 py-3 font-semibold text-[#616161] dark:text-[#ADADAD] min-w-[160px]">
+                    Feature
+                  </th>
+                  {filtered.map((s) => {
+                    const isComboCol =
+                      s.id === COMBO_SERIES_ID || getSeriesCoveredExamIds(s).length > 1;
+                    return (
+                      <th
+                        key={s.id}
+                        className={`px-4 py-3 font-semibold text-[#242424] dark:text-white min-w-[165px] ${
+                          isComboCol ? 'bg-[#F5F9FE] dark:bg-[#0E2A47]/40' : ''
+                        }`}
+                      >
+                        <div className="flex flex-col gap-0.5">
+                          <span className="leading-snug">{s.title.replace(' 2027 ', ' ')}</span>
+                          {isComboCol && (
+                            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#0F6CBD] dark:text-[#479EF5]">
+                              <Sparkles className="w-3 h-3" />
+                              Save ₹199
+                            </span>
+                          )}
+                        </div>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                {(() => {
+                  const seriesStats = filtered.map((s) => {
+                    const coveredExams = getSeriesCoveredExamIds(s);
+                    const coveredTests = tests.filter((t) => coveredExams.includes(t.examId));
+                    const fullCount = coveredTests.filter((t) => t.type === 'mock_full').length;
+                    const subCount = coveredTests.filter((t) => t.type === 'mock_subject').length;
+                    const pyqCount = coveredTests.filter((t) => t.type === 'pyq').length;
+                    const totalQs = coveredTests.reduce(
+                      (sum, t) => sum + (t.questionIds?.length || questionCountByTestId.get(t.id) || 0),
+                      0
+                    );
+                    const isComboCol = s.id === COMBO_SERIES_ID || coveredExams.length > 1;
+                    return {
+                      s,
+                      isComboCol,
+                      examLabel: getSeriesExamBadgeLabel(s, exams),
+                      fullCount,
+                      subCount,
+                      pyqCount,
+                      totalTests: coveredTests.length || s.totalTests,
+                      totalQs,
+                      pattern: isComboCol
+                        ? 'NTA & IIT CBT'
+                        : s.examId === 'bitsat'
+                        ? 'BITSAT (+3/−1)'
+                        : s.examId === 'jee-advanced'
+                        ? 'IIT Multi & Num.'
+                        : 'NTA (+4/−1)',
+                    };
+                  });
+
+                  const colCls = (isComboCol: boolean) =>
+                    `px-4 py-2.5 ${isComboCol ? 'bg-[#F5F9FE]/70 dark:bg-[#0E2A47]/25' : ''}`;
+
+                  return (
+                    <>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Price (1-Year)
+                        </td>
+                        {seriesStats.map(({ s, isComboCol }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} font-mono tabular-nums font-bold text-[#242424] dark:text-white`}
+                          >
+                            {s.isFree ? 'Free' : `₹${s.price.toLocaleString()}`}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Exams Covered
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, examLabel }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} text-[#424242] dark:text-[#D6D6D6]`}
+                          >
+                            {examLabel}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Full-Length Mocks
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, fullCount }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} font-mono tabular-nums text-[#242424] dark:text-white`}
+                          >
+                            {fullCount}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Subject Mocks
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, subCount }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} font-mono tabular-nums text-[#242424] dark:text-white`}
+                          >
+                            {subCount}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Official PYQ Papers
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, pyqCount }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} font-mono tabular-nums text-[#242424] dark:text-white`}
+                          >
+                            {pyqCount}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Total Questions
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, totalQs }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} font-mono tabular-nums font-semibold text-[#0F6CBD] dark:text-[#479EF5]`}
+                          >
+                            {totalQs > 0 ? `${totalQs.toLocaleString()}+` : '—'}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Pattern
+                        </td>
+                        {seriesStats.map(({ s, isComboCol, pattern }) => (
+                          <td
+                            key={s.id}
+                            className={`${colCls(isComboCol)} text-[#424242] dark:text-[#D6D6D6]`}
+                          >
+                            {pattern}
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Solutions &amp; PDF Scorecard
+                        </td>
+                        {seriesStats.map(({ s, isComboCol }) => (
+                          <td key={s.id} className={colCls(isComboCol)}>
+                            <Check className="w-4 h-4 text-[#107C10] dark:text-[#54B054]" />
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-2.5 font-medium text-[#616161] dark:text-[#ADADAD]">
+                          Retry Wrong Questions
+                        </td>
+                        {seriesStats.map(({ s, isComboCol }) => (
+                          <td key={s.id} className={colCls(isComboCol)}>
+                            <Check className="w-4 h-4 text-[#107C10] dark:text-[#54B054]" />
+                          </td>
+                        ))}
+                      </tr>
+                      <tr>
+                        <td className="px-4 py-3 font-medium text-[#616161] dark:text-[#ADADAD]" />
+                        {seriesStats.map(({ s, isComboCol }) => {
+                          const enrolled = isSeriesEnrolled(s.id);
+                          return (
+                            <td key={s.id} className={`${colCls(isComboCol)} py-3`}>
+                              {enrolled ? (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    isComboCol
+                                      ? navigate({ view: 'mock-tests' })
+                                      : navigate({ view: 'exam-detail', examId: s.examId, tab: 'mocks' })
+                                  }
+                                  className="px-3 py-1.5 text-xs font-semibold text-[#107C10] dark:text-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] border border-[#9FD89F] dark:border-[#245A24] rounded cursor-pointer whitespace-nowrap"
+                                >
+                                  Active · Open
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => openPackageModal({ series: s })}
+                                  className={`${
+                                    isComboCol ? 'fluent-btn-primary' : 'fluent-btn-secondary'
+                                  } px-3.5 py-1.5 text-xs whitespace-nowrap cursor-pointer`}
+                                >
+                                  Buy ₹{s.price.toLocaleString()}
+                                </button>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    </>
+                  );
+                })()}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );

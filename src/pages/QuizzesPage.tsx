@@ -459,41 +459,61 @@ export function QuizzesPage() {
                 </div>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={quizTrendData}>
+                    <AreaChart data={quizTrendData} margin={{ top: 8, right: 6, left: -14, bottom: 0 }}>
                       <defs>
                         <linearGradient id="quizAccGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor={isDark ? '#54B054' : '#107C10'} stopOpacity={0.28} />
-                          <stop offset="95%" stopColor={isDark ? '#54B054' : '#107C10'} stopOpacity={0.02} />
+                          <stop offset="0%" stopColor={isDark ? '#34D399' : '#059669'} stopOpacity={0.28} />
+                          <stop offset="100%" stopColor={isDark ? '#34D399' : '#059669'} stopOpacity={0.01} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
-                      <XAxis dataKey="label" tick={{ fontSize: 11, fill: axisFill }} />
-                      <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: axisFill }} />
+                      <CartesianGrid strokeDasharray="3 4" stroke={gridStroke} strokeOpacity={0.65} vertical={false} />
+                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: axisFill }} />
+                      <YAxis domain={[0, 100]} unit="%" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: axisFill }} />
                       <Tooltip
-                        contentStyle={{
-                          borderRadius: 6,
-                          border: `1px solid ${isDark ? '#424242' : '#D1D1D1'}`,
-                          backgroundColor: isDark ? '#242424' : '#FFFFFF',
-                          color: isDark ? '#FFFFFF' : '#242424',
-                          fontSize: 12,
+                        cursor={{ stroke: isDark ? '#60A5FA' : '#2563EB', strokeWidth: 1, strokeDasharray: '4 4' }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const pt = payload[0].payload as (typeof quizTrendData)[number];
+                          return (
+                            <div className="rounded-lg border border-[#E0E0E0]/90 dark:border-[#424242]/90 bg-white/95 dark:bg-[#1F1F1F]/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg text-xs space-y-1">
+                              <p className="font-semibold text-[#1A1A1A] dark:text-white leading-snug">
+                                {pt.title}
+                              </p>
+                              <p className="text-[11px] text-[#6B7280] dark:text-[#A3A3A3]">{pt.date}</p>
+                              <div className="pt-1 border-t border-[#F0F0F0] dark:border-[#333333] space-y-0.5 font-mono tabular-nums text-[11px]">
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="font-sans text-[#6B7280] dark:text-[#A3A3A3]">Accuracy</span>
+                                  <span className="font-semibold text-[#059669] dark:text-[#34D399]">{pt.accuracy}%</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="font-sans text-[#6B7280] dark:text-[#A3A3A3]">Score %</span>
+                                  <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">{pt.scorePct}%</span>
+                                </div>
+                              </div>
+                            </div>
+                          );
                         }}
                       />
                       <Area
                         type="monotone"
                         dataKey="accuracy"
                         name="Accuracy %"
-                        stroke={isDark ? '#54B054' : '#107C10'}
+                        stroke={isDark ? '#34D399' : '#059669'}
                         fill="url(#quizAccGrad)"
-                        strokeWidth={2}
+                        strokeWidth={2.5}
+                        dot={{ r: 3.5, fill: isDark ? '#34D399' : '#059669', stroke: isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
+                        activeDot={{ r: 5.5, fill: isDark ? '#34D399' : '#059669', stroke: isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
                       />
                       <Area
                         type="monotone"
                         dataKey="scorePct"
                         name="Score %"
-                        stroke={isDark ? '#479EF5' : '#0F6CBD'}
+                        stroke={isDark ? '#60A5FA' : '#2563EB'}
                         fillOpacity={0}
                         strokeWidth={2}
-                        strokeDasharray="4 3"
+                        strokeDasharray="4 4"
+                        dot={{ r: 3, fill: isDark ? '#60A5FA' : '#2563EB', stroke: isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 1.5 }}
+                        activeDot={{ r: 5, fill: isDark ? '#60A5FA' : '#2563EB', stroke: isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -511,25 +531,39 @@ export function QuizzesPage() {
                 </div>
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={quizSubjectData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
-                      <XAxis dataKey="subject" tick={{ fontSize: 11, fill: axisFill }} />
-                      <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: axisFill }} />
+                    <BarChart data={quizSubjectData} margin={{ top: 8, right: 6, left: -14, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 4" stroke={gridStroke} strokeOpacity={0.65} vertical={false} />
+                      <XAxis dataKey="subject" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: axisFill }} />
+                      <YAxis domain={[0, 100]} unit="%" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: axisFill }} />
                       <Tooltip
-                        contentStyle={{
-                          borderRadius: 6,
-                          border: `1px solid ${isDark ? '#424242' : '#D1D1D1'}`,
-                          backgroundColor: isDark ? '#242424' : '#FFFFFF',
-                          color: isDark ? '#FFFFFF' : '#242424',
-                          fontSize: 12,
+                        cursor={{ fill: isDark ? 'rgba(96, 165, 250, 0.09)' : 'rgba(37, 99, 235, 0.06)' }}
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const item = payload[0].payload as (typeof quizSubjectData)[number];
+                          return (
+                            <div className="rounded-lg border border-[#E0E0E0]/90 dark:border-[#424242]/90 bg-white/95 dark:bg-[#1F1F1F]/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg text-xs space-y-1">
+                              <p className="font-semibold text-[#1A1A1A] dark:text-white leading-snug">{item.subject}</p>
+                              <div className="pt-1 border-t border-[#F0F0F0] dark:border-[#333333] space-y-0.5 font-mono tabular-nums text-[11px]">
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="font-sans text-[#6B7280] dark:text-[#A3A3A3]">Accuracy</span>
+                                  <span className="font-semibold text-[#2563EB] dark:text-[#60A5FA]">{item.accuracy}%</span>
+                                </div>
+                                <div className="flex items-center justify-between gap-4">
+                                  <span className="font-sans text-[#6B7280] dark:text-[#A3A3A3]">Quizzes</span>
+                                  <span className="font-semibold text-[#1A1A1A] dark:text-white">{item.quizzes}</span>
+                                </div>
+                              </div>
+                            </div>
+                          );
                         }}
                       />
                       <Bar
                         dataKey="accuracy"
                         name="Accuracy %"
-                        fill={isDark ? '#479EF5' : '#0F6CBD'}
-                        radius={[4, 4, 0, 0]}
-                        barSize={36}
+                        fill={isDark ? '#60A5FA' : '#2563EB'}
+                        background={{ fill: isDark ? '#2B2B2B' : '#F1F5F9', radius: 6 }}
+                        radius={[6, 6, 0, 0]}
+                        maxBarSize={32}
                       />
                     </BarChart>
                   </ResponsiveContainer>

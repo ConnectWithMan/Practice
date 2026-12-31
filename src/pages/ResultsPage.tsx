@@ -60,6 +60,7 @@ import {
   TimeOutcomeBucketChart,
 } from '../components/PerformanceCharts';
 import { downloadScorecardPdf } from '../utils/scorecardPdf';
+import { RetryMissedModal, type RetryScope } from '../components/RetryMissedModal';
 
 const OPTION_LABELS = ['A', 'B', 'C', 'D'] as const;
 
@@ -168,6 +169,10 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
   >('all');
   const [chapterSubjectFilter, setChapterSubjectFilter] = useState<string>('All');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [retryModal, setRetryModal] = useState<{ open: boolean; scope: RetryScope }>({
+    open: false,
+    scope: 'incorrect',
+  });
 
   const attempt = attempts.find((a) => a.id === attemptId);
   const test = attempt ? tests.find((t) => t.id === attempt.testId) : undefined;
@@ -194,6 +199,19 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
     }
     return map;
   }, [analysis]);
+
+  const incorrectQuestions = useMemo(() => {
+    if (!attempt) return [];
+    return testQuestions.filter((q) => {
+      const chosen = attempt.answers[q.id];
+      return isQuestionAnswered(chosen) && !isAnswerCorrect(q, chosen);
+    });
+  }, [attempt, testQuestions]);
+
+  const unansweredQuestions = useMemo(() => {
+    if (!attempt) return [];
+    return testQuestions.filter((q) => !isQuestionAnswered(attempt.answers[q.id]) && !q.isDropped);
+  }, [attempt, testQuestions]);
 
   const filteredQuestions = useMemo(() => {
     if (!attempt) return [];
@@ -370,6 +388,16 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
               <Printer className="w-3.5 h-3.5" />
               <span>Print Scorecard</span>
             </button>
+            {canViewSolutions && incorrectQuestions.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setRetryModal({ open: true, scope: 'incorrect' })}
+                className="fluent-btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs whitespace-nowrap shrink-0 cursor-pointer border-[#C50F1F]/35 dark:border-[#F1707B]/40 text-[#C50F1F] dark:text-[#F1707B] hover:bg-[#FDF3F4] dark:hover:bg-[#3D1B1F]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Re-attempt Wrong ({incorrectQuestions.length})</span>
+              </button>
+            )}
             {!test || hasTestAccess(test) ? (
               <button
                 type="button"
@@ -1008,13 +1036,41 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
       {/* 5. Question-by-Question Review & Solutions */}
       <section id="question-review-section" className="space-y-4 scroll-mt-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E0E0E0] dark:border-[#383838] pb-2.5">
-          <div>
-            <h2 className="text-base font-semibold text-[#242424] dark:text-white">
-              Question-by-Question Review &amp; Solutions
-            </h2>
-            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-              Full question metadata, syllabus mapping, time spent, blunder tags, and verified explanations.
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-[#242424] dark:text-white">
+                Question-by-Question Review &amp; Solutions
+              </h2>
+              <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+                Full question metadata, syllabus mapping, time spent, blunder tags, and verified explanations.
+              </p>
+            </div>
+            {canViewSolutions && (incorrectQuestions.length > 0 || unansweredQuestions.length > 0) && (
+              <button
+                type="button"
+                onClick={() =>
+                  setRetryModal({
+                    open: true,
+                    scope:
+                      reviewFilter === 'unanswered' && unansweredQuestions.length > 0
+                        ? 'unanswered'
+                        : incorrectQuestions.length > 0
+                        ? 'incorrect'
+                        : 'unanswered',
+                  })
+                }
+                className="print:hidden fluent-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+                <span>
+                  {reviewFilter === 'unanswered' && unansweredQuestions.length > 0
+                    ? `Practice Skipped (${unansweredQuestions.length})`
+                    : incorrectQuestions.length > 0
+                    ? `Practice Wrong (${incorrectQuestions.length})`
+                    : `Practice Skipped (${unansweredQuestions.length})`}
+                </span>
+              </button>
+            )}
           </div>
 
           <div className="print:hidden flex items-center gap-4 overflow-x-auto -mb-[11px]">
@@ -1285,6 +1341,16 @@ export function ResultsPage({ attemptId }: ResultsPageProps) {
         </div>
         )}
       </section>
+
+      <RetryMissedModal
+        open={retryModal.open}
+        onClose={() => setRetryModal((prev) => ({ ...prev, open: false }))}
+        testTitle={attempt.testTitle}
+        incorrectQuestions={incorrectQuestions}
+        unansweredQuestions={unansweredQuestions}
+        initialScope={retryModal.scope}
+        originalAnswers={attempt.answers}
+      />
     </div>
   );
 }

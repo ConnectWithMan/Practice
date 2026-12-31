@@ -9,6 +9,7 @@ import {
   LogIn,
   ShieldCheck,
   Sparkles,
+  Tag,
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -19,6 +20,7 @@ import {
 } from '../data/seedCatalog';
 import { formatAccessDate } from '../utils/access';
 import { trackAnalyticsEvent } from '../utils/analytics';
+import { evaluateCoupon, normalizeCouponCode } from '../utils/coupons';
 import { loadRazorpayCheckout } from '../utils/razorpay';
 import type { ExamTest, TestSeries } from '../types/exam';
 
@@ -104,6 +106,7 @@ export function EnrollModal({
     packageModal,
     closePackageModal,
     showToast,
+    coupons,
   } = useApp();
 
   const effectiveOpen =
@@ -116,6 +119,9 @@ export function EnrollModal({
   const [signingIn, setSigningIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCouponCode, setAppliedCouponCode] = useState('');
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   const availablePackages = useMemo(() => {
     const published = testSeries.filter((s) => s.isPublished !== false);
@@ -126,6 +132,9 @@ export function EnrollModal({
   useEffect(() => {
     if (!effectiveOpen || availablePackages.length === 0) return;
     setCheckoutError(null);
+    setCouponError(null);
+    setCouponInput('');
+    setAppliedCouponCode('');
 
     if (activeInitialSeries && availablePackages.some((p) => p.id === activeInitialSeries.id)) {
       setSelectedSeriesId(activeInitialSeries.id);
@@ -177,6 +186,37 @@ export function EnrollModal({
   const selectedExpiry = getSeriesAccessExpiry(selectedSeries.id);
   const selectedExamLabel = getSeriesExamBadgeLabel(selectedSeries, exams);
   const isSuspended = profile?.status === 'suspended';
+
+  const couponEval = appliedCouponCode
+    ? evaluateCoupon(appliedCouponCode, selectedSeries.id, selectedSeries.price, coupons)
+    : null;
+  const activeCoupon = couponEval?.valid ? couponEval : null;
+  const finalPayablePrice =
+    !selectedSeries.isFree && activeCoupon ? activeCoupon.finalPrice : selectedSeries.price;
+
+  const handleApplyCoupon = (raw?: string) => {
+    const code = normalizeCouponCode(raw ?? couponInput);
+    if (!code) {
+      setCouponError('Enter a coupon code to apply.');
+      return;
+    }
+    const result = evaluateCoupon(code, selectedSeries.id, selectedSeries.price, coupons);
+    if (!result.valid) {
+      setCouponError(result.error || 'Coupon code is not valid.');
+      setAppliedCouponCode('');
+      return;
+    }
+    setCouponInput(result.code);
+    setAppliedCouponCode(result.code);
+    setCouponError(null);
+    showToast(`Coupon ${result.code} applied — you save ₹${result.discountAmount}.`, 'success');
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCouponCode('');
+    setCouponInput('');
+    setCouponError(null);
+  };
 
   const handleSignIn = async () => {
     setCheckoutError(null);
@@ -230,7 +270,10 @@ export function EnrollModal({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${idToken}`,
         },
-        body: JSON.stringify({ seriesId: selectedSeries.id }),
+        body: JSON.stringify({
+          seriesId: selectedSeries.id,
+          ...(activeCoupon ? { couponCode: activeCoupon.code } : {}),
+        }),
       });
 
       const orderData = await parseApiResponse<CreateOrderResponse>(orderResp);
@@ -244,10 +287,10 @@ export function EnrollModal({
         throw new Error('Razorpay Checkout is unavailable in this browser.');
       }
 
-      const expectedPaise = Math.round(selectedSeries.price * 100);
+      const expectedPaise = Math.round(finalPayablePrice * 100);
       if (Number(orderData.amount) !== expectedPaise) {
         throw new Error(
-          `Order amount mismatch (expected ₹${selectedSeries.price}, received ₹${(
+          `Order amount mismatch (expected ₹${finalPayablePrice}, received ₹${(
             Number(orderData.amount) / 100
           ).toLocaleString()}). Please refresh and try again.`
         );
@@ -255,13 +298,14 @@ export function EnrollModal({
 
       trackAnalyticsEvent('begin_checkout', {
         currency: orderData.currency || 'INR',
-        value: selectedSeries.price,
+        value: finalPayablePrice,
+        ...(activeCoupon ? { coupon: activeCoupon.code } : {}),
         items: [
           {
             item_id: selectedSeries.id,
             item_name: selectedSeries.title,
             item_category: selectedSeries.examId,
-            price: selectedSeries.price,
+            price: finalPayablePrice,
             quantity: 1,
           },
         ],
@@ -451,7 +495,7 @@ export function EnrollModal({
                       {!enrolled && isCombo && (
                         <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#EBF3FC] dark:bg-[#0E2A47] text-[#0F6CBD] dark:text-[#479EF5] border border-[#B4D6FA] dark:border-[#1E4B7A]">
                           <Sparkles className="w-2.5 h-2.5" />
-                          Best Value · Save ₹99
+                          Best Value · Save ₹199
                         </span>
                       )}
                       {!enrolled && !isCombo && unlocksActiveTest && (
@@ -548,6 +592,101 @@ export function EnrollModal({
           </div>
         ) : null}
 
+        {!selectedEnrolled && !selectedSeries.isFree && (
+          <div className="mt-4 rounded-md border border-[#E0E0E0] dark:border-[#3D3D3D] bg-[#FAFAFA] dark:bg-[#1F1F1F] p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#242424] dark:text-white">
+                <Tag className="w-3.5 h-3.5 text-[#0F6CBD] dark:text-[#479EF5]" />
+                <span>Apply Coupon Code</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {coupons
+                  .filter(
+                    (r) =>
+                      r.showInCheckout !== false &&
+                      (!r.allowedSeriesIds ||
+                        r.allowedSeriesIds.length === 0 ||
+                        r.allowedSeriesIds.includes(selectedSeries.id))
+                  )
+                  .slice(0, 4)
+                  .map((r) => (
+                  <button
+                    key={r.code}
+                    type="button"
+                    disabled={submitting}
+                    onClick={() => handleApplyCoupon(r.code)}
+                    className={`px-2 py-0.5 rounded border text-[10.5px] font-mono font-semibold transition-colors cursor-pointer ${
+                      activeCoupon?.code === r.code
+                        ? 'border-[#107C10] dark:border-[#54B054] bg-[#F1FAF1] dark:bg-[#133213] text-[#107C10] dark:text-[#54B054]'
+                        : 'border-[#D1D1D1] dark:border-[#474747] bg-white dark:bg-[#292929] text-[#424242] dark:text-[#D6D6D6] hover:border-[#0F6CBD] dark:hover:border-[#479EF5]'
+                    }`}
+                  >
+                    {r.code} ({r.label})
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {activeCoupon ? (
+              <div className="flex items-center justify-between gap-2 rounded border border-[#9FD89F] dark:border-[#245A24] bg-[#F1FAF1] dark:bg-[#133213]/70 px-3 py-2 text-xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#107C10] dark:text-[#54B054] shrink-0" />
+                  <span className="text-[#0B5A0B] dark:text-[#9FD89F] truncate">
+                    <span className="font-mono font-bold">{activeCoupon.code}</span> applied ·
+                    Saving <span className="font-mono font-bold">₹{activeCoupon.discountAmount}</span>
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleRemoveCoupon}
+                  className="text-[11px] font-semibold text-[#C50F1F] dark:text-[#F1707B] hover:underline shrink-0 cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={couponInput}
+                  disabled={submitting}
+                  onChange={(e) => {
+                    setCouponInput(e.target.value.toUpperCase());
+                    if (couponError) setCouponError(null);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleApplyCoupon();
+                    }
+                  }}
+                  placeholder="Enter code (e.g. PREP100)"
+                  aria-label="Coupon code"
+                  className="fluent-input h-8 px-2.5 text-xs font-mono uppercase flex-1 min-w-0"
+                />
+                <button
+                  type="button"
+                  disabled={submitting || !couponInput.trim()}
+                  onClick={() => handleApplyCoupon()}
+                  className="fluent-btn-secondary h-8 px-3 text-xs whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                >
+                  Apply
+                </button>
+              </div>
+            )}
+
+            {couponError && (
+              <p className="text-[11px] text-[#C50F1F] dark:text-[#F1707B]">{couponError}</p>
+            )}
+            {appliedCouponCode && couponEval && !couponEval.valid && !couponError && (
+              <p className="text-[11px] text-[#BC4B09] dark:text-[#F4A261]">
+                {couponEval.error} Select a qualifying series or choose another code.
+              </p>
+            )}
+          </div>
+        )}
+
         {checkoutError && (
           <div
             role="alert"
@@ -565,15 +704,24 @@ export function EnrollModal({
                 ? selectedExpiry
                   ? `Active until ${formatAccessDate(selectedExpiry)}`
                   : 'Package Status'
+                : activeCoupon
+                ? `Total after ${activeCoupon.code} · 1-Year Access`
                 : 'Total payable · 1-Year Access'}
             </p>
-            <p className="font-mono tabular-nums text-xl font-bold text-[#242424] dark:text-white">
-              {selectedEnrolled
-                ? 'Active'
-                : selectedSeries.isFree
-                ? 'Free'
-                : `₹${selectedSeries.price.toLocaleString()}`}
-            </p>
+            <div className="flex items-baseline gap-2">
+              <p className="font-mono tabular-nums text-xl font-bold text-[#242424] dark:text-white">
+                {selectedEnrolled
+                  ? 'Active'
+                  : selectedSeries.isFree
+                  ? 'Free'
+                  : `₹${finalPayablePrice.toLocaleString()}`}
+              </p>
+              {!selectedEnrolled && !selectedSeries.isFree && activeCoupon && (
+                <span className="font-mono tabular-nums text-xs text-[#616161] dark:text-[#9E9E9E] line-through">
+                  ₹{selectedSeries.price.toLocaleString()}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <a

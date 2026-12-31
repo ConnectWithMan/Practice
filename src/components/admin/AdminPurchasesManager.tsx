@@ -56,7 +56,7 @@ export function AdminPurchasesManager({
   const [grantForm, setGrantForm] = useState({
     userId: '',
     seriesId: '',
-    amount: 299,
+    amount: 499,
     paymentMethod: 'Admin Grant',
     expiryDate: toDateInputValue(getOneYearFrom()),
   });
@@ -64,7 +64,7 @@ export function AdminPurchasesManager({
   const [editingPayment, setEditingPayment] = useState<PaymentRecord | null>(null);
   const [editForm, setEditForm] = useState({
     seriesId: '',
-    amount: 299,
+    amount: 499,
     status: 'completed' as PaymentStatus,
     paymentMethod: 'Razorpay',
     expiryDate: '',
@@ -144,7 +144,7 @@ export function AdminPurchasesManager({
     setGrantForm({
       userId: firstUser?.uid || '',
       seriesId: firstSeries?.id || '',
-      amount: firstSeries ? (firstSeries.isFree ? 0 : firstSeries.price) : 299,
+      amount: firstSeries ? (firstSeries.isFree ? 0 : firstSeries.price) : 499,
       paymentMethod: 'Admin Grant',
       expiryDate: toDateInputValue(getOneYearFrom()),
     });

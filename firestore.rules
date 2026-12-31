@@ -310,6 +310,28 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidCoupon(data, couponId) {
+      return data.keys().hasAll(['id', 'code', 'type', 'value', 'allowedSeriesIds', 'isActive', 'showInCheckout', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'code', 'type', 'value', 'minPrice', 'maxDiscount', 'allowedSeriesIds', 'description', 'expiresAt', 'isActive', 'showInCheckout', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == couponId &&
+        data.code is string && data.code.size() >= 2 && data.code.size() <= 40 && data.code.matches('^[A-Z0-9_\\-]+$') &&
+        data.code == data.id &&
+        data.type in ['flat', 'percent'] &&
+        data.value is number && data.value >= 1 && data.value <= 10000 &&
+        (data.type != 'percent' || data.value <= 95) &&
+        (!('minPrice' in data) || (data.minPrice is number && data.minPrice >= 0 && data.minPrice <= 100000)) &&
+        (!('maxDiscount' in data) || (data.maxDiscount is number && data.maxDiscount >= 1 && data.maxDiscount <= 100000)) &&
+        data.allowedSeriesIds is list && data.allowedSeriesIds.size() <= 12 &&
+        (data.allowedSeriesIds.size() == 0 || (data.allowedSeriesIds[0] is string && data.allowedSeriesIds[0].size() >= 1 && data.allowedSeriesIds[0].size() <= 128)) &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 240)) &&
+        (!('expiresAt' in data) || data.expiresAt is timestamp) &&
+        data.isActive is bool &&
+        data.showInCheckout is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ---------------------------------------------------------
     // Collection Rules
     // ---------------------------------------------------------
@@ -535,6 +557,23 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['status', 'answers', 'markedIds', 'questionTimes', 'elapsedSeconds', 'score', 'maxScore', 'correctCount', 'incorrectCount', 'unansweredCount', 'accuracy', 'updatedAt']))
         );
       allow delete: if isVerifiedUser() && isValidId(quizId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /coupons/{couponId} {
+      allow get: if isValidId(couponId) && (existing().isActive == true || isAdmin());
+      allow list: if resource.data.isActive == true || isBootstrapAdmin();
+      allow create: if isVerifiedUser() && isValidId(couponId) && isValidCoupon(incoming(), couponId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(couponId) && isValidCoupon(incoming(), couponId) &&
+        incoming().id == existing().id &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['type', 'value', 'minPrice', 'maxDiscount', 'allowedSeriesIds', 'description', 'expiresAt', 'isActive', 'showInCheckout', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(couponId) && isAdmin();
     }
   }
 }

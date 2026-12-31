@@ -395,7 +395,12 @@ export function StudentDashboardPage({
           ) : (
             <>
               <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-                {targetExam?.name || 'Exam Preparation'} · {user ? user.email : 'Guest Session'}
+                {mode === 'performance'
+                  ? perfExamFilter === 'all'
+                    ? 'All Exams'
+                    : exams.find((e) => e.id === perfExamFilter)?.name || activeExamLabel
+                  : targetExam?.name || 'Exam Preparation'}{' '}
+                · {user ? user.email : 'Guest Session'}
               </p>
               <h1 className="mt-1 text-2xl sm:text-[28px] font-bold tracking-tight text-[#242424] dark:text-white truncate">
                 {mode === 'performance'
@@ -1438,6 +1443,15 @@ export function StudentDashboardPage({
                       >
                         <span>Drill {priorityChapter.chapter}</span>
                         <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                    {mistakes.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectTab('mistakes')}
+                        className="inline-flex items-center gap-1 font-semibold text-[#E11D48] dark:text-[#FB7185] hover:underline whitespace-nowrap cursor-pointer"
+                      >
+                        <span>Review Mistakes ({mistakes.length})</span>
                       </button>
                     )}
                   </div>

@@ -476,7 +476,7 @@ export function TestRunnerPage({ testId, resumeAttemptId }: TestRunnerPageProps)
   }
 
   if (!canAttempt) {
-    const seriesPrice = requiredSeries?.price ?? 299;
+    const seriesPrice = requiredSeries?.price ?? 499;
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F5F5F5] dark:bg-[#141414] p-4 sm:p-6">
         <div className="fluent-card max-w-lg w-full p-6 sm:p-8 space-y-5">

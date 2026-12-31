@@ -9,10 +9,12 @@ import {
   LayoutGrid,
   Plus,
   ShieldAlert,
+  Tag,
   Trash2,
   Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { AdminCouponsManager } from '../components/admin/AdminCouponsManager';
 import { AdminGrowthCharts } from '../components/admin/AdminGrowthCharts';
 import { AdminPurchasesManager } from '../components/admin/AdminPurchasesManager';
 import { AdminUsersManager } from '../components/admin/AdminUsersManager';
@@ -46,6 +48,7 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     adminUsers,
     adminPayments,
     adminAttempts,
+    adminCoupons,
     upsertExam,
     deleteExam,
     upsertTestSeries,
@@ -85,7 +88,7 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     examId: exams[0]?.id || 'jee-main',
     title: '',
     description: '',
-    price: 299,
+    price: 499,
     isFree: false,
     totalTests: 15,
     highlightsText: 'Full-length CBT mocks\nDetailed solutions\nRank analytics',
@@ -376,6 +379,7 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     { id: 'questions', label: 'Question Bank', count: questions.length, icon: FileQuestion },
     { id: 'users', label: 'Users', count: adminUsers.length, icon: Users },
     { id: 'payments', label: 'Payments', count: adminPayments.length, icon: CreditCard },
+    { id: 'coupons', label: 'Coupons', count: adminCoupons.length, icon: Tag },
   ];
 
   return (
@@ -1334,6 +1338,9 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
           onClearGrantTarget={() => setGrantTargetUser(null)}
         />
       )}
+
+      {/* SECTION: COUPONS */}
+      {section === 'coupons' && <AdminCouponsManager />}
 
     </div>
   );

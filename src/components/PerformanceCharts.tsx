@@ -856,8 +856,8 @@ export function DifficultyComposedChart({
               name="Accuracy %"
               stroke={palette.blue}
               strokeWidth={2.5}
-              dot={{ r: 4, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+              dot={{ r: 4, fill: palette.blue, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: palette.blue, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
@@ -1408,8 +1408,8 @@ export function ScoreProgressComposedChart({
                 stroke={palette.blue}
                 strokeWidth={2.5}
                 fill="url(#modernScoreAreaGrad)"
-                dot={{ r: 3.5, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
-                activeDot={{ r: 6, fill: palette.blue, stroke: '#FFFFFF', strokeWidth: 2 }}
+                dot={{ r: 3.5, fill: palette.blue, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
+                activeDot={{ r: 6, fill: palette.blue, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
               />
             )}
             {showAccuracy && (
@@ -1421,8 +1421,8 @@ export function ScoreProgressComposedChart({
                 stroke={palette.emerald}
                 strokeWidth={2.2}
                 strokeDasharray="0"
-                dot={{ r: 3.5, fill: palette.emerald, stroke: '#FFFFFF', strokeWidth: 1.5 }}
-                activeDot={{ r: 5.5, fill: palette.emerald, stroke: '#FFFFFF', strokeWidth: 2 }}
+                dot={{ r: 3.5, fill: palette.emerald, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 1.5 }}
+                activeDot={{ r: 5.5, fill: palette.emerald, stroke: palette.isDark ? '#1F1F1F' : '#FFFFFF', strokeWidth: 2 }}
               />
             )}
           </ComposedChart>

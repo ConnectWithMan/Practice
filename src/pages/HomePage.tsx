@@ -6,6 +6,7 @@ import {
   Layers,
   Lock,
   Play,
+  RotateCcw,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getSeriesCoveredExamIds } from '../data/seedCatalog';
@@ -73,10 +74,45 @@ export function HomePage({ initialTab = 'overview' }: HomePageProps) {
   }, [completedAttempts]);
 
   const popularTests = useMemo(() => {
-    const freeSamples = tests.filter((t) => t.isFree);
-    const otherPopular = tests.filter((t) => !t.isFree && t.isPopular);
-    return [...freeSamples, ...otherPopular].slice(0, 5);
-  }, [tests]);
+    const targetFree = tests.filter((t) => t.isFree && t.examId === targetExamId);
+    const targetPopular = tests.filter(
+      (t) => !t.isFree && t.isPopular && t.examId === targetExamId
+    );
+    const targetRest = tests.filter(
+      (t) => !t.isFree && !t.isPopular && t.examId === targetExamId
+    );
+    const otherFree = tests.filter((t) => t.isFree && t.examId !== targetExamId);
+    const otherPopular = tests.filter(
+      (t) => !t.isFree && t.isPopular && t.examId !== targetExamId
+    );
+    return [...targetFree, ...otherFree, ...targetPopular, ...targetRest, ...otherPopular].slice(
+      0,
+      5
+    );
+  }, [tests, targetExamId]);
+
+  const latestCompleted = useMemo(() => {
+    if (completedAttempts.length === 0) return null;
+    const toMs = (value: unknown): number => {
+      if (!value) return 0;
+      if (typeof value === 'number') return value;
+      if (typeof value === 'string') return Date.parse(value) || 0;
+      if (value instanceof Date) return value.getTime();
+      if (typeof value === 'object' && 'toMillis' in value && typeof (value as { toMillis?: unknown }).toMillis === 'function') {
+        return (value as { toMillis: () => number }).toMillis();
+      }
+      if (typeof value === 'object' && 'seconds' in value && typeof (value as { seconds?: unknown }).seconds === 'number') {
+        return (value as { seconds: number }).seconds * 1000;
+      }
+      return 0;
+    };
+    const sorted = [...completedAttempts].sort((a, b) => {
+      const aTime = toMs(a.updatedAt) || toMs(a.createdAt);
+      const bTime = toMs(b.updatedAt) || toMs(b.createdAt);
+      return bTime - aTime;
+    });
+    return sorted[0];
+  }, [completedAttempts]);
 
   const savedTestRows = useMemo(() => {
     return savedTests
@@ -248,6 +284,53 @@ export function HomePage({ initialTab = 'overview' }: HomePageProps) {
           </>
         )}
       </section>
+
+      {/* Single-Line Actionable Next Step (only for signed-in users with history) */}
+      {user && latestCompleted && (
+        <section className="fluent-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <RotateCcw className="w-4 h-4 text-[#0F6CBD] dark:text-[#479EF5] shrink-0" />
+            <p className="text-xs sm:text-sm text-[#424242] dark:text-[#D6D6D6] truncate">
+              {latestCompleted.incorrectCount > 0 ? (
+                <>
+                  Last test:{' '}
+                  <span className="font-semibold text-[#242424] dark:text-white">
+                    {latestCompleted.incorrectCount} wrong
+                  </span>{' '}
+                  in {latestCompleted.testTitle}
+                </>
+              ) : (
+                <>
+                  Great run on{' '}
+                  <span className="font-semibold text-[#242424] dark:text-white">
+                    {latestCompleted.testTitle}
+                  </span>{' '}
+                  ({latestCompleted.accuracy}% accuracy)
+                </>
+              )}
+            </p>
+          </div>
+          <div className="flex items-center gap-3 shrink-0 text-xs">
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'notes' })}
+              className="font-medium text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white cursor-pointer whitespace-nowrap"
+            >
+              Study notes
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'results', attemptId: latestCompleted.id })}
+              className="inline-flex items-center gap-1 font-semibold text-[#0F6CBD] dark:text-[#479EF5] hover:underline cursor-pointer whitespace-nowrap"
+            >
+              <span>
+                {latestCompleted.incorrectCount > 0 ? 'Review & retry wrong' : 'View scorecard'}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* In-Progress Resume Bar (only when an attempt is paused) */}
       {ongoingAttempts.length > 0 && (

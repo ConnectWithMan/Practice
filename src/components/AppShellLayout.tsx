@@ -119,12 +119,6 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           activeViews: ['notes'],
         },
         {
-          label: 'Question Bank',
-          icon: ListChecks,
-          target: { view: 'practice' },
-          activeViews: ['practice'],
-        },
-        {
           label: 'Custom Quizzes',
           icon: Timer,
           target: { view: 'quizzes' },
@@ -141,6 +135,12 @@ export function AppShellLayout({ children }: AppShellLayoutProps) {
           icon: FileText,
           target: { view: 'pyqs' },
           activeViews: ['pyqs'],
+        },
+        {
+          label: 'Question Bank',
+          icon: ListChecks,
+          target: { view: 'practice' },
+          activeViews: ['practice'],
         },
       ],
     },

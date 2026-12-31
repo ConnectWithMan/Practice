@@ -50,7 +50,7 @@ const AUTHORITATIVE_SEED_SERIES = {
     id: 'jee-main-complete-2026',
     examId: 'jee-main',
     title: 'JEE Main 2027 Complete Mock Series',
-    price: 299,
+    price: 499,
     currency: 'INR',
     isFree: false,
     isPublished: true,
@@ -59,7 +59,7 @@ const AUTHORITATIVE_SEED_SERIES = {
     id: 'jee-adv-iit-ranker-2026',
     examId: 'jee-advanced',
     title: 'JEE Advanced 2027 IIT Ranker Series',
-    price: 299,
+    price: 499,
     currency: 'INR',
     isFree: false,
     isPublished: true,
@@ -68,12 +68,203 @@ const AUTHORITATIVE_SEED_SERIES = {
     id: 'jee-main-adv-combo-2026',
     examId: 'jee-main',
     title: 'JEE Main + Advanced 2027 Combined Series',
+    price: 799,
+    currency: 'INR',
+    isFree: false,
+    isPublished: true,
+  },
+  'bitsat-complete-2027': {
+    id: 'bitsat-complete-2027',
+    examId: 'bitsat',
+    title: 'BITSAT 2027 Complete Prep Series',
     price: 499,
     currency: 'INR',
     isFree: false,
     isPublished: true,
   },
 };
+
+const COUPON_RULES = [
+  {
+    code: 'FIRST50',
+    label: '₹50 off',
+    type: 'flat',
+    value: 50,
+    minPrice: 200,
+  },
+  {
+    code: 'PREP100',
+    label: '₹100 off',
+    type: 'flat',
+    value: 100,
+    minPrice: 499,
+  },
+  {
+    code: 'SAVE10',
+    label: '10% off',
+    type: 'percent',
+    value: 10,
+    minPrice: 200,
+  },
+  {
+    code: 'COMBO150',
+    label: '₹150 off',
+    type: 'flat',
+    value: 150,
+    allowedSeriesIds: ['jee-main-adv-combo-2026'],
+  },
+];
+
+function normalizeCouponCode(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 40);
+}
+
+function readFirestoreArrayStrings(field) {
+  if (!field || !field.arrayValue || !Array.isArray(field.arrayValue.values)) return [];
+  return field.arrayValue.values
+    .map((v) => (v && typeof v.stringValue === 'string' ? v.stringValue : ''))
+    .filter(Boolean);
+}
+
+function readFirestoreTimestampMs(field) {
+  if (!field || typeof field.timestampValue !== 'string') return null;
+  const ms = Date.parse(field.timestampValue);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+async function resolveCouponRule(code) {
+  const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
+  const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
+    firebaseConfig.projectId
+  )}/databases/${encodeURIComponent(databaseId)}/documents/coupons`;
+
+  try {
+    const docResp = await fetch(`${base}/${encodeURIComponent(code)}`, { method: 'GET' });
+    if (docResp.ok) {
+      const json = await docResp.json();
+      const fields = json && json.fields;
+      if (!fields) return { found: true, rule: null };
+      const type = readFirestoreString(fields.type) === 'percent' ? 'percent' : 'flat';
+      const value = readFirestoreNumber(fields.value);
+      const minPrice = readFirestoreNumber(fields.minPrice);
+      const maxDiscount = readFirestoreNumber(fields.maxDiscount);
+      const allowedSeriesIds = readFirestoreArrayStrings(fields.allowedSeriesIds);
+      const isActive = readFirestoreBool(fields.isActive) ?? false;
+      const expiresAtMs = readFirestoreTimestampMs(fields.expiresAt);
+      if (value === null || value < 1) return { found: true, rule: null };
+      return {
+        found: true,
+        rule: {
+          code,
+          type,
+          value,
+          minPrice: minPrice !== null && minPrice > 0 ? minPrice : undefined,
+          maxDiscount: maxDiscount !== null && maxDiscount > 0 ? maxDiscount : undefined,
+          allowedSeriesIds,
+          isActive,
+          expiresAtMs,
+        },
+      };
+    }
+
+    // Check if the admin has started managing coupons in Firestore
+    if (docResp.status === 404) {
+      const listResp = await fetch(`${base}?pageSize=1`, { method: 'GET' });
+      if (listResp.ok) {
+        const listJson = await listResp.json();
+        const hasAnyDocs = Array.isArray(listJson?.documents) && listJson.documents.length > 0;
+        if (hasAnyDocs) {
+          return { found: false, managedInDb: true, rule: null };
+        }
+      }
+    }
+  } catch {
+    // Fall back to starter coupons only if REST lookup fails unexpectedly
+  }
+
+  const fallback = COUPON_RULES.find((r) => r.code === code) || null;
+  return { found: Boolean(fallback), managedInDb: false, rule: fallback };
+}
+
+async function evaluateCouponServer(rawCode, seriesId, originalPrice) {
+  const code = normalizeCouponCode(rawCode);
+  const price = Math.max(0, Math.round(Number(originalPrice) || 0));
+  if (!code) {
+    return { valid: true, code: '', discountAmount: 0, finalPrice: price };
+  }
+  const { rule } = await resolveCouponRule(code);
+  if (!rule) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: `Coupon "${code}" is not valid.`,
+    };
+  }
+  if (rule.isActive === false) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: `Coupon "${code}" is currently inactive.`,
+    };
+  }
+  if (typeof rule.expiresAtMs === 'number' && rule.expiresAtMs < Date.now()) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: `Coupon "${code}" has expired.`,
+    };
+  }
+  if (price <= 0) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: 'Coupons apply to paid series only.',
+    };
+  }
+  if (
+    Array.isArray(rule.allowedSeriesIds) &&
+    rule.allowedSeriesIds.length > 0 &&
+    !rule.allowedSeriesIds.includes(seriesId)
+  ) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: `${code} does not apply to the selected test series.`,
+    };
+  }
+  if (rule.minPrice && price < rule.minPrice) {
+    return {
+      valid: false,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: `${code} requires a minimum package price of ₹${rule.minPrice}.`,
+    };
+  }
+  let rawDiscount =
+    rule.type === 'percent' ? Math.round((price * rule.value) / 100) : Math.round(rule.value);
+  if (rule.maxDiscount && rule.maxDiscount > 0) {
+    rawDiscount = Math.min(rawDiscount, Math.round(rule.maxDiscount));
+  }
+  const discountAmount = Math.max(0, Math.min(rawDiscount, Math.max(0, price - 1)));
+  return {
+    valid: true,
+    code: rule.code,
+    discountAmount,
+    finalPrice: Math.max(1, price - discountAmount),
+  };
+}
 
 const VALID_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
@@ -502,6 +693,7 @@ export async function handleCreateOrder(req, res) {
 
     const body = await readJsonBody(req);
     const seriesId = typeof body?.seriesId === 'string' ? body.seriesId.trim() : '';
+    const couponInput = typeof body?.couponCode === 'string' ? body.couponCode : '';
     if (!VALID_ID_REGEX.test(seriesId)) {
       sendJson(res, 400, { error: 'Invalid test series identifier.' });
       return;
@@ -518,7 +710,14 @@ export async function handleCreateOrder(req, res) {
       return;
     }
 
-    const amountPaise = Math.round(series.price * 100);
+    const couponResult = await evaluateCouponServer(couponInput, series.id, series.price);
+    if (!couponResult.valid) {
+      sendJson(res, 400, { error: couponResult.error || 'Invalid coupon code.' });
+      return;
+    }
+
+    const finalPrice = couponResult.finalPrice;
+    const amountPaise = Math.round(finalPrice * 100);
     const shortUid = authUser.uid.slice(0, 8);
     const receipt = `fp_${shortUid}_${Date.now().toString(36)}`.slice(0, 40);
 
@@ -532,6 +731,12 @@ export async function handleCreateOrder(req, res) {
           userEmail: authUser.email,
           seriesId: series.id,
           seriesTitle: series.title.slice(0, 120),
+          ...(couponResult.code
+            ? {
+                couponCode: couponResult.code,
+                discountAmount: String(couponResult.discountAmount),
+              }
+            : {}),
         },
       });
 
@@ -540,11 +745,14 @@ export async function handleCreateOrder(req, res) {
         amount: order.amount,
         currency: order.currency,
         keyId: rzp.keyId,
+        couponCode: couponResult.code || null,
+        discountAmount: couponResult.discountAmount,
         series: {
           id: series.id,
           title: series.title,
           examId: series.examId,
-          price: series.price,
+          price: finalPrice,
+          originalPrice: series.price,
           currency: series.currency,
         },
       });
@@ -621,8 +829,6 @@ export async function handleVerifyPayment(req, res) {
       return;
     }
 
-    const expectedPaise = Math.round(series.price * 100);
-
     try {
       const [order, payment] = await Promise.all([
         razorpayApiRequest(rzp, 'GET', `/orders/${encodeURIComponent(orderId)}`),
@@ -633,6 +839,8 @@ export async function handleVerifyPayment(req, res) {
         order.notes && typeof order.notes.userId === 'string' ? order.notes.userId : '';
       const orderSeriesId =
         order.notes && typeof order.notes.seriesId === 'string' ? order.notes.seriesId : '';
+      const orderCouponCode =
+        order.notes && typeof order.notes.couponCode === 'string' ? order.notes.couponCode : '';
 
       if (orderUserId !== authUser.uid || orderSeriesId !== series.id) {
         sendJson(res, 403, {
@@ -640,6 +848,15 @@ export async function handleVerifyPayment(req, res) {
         });
         return;
       }
+
+      const couponCheck = await evaluateCouponServer(orderCouponCode, series.id, series.price);
+      if (!couponCheck.valid) {
+        sendJson(res, 400, {
+          error: 'Applied coupon code is no longer valid for this order.',
+        });
+        return;
+      }
+      const expectedPaise = Math.round(couponCheck.finalPrice * 100);
 
       if (Number(order.amount) !== expectedPaise || Number(payment.amount) !== expectedPaise) {
         sendJson(res, 400, {
@@ -672,7 +889,9 @@ export async function handleVerifyPayment(req, res) {
         seriesId: series.id,
         seriesTitle: series.title,
         examId: series.examId,
-        amount: series.price,
+        amount: couponCheck.finalPrice,
+        couponCode: couponCheck.code || null,
+        discountAmount: couponCheck.discountAmount,
         currency: series.currency || 'INR',
         paymentMethod: methodLabel.slice(0, 40),
         accessDays: 365,
