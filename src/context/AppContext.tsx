@@ -43,6 +43,7 @@ import {
   isCouponExpired,
   normalizeCouponCode,
 } from '../utils/coupons';
+import { sanitizeSafeUrl } from '../utils/url';
 import {
   auth,
   BOOTSTRAP_ADMIN_EMAIL,
@@ -149,6 +150,8 @@ interface AppContextValue {
       razorpayOrderId?: string;
       razorpayPaymentId?: string;
       amount?: number;
+      couponCode?: string;
+      discountAmount?: number;
       expiresAt?: string;
     }
   ) => Promise<void>;
@@ -630,7 +633,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const isBootstrapAdmin = Boolean(
     user && user.emailVerified && user.email === BOOTSTRAP_ADMIN_EMAIL
   );
-  const isAdmin = isBootstrapAdmin || isAdminDoc || profile?.role === 'admin';
+  const isAdmin = isBootstrapAdmin || isAdminDoc;
 
   // Firebase Auth listener + profile bootstrap
   useEffect(() => {
@@ -664,7 +667,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             uid: firebaseUser.uid,
             displayName: clampString(firebaseUser.displayName || 'Student', 120),
             email: clampString(firebaseUser.email || 'student@famral.com', 200),
-            photoURL: clampString(firebaseUser.photoURL || '', 500),
+            photoURL: clampString(sanitizeSafeUrl(firebaseUser.photoURL), 500),
             role: bootstrap ? ('admin' as const) : ('student' as const),
             status: 'active' as const,
             targetExamId: 'jee-main',
@@ -1056,7 +1059,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (t.source) commonFields.source = clampString(t.source, 140);
         if (t.syllabusTrack) commonFields.syllabusTrack = t.syllabusTrack;
         if (t.syllabusUnit) commonFields.syllabusUnit = clampString(t.syllabusUnit, 140);
-        if (t.pdfUrl) commonFields.pdfUrl = clampString(t.pdfUrl, 300);
+        const safeSeedPdfUrl = sanitizeSafeUrl(t.pdfUrl);
+        if (safeSeedPdfUrl) commonFields.pdfUrl = clampString(safeSeedPdfUrl, 300);
         if (existingTestIds.has(t.id)) {
           metaBatch.update(tRef, commonFields);
         } else {
@@ -1668,6 +1672,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         razorpayOrderId?: string;
         razorpayPaymentId?: string;
         amount?: number;
+        couponCode?: string;
+        discountAmount?: number;
         expiresAt?: string;
       }
     ) => {
@@ -1686,6 +1692,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      if (!series.isFree && series.price > 0) {
+        if (!razorpayMeta?.razorpayOrderId || !razorpayMeta?.razorpayPaymentId) {
+          showToast('Verified Razorpay payment details are required.', 'error');
+          throw new Error('Missing verified Razorpay payment metadata.');
+        }
+      }
+
+      if (!user.email) {
+        showToast('A verified Google email address is required.', 'error');
+        throw new Error('Missing verified user email.');
+      }
+
       const paymentId = razorpayMeta?.razorpayPaymentId
         ? sanitizeId(`pay_${user.uid.slice(0, 8)}_${razorpayMeta.razorpayPaymentId}`, 'pay')
         : sanitizeId(`pay_${user.uid.slice(0, 8)}_${series.id}_${Date.now()}`, 'pay');
@@ -1697,6 +1715,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ? 0
           : series.price;
 
+      if (!series.isFree && resolvedAmount < 1) {
+        showToast('Invalid payment amount for paid series.', 'error');
+        throw new Error('Invalid payment amount.');
+      }
+
       const parsedExpiry = razorpayMeta?.expiresAt ? new Date(razorpayMeta.expiresAt) : null;
       const expiryDate =
         parsedExpiry && !Number.isNaN(parsedExpiry.getTime()) ? parsedExpiry : getOneYearFrom();
@@ -1704,7 +1727,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const payload: Record<string, unknown> = {
         userId: user.uid,
         userName: clampString(user.displayName || 'Student', 120),
-        userEmail: clampString(user.email || 'student@famral.practice', 200),
+        userEmail: clampString(user.email, 200),
         seriesId: series.id,
         seriesTitle: clampString(series.title, 160),
         examId: series.examId,
@@ -1722,6 +1745,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       if (razorpayMeta?.razorpayPaymentId) {
         payload.razorpayPaymentId = clampString(razorpayMeta.razorpayPaymentId, 80);
+      }
+      const normalizedCoupon = razorpayMeta?.couponCode
+        ? normalizeCouponCode(razorpayMeta.couponCode)
+        : '';
+      if (normalizedCoupon.length >= 2) {
+        payload.couponCode = normalizedCoupon;
+      }
+      if (
+        typeof razorpayMeta?.discountAmount === 'number' &&
+        Number.isFinite(razorpayMeta.discountAmount) &&
+        razorpayMeta.discountAmount >= 0
+      ) {
+        payload.discountAmount = Math.max(
+          0,
+          Math.min(100000, Math.round(razorpayMeta.discountAmount))
+        );
       }
 
       try {
@@ -2450,7 +2489,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (test.source) payload.source = clampString(test.source, 140);
         if (test.syllabusTrack) payload.syllabusTrack = test.syllabusTrack;
         if (test.syllabusUnit) payload.syllabusUnit = clampString(test.syllabusUnit, 140);
-        if (test.pdfUrl) payload.pdfUrl = clampString(test.pdfUrl, 300);
+        const safePdfUrl = sanitizeSafeUrl(test.pdfUrl);
+        if (safePdfUrl) payload.pdfUrl = clampString(safePdfUrl, 300);
 
         if (isEdit) {
           await updateDoc(ref, payload);

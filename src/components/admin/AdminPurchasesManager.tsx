@@ -133,7 +133,8 @@ export function AdminPurchasesManager({
         p.seriesTitle.toLowerCase().includes(q) ||
         p.paymentMethod.toLowerCase().includes(q) ||
         (p.razorpayPaymentId && p.razorpayPaymentId.toLowerCase().includes(q)) ||
-        (p.razorpayOrderId && p.razorpayOrderId.toLowerCase().includes(q))
+        (p.razorpayOrderId && p.razorpayOrderId.toLowerCase().includes(q)) ||
+        (p.couponCode && p.couponCode.toLowerCase().includes(q))
       );
     });
   }, [adminPayments, queryText, statusFilter]);
@@ -405,6 +406,14 @@ export function AdminPurchasesManager({
                         {p.razorpayPaymentId && (
                           <p className="font-mono text-[11px] text-[#707070] dark:text-[#9E9E9E]">
                             {p.razorpayPaymentId}
+                          </p>
+                        )}
+                        {p.couponCode && (
+                          <p className="font-mono tabular-nums text-[11px] text-[#0F6CBD] dark:text-[#479EF5]">
+                            Coupon: {p.couponCode}
+                            {p.discountAmount && p.discountAmount > 0
+                              ? ` (-₹${p.discountAmount.toLocaleString()})`
+                              : ''}
                           </p>
                         )}
                       </td>

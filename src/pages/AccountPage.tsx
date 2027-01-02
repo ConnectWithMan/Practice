@@ -30,6 +30,7 @@ import {
   getPaymentExpiryDate,
   isPaymentActive,
 } from '../utils/access';
+import { sanitizeSafeUrl } from '../utils/url';
 
 type AccountTab = 'profile' | 'purchases';
 type PurchaseFilter = 'all' | 'active' | 'inactive';
@@ -195,7 +196,7 @@ export function AccountPage({ initialTab = 'profile' }: AccountPageProps) {
   }, [activeSeriesList]);
 
   const currentName = profile?.displayName || user?.displayName || 'Student';
-  const avatarUrl = profile?.photoURL || user?.photoURL || '';
+  const avatarUrl = sanitizeSafeUrl(profile?.photoURL || user?.photoURL || '');
   const userInitials = useMemo(() => {
     return currentName
       .split(' ')

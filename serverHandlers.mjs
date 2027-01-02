@@ -133,6 +133,55 @@ function readFirestoreTimestampMs(field) {
   return Number.isFinite(ms) ? ms : null;
 }
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const rateLimitBuckets = new Map();
+
+function getClientIp(req) {
+  const fwd = req.headers && req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    return fwd.split(',')[0].trim().slice(0, 64);
+  }
+  if (Array.isArray(fwd) && typeof fwd[0] === 'string' && fwd[0].trim()) {
+    return fwd[0].split(',')[0].trim().slice(0, 64);
+  }
+  const remote = req.socket && typeof req.socket.remoteAddress === 'string'
+    ? req.socket.remoteAddress
+    : 'unknown';
+  return remote.slice(0, 64);
+}
+
+function checkRateLimit(req, res, bucketKey) {
+  const now = Date.now();
+  if (rateLimitBuckets.size > 5000) {
+    for (const [k, entry] of rateLimitBuckets.entries()) {
+      if (now >= entry.resetAt) rateLimitBuckets.delete(k);
+    }
+  }
+  const key = `${bucketKey}:${getClientIp(req)}`;
+  const existing = rateLimitBuckets.get(key);
+  if (!existing || now >= existing.resetAt) {
+    rateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return true;
+  }
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    sendJson(res, 429, {
+      error: 'Too many payment requests. Please wait a minute and try again.',
+      code: 'RATE_LIMITED',
+    });
+    return false;
+  }
+  existing.count += 1;
+  return true;
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 10_000) {
+  return fetch(url, {
+    ...options,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+}
+
 async function resolveCouponRule(code) {
   const databaseId = firebaseConfig.firestoreDatabaseId || '(default)';
   const base = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(
@@ -140,11 +189,15 @@ async function resolveCouponRule(code) {
   )}/databases/${encodeURIComponent(databaseId)}/documents/coupons`;
 
   try {
-    const docResp = await fetch(`${base}/${encodeURIComponent(code)}`, { method: 'GET' });
+    const docResp = await fetchWithTimeout(
+      `${base}/${encodeURIComponent(code)}`,
+      { method: 'GET' },
+      8_000
+    );
     if (docResp.ok) {
       const json = await docResp.json();
       const fields = json && json.fields;
-      if (!fields) return { found: true, rule: null };
+      if (!fields) return { found: true, lookupError: false, rule: null };
       const type = readFirestoreString(fields.type) === 'percent' ? 'percent' : 'flat';
       const value = readFirestoreNumber(fields.value);
       const minPrice = readFirestoreNumber(fields.minPrice);
@@ -152,9 +205,12 @@ async function resolveCouponRule(code) {
       const allowedSeriesIds = readFirestoreArrayStrings(fields.allowedSeriesIds);
       const isActive = readFirestoreBool(fields.isActive) ?? false;
       const expiresAtMs = readFirestoreTimestampMs(fields.expiresAt);
-      if (value === null || value < 1) return { found: true, rule: null };
+      if (value === null || value < 1 || (type === 'percent' && value > 95)) {
+        return { found: true, lookupError: false, rule: null };
+      }
       return {
         found: true,
+        lookupError: false,
         rule: {
           code,
           type,
@@ -168,23 +224,28 @@ async function resolveCouponRule(code) {
       };
     }
 
-    // Check if the admin has started managing coupons in Firestore
+    // Only fall back to starter coupons when Firestore confirms the coupon doc does not exist
+    // AND the coupons collection itself is genuinely empty.
     if (docResp.status === 404) {
-      const listResp = await fetch(`${base}?pageSize=1`, { method: 'GET' });
-      if (listResp.ok) {
-        const listJson = await listResp.json();
-        const hasAnyDocs = Array.isArray(listJson?.documents) && listJson.documents.length > 0;
-        if (hasAnyDocs) {
-          return { found: false, managedInDb: true, rule: null };
-        }
+      const listResp = await fetchWithTimeout(`${base}?pageSize=1`, { method: 'GET' }, 8_000);
+      if (!listResp.ok) {
+        return { found: false, managedInDb: true, lookupError: true, rule: null };
       }
+      const listJson = await listResp.json();
+      const hasAnyDocs = Array.isArray(listJson?.documents) && listJson.documents.length > 0;
+      if (hasAnyDocs) {
+        return { found: false, managedInDb: true, lookupError: false, rule: null };
+      }
+      const fallback = COUPON_RULES.find((r) => r.code === code) || null;
+      return { found: Boolean(fallback), managedInDb: false, lookupError: false, rule: fallback };
     }
-  } catch {
-    // Fall back to starter coupons only if REST lookup fails unexpectedly
-  }
 
-  const fallback = COUPON_RULES.find((r) => r.code === code) || null;
-  return { found: Boolean(fallback), managedInDb: false, rule: fallback };
+    // Non-404 error (e.g., 403/429/5xx): fail closed so deleted/paused codes cannot be bypassed
+    return { found: false, managedInDb: true, lookupError: true, rule: null };
+  } catch (err) {
+    console.error('Coupon lookup error:', err instanceof Error ? err.message : err);
+    return { found: false, managedInDb: true, lookupError: true, rule: null };
+  }
 }
 
 async function evaluateCouponServer(rawCode, seriesId, originalPrice) {
@@ -193,10 +254,21 @@ async function evaluateCouponServer(rawCode, seriesId, originalPrice) {
   if (!code) {
     return { valid: true, code: '', discountAmount: 0, finalPrice: price };
   }
-  const { rule } = await resolveCouponRule(code);
+  const { rule, lookupError } = await resolveCouponRule(code);
+  if (lookupError) {
+    return {
+      valid: false,
+      lookupError: true,
+      code,
+      discountAmount: 0,
+      finalPrice: price,
+      error: 'Unable to validate coupon code right now. Please try again shortly.',
+    };
+  }
   if (!rule) {
     return {
       valid: false,
+      lookupError: false,
       code,
       discountAmount: 0,
       finalPrice: price,
@@ -288,7 +360,7 @@ async function getFirebasePublicCerts(forceRefresh = false) {
     return cachedCerts;
   }
 
-  const resp = await fetch(FIREBASE_CERTS_URL, { method: 'GET' });
+  const resp = await fetchWithTimeout(FIREBASE_CERTS_URL, { method: 'GET' }, 10_000);
   if (!resp.ok) {
     throw new Error(`Failed to fetch Firebase signing certificates (HTTP ${resp.status})`);
   }
@@ -417,15 +489,19 @@ function getRazorpayCredentials() {
 
 async function razorpayApiRequest(creds, method, apiPath, bodyPayload) {
   const url = `https://api.razorpay.com/v1${apiPath}`;
-  const resp = await fetch(url, {
-    method,
-    headers: {
-      Authorization: creds.basicAuth,
-      Accept: 'application/json',
-      ...(bodyPayload ? { 'Content-Type': 'application/json' } : {}),
+  const resp = await fetchWithTimeout(
+    url,
+    {
+      method,
+      headers: {
+        Authorization: creds.basicAuth,
+        Accept: 'application/json',
+        ...(bodyPayload ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(bodyPayload ? { body: JSON.stringify(bodyPayload) } : {}),
     },
-    ...(bodyPayload ? { body: JSON.stringify(bodyPayload) } : {}),
-  });
+    15_000
+  );
 
   const text = await resp.text();
   let json = null;
@@ -549,7 +625,7 @@ async function resolveSeriesForPurchase(seriesId) {
   )}`;
 
   try {
-    const resp = await fetch(endpoint, { method: 'GET' });
+    const resp = await fetchWithTimeout(endpoint, { method: 'GET' }, 8_000);
     if (resp.ok) {
       const json = await resp.json();
       const fields = json && json.fields;
@@ -678,6 +754,8 @@ export async function handleCreateOrder(req, res) {
       return;
     }
 
+    if (!checkRateLimit(req, res, 'create-order')) return;
+
     const authUser = await authenticateRequest(req, res);
     if (!authUser) return;
 
@@ -712,7 +790,9 @@ export async function handleCreateOrder(req, res) {
 
     const couponResult = await evaluateCouponServer(couponInput, series.id, series.price);
     if (!couponResult.valid) {
-      sendJson(res, 400, { error: couponResult.error || 'Invalid coupon code.' });
+      sendJson(res, couponResult.lookupError ? 503 : 400, {
+        error: couponResult.error || 'Invalid coupon code.',
+      });
       return;
     }
 
@@ -777,6 +857,8 @@ export async function handleVerifyPayment(req, res) {
       sendJson(res, 405, { error: 'Method not allowed.' });
       return;
     }
+
+    if (!checkRateLimit(req, res, 'verify-payment')) return;
 
     const authUser = await authenticateRequest(req, res);
     if (!authUser) return;
@@ -851,16 +933,24 @@ export async function handleVerifyPayment(req, res) {
 
       const couponCheck = await evaluateCouponServer(orderCouponCode, series.id, series.price);
       if (!couponCheck.valid) {
-        sendJson(res, 400, {
-          error: 'Applied coupon code is no longer valid for this order.',
+        sendJson(res, couponCheck.lookupError ? 503 : 400, {
+          error: couponCheck.lookupError
+            ? 'Unable to verify applied coupon right now. Please try again shortly.'
+            : 'Applied coupon code is no longer valid for this order.',
         });
         return;
       }
       const expectedPaise = Math.round(couponCheck.finalPrice * 100);
+      const expectedCurrency = (series.currency || 'INR').toUpperCase();
 
-      if (Number(order.amount) !== expectedPaise || Number(payment.amount) !== expectedPaise) {
+      if (
+        Number(order.amount) !== expectedPaise ||
+        Number(payment.amount) !== expectedPaise ||
+        (typeof order.currency === 'string' && order.currency.toUpperCase() !== expectedCurrency) ||
+        (typeof payment.currency === 'string' && payment.currency.toUpperCase() !== expectedCurrency)
+      ) {
         sendJson(res, 400, {
-          error: 'Paid amount does not match the package price.',
+          error: 'Paid amount or currency does not match the package price.',
         });
         return;
       }

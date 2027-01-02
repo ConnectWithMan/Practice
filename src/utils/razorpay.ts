@@ -12,16 +12,22 @@ export interface RazorpayFailureResponse {
   };
 }
 
+export const RAZORPAY_BRAND_NAME = 'Famral Practice';
+export const RAZORPAY_LOGO_PATH = '/famral-logo.png';
+const RAZORPAY_FALLBACK_LOGO_URL = 'https://practice.famral.com/famral-logo.png';
+
 export interface RazorpayCheckoutOptions {
   key: string;
   amount: number;
   currency: string;
   name: string;
   description: string;
+  image?: string;
   order_id: string;
   prefill?: {
     name?: string;
     email?: string;
+    contact?: string;
   };
   notes?: Record<string, string>;
   theme?: {
@@ -45,6 +51,44 @@ declare global {
 }
 
 let razorpayLoadPromise: Promise<void> | null = null;
+let logoDataUriPromise: Promise<string> | null = null;
+
+export function loadRazorpayLogoDataUri(): Promise<string> {
+  if (typeof window === 'undefined') {
+    return Promise.resolve(RAZORPAY_FALLBACK_LOGO_URL);
+  }
+  if (logoDataUriPromise) {
+    return logoDataUriPromise;
+  }
+
+  logoDataUriPromise = fetch(RAZORPAY_LOGO_PATH, { cache: 'force-cache' })
+    .then(async (resp) => {
+      if (!resp.ok) {
+        throw new Error(`Logo HTTP ${resp.status}`);
+      }
+      const blob = await resp.blob();
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
+            resolve(reader.result);
+          } else {
+            reject(new Error('Invalid logo data URI'));
+          }
+        };
+        reader.onerror = () => reject(reader.error || new Error('Failed to read logo blob'));
+        reader.readAsDataURL(blob);
+      });
+    })
+    .catch(() => {
+      logoDataUriPromise = null;
+      return window.location.protocol === 'https:'
+        ? `${window.location.origin}${RAZORPAY_LOGO_PATH}`
+        : RAZORPAY_FALLBACK_LOGO_URL;
+    });
+
+  return logoDataUriPromise;
+}
 
 export function loadRazorpayCheckout(): Promise<void> {
   if (typeof window === 'undefined') {

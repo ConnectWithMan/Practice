@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen } from 'lucide-react';
+import { sanitizeSafeUrl } from '../utils/url';
 
 interface ResilientImageProps {
   src: string;
@@ -15,8 +16,9 @@ export function ResilientImage({
   fallbackTitle,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
+  const safeSrc = sanitizeSafeUrl(src);
 
-  if (failed || !src) {
+  if (failed || !safeSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 p-6 ${className}`}
@@ -33,7 +35,7 @@ export function ResilientImage({
 
   return (
     <img
-      src={src}
+      src={safeSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

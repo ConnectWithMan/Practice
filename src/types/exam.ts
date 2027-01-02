@@ -184,6 +184,8 @@ export interface PaymentRecord {
   paymentMethod: string;
   razorpayOrderId?: string;
   razorpayPaymentId?: string;
+  couponCode?: string;
+  discountAmount?: number;
   expiresAt?: unknown;
   createdAt?: unknown;
   updatedAt?: unknown;

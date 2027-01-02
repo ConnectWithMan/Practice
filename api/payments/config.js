@@ -4,8 +4,9 @@ export default function handler(req, res) {
   try {
     handlePaymentsConfig(req, res);
   } catch (err) {
+    console.error('payments/config handler error:', err instanceof Error ? err.message : err);
     sendJson(res, 500, {
-      error: err instanceof Error ? err.message : 'Payments config error.',
+      error: 'Payments config error.',
     });
   }
 }

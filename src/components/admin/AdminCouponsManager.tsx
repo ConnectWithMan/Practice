@@ -51,6 +51,7 @@ const EMPTY_FORM = {
 export function AdminCouponsManager() {
   const {
     adminCoupons,
+    adminPayments,
     testSeries,
     upsertCoupon,
     toggleCouponActive,
@@ -67,6 +68,40 @@ export function AdminCouponsManager() {
 
   const paidSeries = useMemo(() => testSeries.filter((s) => !s.isFree), [testSeries]);
 
+  const couponStatsMap = useMemo(() => {
+    const map = new Map<
+      string,
+      { code: string; orders: number; refundedOrders: number; revenue: number; discountGiven: number }
+    >();
+    for (const p of adminPayments) {
+      const code = p.couponCode ? normalizeCouponCode(p.couponCode) : '';
+      if (!code) continue;
+      const entry = map.get(code) || {
+        code,
+        orders: 0,
+        refundedOrders: 0,
+        revenue: 0,
+        discountGiven: 0,
+      };
+      if (p.status === 'refunded') {
+        entry.refundedOrders += 1;
+      } else {
+        entry.orders += 1;
+        entry.revenue += Number(p.amount) || 0;
+        entry.discountGiven += Number(p.discountAmount) || 0;
+      }
+      map.set(code, entry);
+    }
+    return map;
+  }, [adminPayments]);
+
+  const unlistedCouponStats = useMemo(() => {
+    const managedCodes = new Set(adminCoupons.map((c) => normalizeCouponCode(c.code)));
+    return Array.from(couponStatsMap.values())
+      .filter((item) => !managedCodes.has(item.code))
+      .sort((a, b) => b.revenue - a.revenue || b.orders - a.orders);
+  }, [adminCoupons, couponStatsMap]);
+
   const metrics = useMemo(() => {
     const now = Date.now();
     let activeCount = 0;
@@ -81,8 +116,23 @@ export function AdminCouponsManager() {
         pausedOrExpired += 1;
       }
     }
-    return { activeCount, pausedOrExpired, quickChipCount };
-  }, [adminCoupons]);
+    let totalCouponOrders = 0;
+    let totalCouponRevenue = 0;
+    let totalDiscountGiven = 0;
+    for (const s of couponStatsMap.values()) {
+      totalCouponOrders += s.orders;
+      totalCouponRevenue += s.revenue;
+      totalDiscountGiven += s.discountGiven;
+    }
+    return {
+      activeCount,
+      pausedOrExpired,
+      quickChipCount,
+      totalCouponOrders,
+      totalCouponRevenue,
+      totalDiscountGiven,
+    };
+  }, [adminCoupons, couponStatsMap]);
 
   const resetForm = () => {
     setForm(EMPTY_FORM);
@@ -134,6 +184,20 @@ export function AdminCouponsManager() {
       showToast('Percentage discount cannot exceed 95%.', 'error');
       return;
     }
+    if (form.minPrice.trim()) {
+      const mp = Number(form.minPrice);
+      if (!Number.isFinite(mp) || mp < 0 || mp > 100000) {
+        showToast('Minimum package price must be between ₹0 and ₹1,00,000.', 'error');
+        return;
+      }
+    }
+    if (form.type === 'percent' && form.maxDiscount.trim()) {
+      const md = Number(form.maxDiscount);
+      if (!Number.isFinite(md) || md < 1 || md > 100000) {
+        showToast('Max discount cap must be between ₹1 and ₹1,00,000.', 'error');
+        return;
+      }
+    }
 
     setSaving(true);
     try {
@@ -177,27 +241,47 @@ export function AdminCouponsManager() {
   return (
     <div className="space-y-6">
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="fluent-card p-5">
           <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">Active Coupons</p>
           <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#107C10] dark:text-[#54B054]">
             {metrics.activeCount}
           </p>
+          <p className="mt-1 text-[11px] font-mono tabular-nums text-[#616161] dark:text-[#9E9E9E]">
+            {metrics.quickChipCount} checkout chips · {metrics.pausedOrExpired} paused/exp
+          </p>
         </div>
         <div className="fluent-card p-5">
           <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-            Shown as Checkout Chips
+            Coupon Orders
           </p>
           <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
-            {metrics.quickChipCount}
+            {metrics.totalCouponOrders}
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#9E9E9E]">
+            Completed orders using codes
           </p>
         </div>
         <div className="fluent-card p-5">
           <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-            Paused / Expired
+            Coupon Revenue
           </p>
           <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-            {metrics.pausedOrExpired}
+            ₹{metrics.totalCouponRevenue.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#9E9E9E]">
+            Net amount collected
+          </p>
+        </div>
+        <div className="fluent-card p-5">
+          <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
+            Discounts Given
+          </p>
+          <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#BC4B09] dark:text-[#F4A261]">
+            ₹{metrics.totalDiscountGiven.toLocaleString()}
+          </p>
+          <p className="mt-1 text-[11px] text-[#616161] dark:text-[#9E9E9E]">
+            Total student savings
           </p>
         </div>
       </div>
@@ -439,6 +523,8 @@ export function AdminCouponsManager() {
                 <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#EBEBEB] dark:border-[#333333] text-[#616161] dark:text-[#ADADAD]">
                   <th className="px-4 py-2.5 font-semibold">Code</th>
                   <th className="px-3 py-2.5 font-semibold">Discount</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Orders</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Total Amount</th>
                   <th className="px-3 py-2.5 font-semibold">Scope</th>
                   <th className="px-3 py-2.5 font-semibold">Min. Price</th>
                   <th className="px-3 py-2.5 font-semibold">Expiry</th>
@@ -450,6 +536,7 @@ export function AdminCouponsManager() {
                 {adminCoupons.map((c) => {
                   const expired = isCouponExpired(c);
                   const expDate = getCouponExpiryDate(c.expiresAt);
+                  const stat = couponStatsMap.get(normalizeCouponCode(c.code));
                   const scopeLabel =
                     !c.allowedSeriesIds || c.allowedSeriesIds.length === 0
                       ? 'All paid series'
@@ -492,6 +579,24 @@ export function AdminCouponsManager() {
                             Max ₹{c.maxDiscount}
                           </span>
                         ) : null}
+                      </td>
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#242424] dark:text-white whitespace-nowrap">
+                        <span className="font-semibold">{stat?.orders ?? 0}</span>
+                        {stat && stat.refundedOrders > 0 && (
+                          <span className="block text-[10.5px] font-sans text-[#C50F1F] dark:text-[#F1707B]">
+                            {stat.refundedOrders} refunded
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#242424] dark:text-white whitespace-nowrap">
+                        <span className="font-semibold">
+                          ₹{(stat?.revenue ?? 0).toLocaleString()}
+                        </span>
+                        {stat && stat.discountGiven > 0 && (
+                          <span className="block text-[10.5px] font-sans text-[#616161] dark:text-[#9E9E9E]">
+                            Saved ₹{stat.discountGiven.toLocaleString()}
+                          </span>
+                        )}
                       </td>
                       <td className="px-3 py-3 text-[#424242] dark:text-[#D6D6D6] max-w-[200px] truncate">
                         {scopeLabel}
@@ -576,6 +681,54 @@ export function AdminCouponsManager() {
           </div>
         )}
       </div>
+
+      {/* Unlisted / Historical Coupon Orders */}
+      {unlistedCouponStats.length > 0 && (
+        <div className="fluent-card overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#EBEBEB] dark:border-[#333333]">
+            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
+              Past / Unlisted Codes with Orders ({unlistedCouponStats.length})
+            </h2>
+            <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
+              Orders recorded with starter or removed coupon codes are tracked here for accurate totals.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="bg-[#FAFAFA] dark:bg-[#1F1F1F] border-b border-[#EBEBEB] dark:border-[#333333] text-[#616161] dark:text-[#ADADAD]">
+                  <th className="px-4 py-2.5 font-semibold">Code</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Completed Orders</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Refunded</th>
+                  <th className="px-3 py-2.5 font-semibold text-right">Discount Given</th>
+                  <th className="px-4 py-2.5 font-semibold text-right">Total Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EBEBEB] dark:divide-[#333333]">
+                {unlistedCouponStats.map((item) => (
+                  <tr key={item.code} className="hover:bg-[#FAFAFA] dark:hover:bg-[#2E2E2E]/40">
+                    <td className="px-4 py-3 font-mono font-bold text-[#242424] dark:text-white">
+                      {item.code}
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
+                      {item.orders}
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#616161] dark:text-[#ADADAD]">
+                      {item.refundedOrders}
+                    </td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums text-[#BC4B09] dark:text-[#F4A261]">
+                      ₹{item.discountGiven.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold text-[#242424] dark:text-white">
+                      ₹{item.revenue.toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

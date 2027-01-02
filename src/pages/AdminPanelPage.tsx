@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   BookOpen,
   CreditCard,
   Database,
@@ -10,8 +11,8 @@ import {
   Plus,
   ShieldAlert,
   Tag,
-  Trash2,
   Users,
+  Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { AdminCouponsManager } from '../components/admin/AdminCouponsManager';
@@ -143,14 +144,6 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     explanation: '',
     difficulty: 'Moderate' as DifficultyLevel,
   });
-
-  const totalRevenue = useMemo(
-    () =>
-      adminPayments
-        .filter((p) => p.status === 'completed')
-        .reduce((acc, p) => acc + p.amount, 0),
-    [adminPayments]
-  );
 
   const filteredQuestions = useMemo(() => {
     if (qFilterExam === 'all') return questions;
@@ -366,201 +359,194 @@ export function AdminPanelPage({ initialSection }: AdminPanelPageProps) {
     }
   };
 
-  const navTabs: {
+  const switchSection = (nextSection: AdminSection) => {
+    setSection(nextSection);
+    navigate({ view: 'admin', section: nextSection });
+  };
+
+  type NavItem = {
     id: AdminSection;
     label: string;
+    shortLabel: string;
     count?: number;
     icon: React.ComponentType<{ className?: string }>;
-  }[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutGrid },
-    { id: 'exams', label: 'Exams', count: exams.length, icon: BookOpen },
-    { id: 'series', label: 'Test Series', count: testSeries.length, icon: Layers },
-    { id: 'tests', label: 'Mock Tests & PYQs', count: tests.length, icon: FileText },
-    { id: 'questions', label: 'Question Bank', count: questions.length, icon: FileQuestion },
-    { id: 'users', label: 'Users', count: adminUsers.length, icon: Users },
-    { id: 'payments', label: 'Payments', count: adminPayments.length, icon: CreditCard },
-    { id: 'coupons', label: 'Coupons', count: adminCoupons.length, icon: Tag },
+  };
+
+  const navGroups: { id: string; label: string; items: NavItem[] }[] = [
+    {
+      id: 'pulse',
+      label: 'Pulse',
+      items: [{ id: 'overview', label: 'Overview', shortLabel: 'Overview', icon: LayoutGrid }],
+    },
+    {
+      id: 'content',
+      label: 'Content',
+      items: [
+        { id: 'exams', label: 'Exams', shortLabel: 'Exams', count: exams.length, icon: BookOpen },
+        { id: 'series', label: 'Test Series', shortLabel: 'Series', count: testSeries.length, icon: Layers },
+        { id: 'tests', label: 'Mock Tests & PYQs', shortLabel: 'Tests', count: tests.length, icon: FileText },
+        {
+          id: 'questions',
+          label: 'Question Bank',
+          shortLabel: 'Questions',
+          count: questions.length,
+          icon: FileQuestion,
+        },
+      ],
+    },
+    {
+      id: 'business',
+      label: 'Business',
+      items: [
+        { id: 'users', label: 'Users', shortLabel: 'Users', count: adminUsers.length, icon: Users },
+        {
+          id: 'payments',
+          label: 'Payments',
+          shortLabel: 'Payments',
+          count: adminPayments.length,
+          icon: CreditCard,
+        },
+        {
+          id: 'coupons',
+          label: 'Coupons',
+          shortLabel: 'Coupons',
+          count: adminCoupons.length,
+          icon: Tag,
+        },
+      ],
+    },
   ];
+
+  const allNavItems = navGroups.flatMap((g) => g.items);
+  const activeMeta = allNavItems.find((i) => i.id === section) || allNavItems[0];
 
   return (
     <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-      {/* Fluent 2 Console Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-xs text-[#616161] dark:text-[#ADADAD]">
-            Admin Console · {user.email}
-          </p>
-          <h1 className="mt-1 text-2xl sm:text-[28px] font-bold tracking-tight text-[#242424] dark:text-white">
-            Famral Practice Operations
-          </h1>
+      {/* Redesigned Admin Header & Grouped Command Navbar */}
+      <header className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-xs text-[#616161] dark:text-[#ADADAD]">
+              <span>Admin Console</span>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">{user.email}</span>
+            </div>
+            <h1 className="mt-1 text-2xl sm:text-[26px] font-bold tracking-tight text-[#242424] dark:text-white text-balance">
+              {section === 'overview' ? 'Famral Practice Operations' : activeMeta.label}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate({ view: 'home' })}
+              className="fluent-btn-secondary inline-flex items-center gap-1.5 h-9 px-3 text-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Student App</span>
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void handleSeed()}
+              className="fluent-btn-primary inline-flex items-center gap-1.5 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+            >
+              <Database className="w-3.5 h-3.5" />
+              <span>{catalogSeededInDb ? 'Sync Catalog' : 'Sync Starter Catalog'}</span>
+            </button>
+          </div>
         </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void handleSeed()}
-          className="fluent-btn-secondary inline-flex items-center gap-2 h-9 px-3.5 text-xs whitespace-nowrap shrink-0 disabled:opacity-50 cursor-pointer"
+        {/* Desktop Grouped Command Navbar */}
+        <nav
+          role="tablist"
+          aria-label="Admin sections"
+          className="hidden lg:flex items-center gap-1.5 rounded-lg border border-[#E0E0E0] dark:border-[#333333] bg-white dark:bg-[#1F1F1F] p-1.5"
         >
-          <Database className="w-4 h-4 text-[#0F6CBD] dark:text-[#479EF5]" />
-          <span>
-            {catalogSeededInDb ? 'Re-sync Starter Catalog' : 'Sync Starter Catalog to Firestore'}
-          </span>
-        </button>
-      </div>
-
-      {/* Fluent 2 Horizontal Pivot Navigation */}
-      <div
-        role="tablist"
-        aria-label="Admin sections"
-        className="flex items-center gap-1 overflow-x-auto border-b border-[#E0E0E0] dark:border-[#383838]"
-      >
-        {navTabs.map((item) => {
-          const Icon = item.icon;
-          const active = section === item.id;
-          return (
-            <button
-              key={item.id}
-              role="tab"
-              aria-selected={active}
-              type="button"
-              onClick={() => setSection(item.id)}
-              className={`relative inline-flex items-center gap-2 px-3.5 py-2.5 text-[13px] whitespace-nowrap transition-colors cursor-pointer ${
-                active
-                  ? 'text-[#242424] dark:text-white font-semibold'
-                  : 'text-[#616161] dark:text-[#ADADAD] hover:text-[#242424] dark:hover:text-white font-medium'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 shrink-0 ${
-                  active ? 'text-[#0F6CBD] dark:text-[#479EF5]' : 'text-[#616161] dark:text-[#ADADAD]'
-                }`}
-              />
-              <span>{item.label}</span>
-              {typeof item.count === 'number' && (
-                <span className="font-mono tabular-nums text-[11px] text-[#616161] dark:text-[#ADADAD]">
-                  ({item.count})
-                </span>
-              )}
-              {active && (
+          {navGroups.map((group, groupIdx) => (
+            <React.Fragment key={group.id}>
+              {groupIdx > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-2 right-2 bottom-0 h-[2.5px] rounded-t bg-[#0F6CBD] dark:bg-[#479EF5]"
+                  className="mx-1 h-5 w-px bg-[#E0E0E0] dark:bg-[#383838] shrink-0"
                 />
               )}
-            </button>
-          );
-        })}
-      </div>
+              <div className="flex items-center gap-1" role="presentation">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = section === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      role="tab"
+                      aria-selected={active}
+                      type="button"
+                      onClick={() => switchSection(item.id)}
+                      className={`inline-flex items-center gap-2 h-9 px-3 rounded-md text-[13px] whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F6CBD] ${
+                        active
+                          ? 'bg-[#EBF3FC] dark:bg-[#122D48] text-[#0F6CBD] dark:text-[#62ABF5] font-semibold'
+                          : 'text-[#424242] dark:text-[#C8C8C8] hover:bg-[#F5F5F5] dark:hover:bg-[#2A2A2A] hover:text-[#242424] dark:hover:text-white font-medium'
+                      }`}
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span>{item.shortLabel}</span>
+                      {typeof item.count === 'number' && (
+                        <span
+                          className={`font-mono tabular-nums text-[11px] ${
+                            active
+                              ? 'text-[#0F6CBD]/80 dark:text-[#62ABF5]/80'
+                              : 'text-[#707070] dark:text-[#8E8E8E]'
+                          }`}
+                        >
+                          {item.count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </React.Fragment>
+          ))}
+        </nav>
+
+        {/* Mobile / Tablet Compact Horizontal Bar */}
+        <nav
+          role="tablist"
+          aria-label="Admin sections"
+          className="lg:hidden flex items-center gap-1 overflow-x-auto rounded-lg border border-[#E0E0E0] dark:border-[#333333] bg-white dark:bg-[#1F1F1F] p-1"
+        >
+          {allNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = section === item.id;
+            return (
+              <button
+                key={item.id}
+                role="tab"
+                aria-selected={active}
+                type="button"
+                onClick={() => switchSection(item.id)}
+                className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-md text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#EBF3FC] dark:bg-[#122D48] text-[#0F6CBD] dark:text-[#62ABF5] font-semibold'
+                    : 'text-[#424242] dark:text-[#C8C8C8] hover:bg-[#F5F5F5] dark:hover:bg-[#2A2A2A] font-medium'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span>{item.shortLabel}</span>
+                {typeof item.count === 'number' && (
+                  <span className="font-mono tabular-nums text-[10.5px] opacity-75">
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+      </header>
 
       {/* SECTION: OVERVIEW */}
       {section === 'overview' && (
-        <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Published Exams
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-                {exams.length}
-              </p>
-            </div>
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Mock Tests & PYQs
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-                {tests.length}
-              </p>
-            </div>
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Question Bank
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-                {questions.length}
-              </p>
-            </div>
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Registered Users
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#242424] dark:text-white">
-                {adminUsers.length}
-              </p>
-            </div>
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Total Attempts
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#0F6CBD] dark:text-[#479EF5]">
-                {adminAttempts.length}
-              </p>
-            </div>
-            <div className="fluent-card p-5">
-              <p className="text-xs font-medium text-[#616161] dark:text-[#ADADAD]">
-                Series Revenue
-              </p>
-              <p className="mt-1.5 font-mono tabular-nums text-2xl font-bold text-[#107C10] dark:text-[#54B054]">
-                ₹{totalRevenue.toLocaleString()}
-              </p>
-            </div>
-          </div>
-
-          <AdminGrowthCharts />
-
-          <div className="fluent-card p-5">
-            <h2 className="text-sm font-semibold text-[#242424] dark:text-white">
-              Quick Catalog &amp; Operations Actions
-            </h2>
-            <p className="mt-1 text-xs text-[#616161] dark:text-[#ADADAD]">
-              Manage live Firestore records directly. All changes propagate immediately across the platform.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => setSection('users')}
-                className="fluent-btn-primary h-9 px-4 text-xs cursor-pointer"
-              >
-                Manage Accounts
-              </button>
-              <button
-                type="button"
-                onClick={() => setSection('payments')}
-                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
-              >
-                Manage Purchases
-              </button>
-              <button
-                type="button"
-                onClick={() => setSection('exams')}
-                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
-              >
-                Add Exam
-              </button>
-              <button
-                type="button"
-                onClick={() => setSection('tests')}
-                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
-              >
-                Create Mock / PYQ
-              </button>
-              <button
-                type="button"
-                onClick={() => setSection('questions')}
-                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
-              >
-                Add Question
-              </button>
-              <button
-                type="button"
-                onClick={() => setSection('series')}
-                className="fluent-btn-secondary h-9 px-4 text-xs cursor-pointer"
-              >
-                Create Test Series
-              </button>
-            </div>
-          </div>
-        </div>
+        <AdminGrowthCharts onNavigateSection={switchSection} />
       )}
 
       {/* SECTION: EXAMS CRUD */}

@@ -4,8 +4,9 @@ export default function handler(req, res) {
   try {
     handleHealth(req, res);
   } catch (err) {
+    console.error('health handler error:', err instanceof Error ? err.message : err);
     sendJson(res, 500, {
-      error: err instanceof Error ? err.message : 'Health check error.',
+      error: 'Health check error.',
     });
   }
 }

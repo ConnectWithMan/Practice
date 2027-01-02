@@ -15,8 +15,30 @@ const __dirname = path.dirname(__filename);
 
 async function startServer() {
   const app = express();
+  app.disable('x-powered-by');
   app.set('trust proxy', 1);
+
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
   app.use(express.json({ limit: '1mb' }));
+
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && req.path.startsWith('/api/')) {
+      res.status(400).json({ error: 'Invalid JSON request body.' });
+      return;
+    }
+    if (err && req.path.startsWith('/api/')) {
+      console.error('Unhandled API middleware error:', err instanceof Error ? err.message : err);
+      res.status(500).json({ error: 'Unexpected server error. Please try again.' });
+      return;
+    }
+    next(err);
+  });
 
   app.get('/api/health', (req: Request, res: Response) => {
     handleHealth(req, res);

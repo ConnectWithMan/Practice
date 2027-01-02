@@ -595,6 +595,15 @@
           "minLength": 1,
           "maxLength": 80
         },
+        "couponCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "discountAmount": {
+          "type": "number"
+        },
         "expiresAt": {
           "type": "string",
           "format": "date-time"

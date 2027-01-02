@@ -21,7 +21,11 @@ import {
 import { formatAccessDate } from '../utils/access';
 import { trackAnalyticsEvent } from '../utils/analytics';
 import { evaluateCoupon, normalizeCouponCode } from '../utils/coupons';
-import { loadRazorpayCheckout } from '../utils/razorpay';
+import {
+  loadRazorpayCheckout,
+  loadRazorpayLogoDataUri,
+  RAZORPAY_BRAND_NAME,
+} from '../utils/razorpay';
 import type { ExamTest, TestSeries } from '../types/exam';
 
 interface EnrollModalProps {
@@ -55,6 +59,8 @@ interface VerifyPaymentResponse {
   seriesTitle: string;
   examId: string;
   amount: number;
+  couponCode?: string | null;
+  discountAmount?: number;
   currency: string;
   paymentMethod: string;
   accessDays?: number;
@@ -261,7 +267,10 @@ export function EnrollModal({
 
     setSubmitting(true);
     try {
-      await loadRazorpayCheckout();
+      const [, logoDataUri] = await Promise.all([
+        loadRazorpayCheckout(),
+        loadRazorpayLogoDataUri(),
+      ]);
       const idToken = await user.getIdToken();
 
       const orderResp = await fetch('/api/payments/create-order', {
@@ -315,8 +324,9 @@ export function EnrollModal({
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: 'Famral Practice',
+        name: RAZORPAY_BRAND_NAME,
         description: selectedSeries.title,
+        image: logoDataUri,
         order_id: orderData.orderId,
         prefill: {
           name: profile?.displayName || user.displayName || '',
@@ -363,6 +373,11 @@ export function EnrollModal({
               razorpayOrderId: verifyData.orderId,
               razorpayPaymentId: verifyData.paymentId,
               amount: verifyData.amount,
+              couponCode: verifyData.couponCode || undefined,
+              discountAmount:
+                typeof verifyData.discountAmount === 'number'
+                  ? verifyData.discountAmount
+                  : undefined,
               expiresAt: verifyData.expiresAtIso,
             });
             handleClose();

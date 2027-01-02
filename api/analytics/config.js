@@ -4,8 +4,9 @@ export default function handler(req, res) {
   try {
     handleAnalyticsConfig(req, res);
   } catch (err) {
+    console.error('analytics/config handler error:', err instanceof Error ? err.message : err);
     sendJson(res, 500, {
-      error: err instanceof Error ? err.message : 'Analytics config error.',
+      error: 'Analytics config error.',
     });
   }
 }
